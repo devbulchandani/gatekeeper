@@ -9,7 +9,6 @@ Three independent checks, all backed by real container executions:
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
 from core.auditor.harness import (
@@ -34,9 +33,6 @@ def run_gate1(
 ) -> Gate1Result:
     log_dir = Path(log_dir)
     log_dir.mkdir(parents=True, exist_ok=True)
-    shutil.rmtree(log_dir / "work", ignore_errors=True)
-    work = log_dir / "work"
-    work.mkdir(parents=True, exist_ok=True)
 
     result = Gate1Result()
     existing_tests_present = bool(ws.analysis.test_files)
