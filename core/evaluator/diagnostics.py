@@ -45,8 +45,9 @@ def diagnose(report: EvaluationReport) -> dict:
             for tier in TIER_ORDER
             if tier in report.executed_tiers
         }
-        test_rates = _test_pass_rate(evaluation.runs)
+        test_rates = _test_pass_rate([run for run in evaluation.runs if run.patch_generated])
         available = [task_rates[t] for t in TIER_ORDER if task_rates.get(t) is not None]
+        errored = [run for run in evaluation.runs if not run.patch_generated]
         delta = round(available[-1] - available[0], 1) if len(available) >= 2 else None
         entry = {
             "model": evaluation.model,
@@ -54,6 +55,9 @@ def diagnose(report: EvaluationReport) -> dict:
             "test_pass_rate": {t: test_rates.get(t) for t in report.executed_tiers},
             "tier1_to_tier3_delta": delta,
             "sensitivity": _classify(delta),
+            "errored_runs": [
+                {"tier": run.tier, "errors": run.execution_errors} for run in errored
+            ],
             "runs": [
                 {
                     "tier": run.tier,

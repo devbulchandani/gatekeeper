@@ -113,7 +113,7 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
             settings,
             args.task,
             models=models,
-            tiers=args.tiers,
+            tiers=[t.strip() for t in args.tiers.split(",") if t.strip()],
             max_tokens=args.max_tokens,
         )
     except Exception as exc:  # noqa: BLE001

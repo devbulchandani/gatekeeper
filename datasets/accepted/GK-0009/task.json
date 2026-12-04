@@ -1,0 +1,24 @@
+{
+  "task_id": "GK-0009",
+  "seed": 51,
+  "title": "Add a custom conjunction option to natural_list",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Allow users to specify a custom conjunction word instead of 'and' when formatting a natural list.",
+    "tier2": "Add an optional keyword argument `conjunction` to `natural_list` so that callers can replace the default 'and' connector with another string (such as 'or'). When not provided or set to 'and', the function must retain its original behavior.",
+    "tier3": "Modify the public function `natural_list(items: Iterable[Any], conjunction: str = \"and\") -> str` in `src/humanize/lists.py` (and re-export/import appropriately if needed, though `__init__.py` imports functions rather than defining them, ensure public exposure remains correct). If `items` has 1 item, return the item as a string. If 2 items, join them using `f\"{item_list[0]} {conjunction} {item_list[1]}\"`. If 3 or more items, join all items except the last with commas, and join the last item using `f\"{conjunction} {item_list[-1]}\"`. If `conjunction` is not provided, it must default to `'and'` exactly preserving previous output."
+  },
+  "target_files": [
+    "src/humanize/lists.py",
+    "src/humanize/__init__.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-04T12:59:42+00:00"
+}

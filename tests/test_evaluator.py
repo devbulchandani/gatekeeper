@@ -10,6 +10,8 @@ def _run(tier: str, passed: bool, tests_passed: int, tests_failed: int) -> TierR
     return TierRun(
         model="m",
         tier=tier,  # type: ignore[arg-type]
+        patch_generated=True,
+        patch_applied=True,
         passed=passed,
         tests_passed=tests_passed,
         tests_failed=tests_failed,

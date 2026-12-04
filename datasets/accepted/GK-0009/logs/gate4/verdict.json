@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specification. All tests properly correspond to their respective tier markers, verify the documented arguments and behaviors correctly, and introduce no unstated or out-of-tier requirements."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1268,
+    "completion_tokens": 74
+  }
+}

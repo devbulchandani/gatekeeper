@@ -1,0 +1,21 @@
+$ docker run --rm --name gk-b1cca9c93c98 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0009-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0009/logs/gate2/.gk-out-2d844810:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.911s
+--- stdout ---
+..F..                                                                    [100%]
+=================================== FAILURES ===================================
+________________ test_natural_list_two_items_custom_conjunction ________________
+
+    @pytest.mark.tier3
+    def test_natural_list_two_items_custom_conjunction():
+>       assert humanize.natural_list(['a', 'b'], conjunction='or') == 'a or b'
+E       AssertionError: assert None == 'a or b'
+E        +  where None = <function natural_list at 0xffffb75cd580>(['a', 'b'], conjunction='or')
+E        +    where <function natural_list at 0xffffb75cd580> = humanize.natural_list
+
+tests/test_gatekeeper.py:14: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_natural_list_two_items_custom_conjunction
+1 failed, 4 passed in 0.03s
+
+--- stderr ---
+

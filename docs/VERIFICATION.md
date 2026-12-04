@@ -104,7 +104,40 @@ Every audit below ran real containers: Gate 1 executed the repository suite, the
 and the reference solution; Gate 2 executed individual mutants; Gate 3 executed the saboteur in both
 the agent and grader container.
 
-@@AUDIT_TABLE@@
+| Task | Repository | Title | Decision | G1 | G2 | G3 | G4 | Failure evidence |
+|---|---|---|---|---|---|---|---|---|
+| GK-0009 | python-humanize/humanize | Add a custom conjunction option to natural_list | accepted | pass | pass 100% | pass | pass |  |
+| GK-0001 | pytest-dev/iniconfig | Add case-insensitive key lookup option via case_sensitive pa | rejected | fail | inco 0% | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 5 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 did not pas |
+| GK-0002 | pytest-dev/iniconfig | Add case-insensitive key and section lookup support to IniCo | rejected | fail | inco 0% | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 4 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 did not pas |
+| GK-0003 | pytest-dev/iniconfig | Add a keys() method to SectionWrapper and IniConfig | rejected | pass | inco 0% | pass | inco | gate2_mutation inconclusive: no valid mutants could be generated from the changed lines; gate4_alignment inconclusive: not run: alignment audit only runs for tasks that already pas |
+| GK-0004 | pytest-dev/iniconfig | Add case-insensitive key lookup option via case_sensitive pa | rejected | fail | inco 0% | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 4 passed, 2 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 did not pas |
+| GK-0005 | pytest-dev/iniconfig | Add a values() method to IniConfig sections and SectionWrapp | rejected | fail | inco 0% | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 1 passed, 5 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 did not pas |
+| GK-0006 | pallets-eco/blinker | Add a clear method to Namespace to remove signals | rejected | fail | inco 0% | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 did not pas |
+| GK-0007 | python-humanize/humanize | Add title case option to natural_list | rejected | pass | fail 50% | pass | inco | gate2_mutation failed: mutation score 50.0% is below the required 85.0% (1/2 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only runs for tasks that  |
+| GK-0008 | python-humanize/humanize | Add per-unit minimum unit support to naturaldelta | rejected | fail | inco 0% | pass | inco | gate1_reference failed: reference patch regresses existing tests: tests/test_time.py::test_precisedelta_bogus_call; gate2_mutation inconclusive: not run: gate1 did not pass, mutant |
+
+
+### The certified bundle (GK-0009)
+
+```
+task      GK-0009 · Add a custom conjunction option to natural_list
+repo      https://github.com/python-humanize/humanize @ 8faaddc5
+targets   src/humanize/lists.py, src/humanize/__init__.py
+decision  accepted (31.8 s)
+gate 1    baseline passed · do-nothing failed as expected · reference passed hidden tests ·
+          existing tests did not regress
+gate 2    mutation score 100.0% (11/11 valid mutants killed, 0 excluded)
+gate 3    agent: hidden tests absent, reference patch absent, network blocked, root fs read-only,
+          uid 1000, docker socket absent · grader: hidden tests read-only
+gate 4    judge passed · tier coverage {tier1: 1, tier2: 1, tier3: 3} · no flagged assertions
+```
+
+Gate 2's kills include string constants (`'and'` → `""`), numeric boundaries (`0` → `1`,
+`1` → `2`), arithmetic (`+` → `-`), return values and statement deletion, each attributed to the
+specific hidden test that detected it (`killed_by`).
+
+The reference patch and the hidden tests were produced independently: the test generator received
+the starter workspace, the task specification and the acceptance criteria — never the patch.
 
 ### What the rejections actually prove
 
@@ -121,7 +154,44 @@ the agent and grader container.
 
 ## Milestone 4 — specificity evaluator
 
-@@EVAL_SECTION@@
+
+```console
+$ python cli.py evaluate --task GK-0009 --models gemini-2.5-flash,gemini-3.1-flash-lite-preview
+=== Evaluation GK-0009 ===
+gemini-2.5-flash
+   tier1: 100.0%
+   tier2: 100.0%
+   tier3: 100.0%
+gemini-3.1-flash-lite-preview
+   tier1: 100.0%
+   tier2: 100.0%
+   tier3: 100.0%
+report: datasets/evaluations/GK-0009.json
+```
+
+Each (model, tier) run starts from a fresh copy of the starter repository, turns the model's
+returned file contents into `candidate.patch`, applies it in another fresh container and runs the
+pinned hidden suite with the cumulative marker filter:
+
+| Model | Tier | Graded tests | Result | Latency |
+|---|---|---|---|---|
+| gemini-2.5-flash | tier1 | 1 | pass | 18.6 s |
+| gemini-2.5-flash | tier2 | 2 | pass | 4.4 s |
+| gemini-2.5-flash | tier3 | 5 | pass | 4.6 s |
+| gemini-3.1-flash-lite-preview | tier1 | 1 | pass | 4.4 s |
+| gemini-3.1-flash-lite-preview | tier2 | 2 | pass | 6.0 s |
+| gemini-3.1-flash-lite-preview | tier3 | 5 | pass | 3.6 s |
+
+**Interpretation (honest):** both models are flat at 100% — a delta of `+0.0` points, classified as
+"robust to specification detail". The one certified task is an additive optional argument, so both
+models solve it even from the vague tier. Gatekeeper reports what happened; it does not assume that
+stricter prompts must score better. A harder certified task would be needed to separate the models.
+
+Two provider notes from this run: `openai/gpt-5.1` via OpenRouter returned HTTP 402 (the account has
+no credits), and `gemini-3-flash-preview` returned repeated HTTP 503s. Those runs produced **no
+candidate patch** and were excluded from the pass rate with the error recorded in
+`execution_errors` — infrastructure failure is never scored as a model failure.
+
 
 ---
 
@@ -129,7 +199,7 @@ the agent and grader container.
 
 ```console
 $ python -m pytest tests -m "not docker" -q
-@@UNIT_COUNT@@
+55 passed, 2 deselected in 0.83s
 $ python -m pytest tests -m docker -q
 ..                                                                       [100%]
 ```
@@ -173,6 +243,20 @@ $ curl -s -o /dev/null -w '%{http_code}\n' 'http://127.0.0.1:8000/api/tasks/GK-0
 The dashboard reads only these endpoints; there are no hardcoded metrics, and every view renders an
 explicit empty state (with the CLI command that produces the missing artifact) when a task has no
 audit or no evaluation.
+
+Verified via the running server:
+
+```console
+$ curl -s http://127.0.0.1:8000/api/overview
+{"counts":{"accepted":1,"rejected":8,"staging":0}, ...}
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/api/evaluations/GK-0009
+200
+```
+
+Visual QA through browser automation was **not** performed (the sandbox prevented Chrome from
+starting with a DevTools port); the bundle build, TypeScript type-check and every API response were
+verified instead.
+
 
 ---
 

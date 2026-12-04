@@ -253,10 +253,18 @@ def evaluate_task(
             evaluation.runs.append(run)
 
         if evaluation.runs:
+            gradable = [run for run in evaluation.runs if run.patch_generated]
             evaluation.pass_rate = {
-                tier: (100.0 if any(r.tier == tier and r.passed for r in evaluation.runs) else 0.0)
+                tier: (100.0 if any(r.tier == tier and r.passed for r in gradable) else 0.0)
                 for tier in selected_tiers
+                if any(r.tier == tier for r in gradable)
             }
+            errored = [run for run in evaluation.runs if not run.patch_generated]
+            if errored:
+                report.notes.append(
+                    f"{model}: {len(errored)} tier run(s) produced no candidate patch (provider or "
+                    "format failure) and are excluded from the pass rate; see execution_errors"
+                )
         report.models.append(evaluation)
 
     diagnosis = diagnose(report)

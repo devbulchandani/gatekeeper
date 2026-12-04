@@ -181,9 +181,17 @@ tests/                      unit + docker integration tests
 
 ## Evidence
 
-Real bundles produced by this repository live in `datasets/`. See
-[`docs/VERIFICATION.md`](docs/VERIFICATION.md) for the exact commands, captured output and per-gate
-numbers, and open any `datasets/rejected/GK-*/audit.json` to inspect a decision end to end.
+Real bundles produced by this repository live in `datasets/`:
+
+* [`datasets/accepted/GK-0009`](datasets/accepted/GK-0009) — **certified**: mutation score 100 %
+  (11/11), all isolation probes blocked, alignment judge passed. Evaluation artifacts for
+  `gemini-2.5-flash` and `gemini-3.1-flash-lite-preview` are in `datasets/evaluations/`.
+* [`datasets/rejected/GK-0001` … `GK-0008`](datasets/rejected) — real rejections with their evidence:
+  reference failures, a regression caught against the existing suite, a 50 % mutation score, and an
+  inconclusive mutation gate that refused to invent a number.
+
+See [`docs/VERIFICATION.md`](docs/VERIFICATION.md) for the exact commands and captured output behind
+every number, and open any `datasets/*/GK-*/audit.json` to inspect a decision end to end.
 
 ---
 

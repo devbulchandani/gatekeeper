@@ -1,0 +1,56 @@
+$ docker run --rm --name gk-33bd4b08742c --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0009-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0009/logs/gate2/.gk-out-fbd8eafa:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.882s
+--- stdout ---
+..F..                                                                    [100%]
+=================================== FAILURES ===================================
+________________ test_natural_list_two_items_custom_conjunction ________________
+
+    @pytest.mark.tier3
+    def test_natural_list_two_items_custom_conjunction():
+>       assert humanize.natural_list(['a', 'b'], conjunction='or') == 'a or b'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:14: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+items = ['a', 'b'], conjunction = 'or'
+
+    def natural_list(items: Iterable[Any], conjunction: str = "and") -> str:
+        """Natural list.
+    
+        Convert an iterable of items into a human-readable string with commas and conjunction.
+    
+        Examples:
+            >>> natural_list(["one", "two", "three"])
+            'one, two and three'
+            >>> natural_list(["one", "two"])
+            'one and two'
+            >>> natural_list(["one"])
+            'one'
+            >>> natural_list(["one", "two", "three"], conjunction="or")
+            'one, two or three'
+    
+        Args:
+            items (Iterable): An iterable of items.
+            conjunction (str): Conjunction to use (default: "and").
+    
+        Returns:
+            str: A string with commas and conjunction in the right places.
+        """
+        item_list = [str(item) for item in items]
+        if not item_list:
+            return ""
+        if len(item_list) == 1:
+            return item_list[0]
+        elif len(item_list) == 2:
+>           return f"{item_list[0]} {conjunction} {item_list[2]}"
+                                                   ^^^^^^^^^^^^
+E           IndexError: list index out of range
+
+src/humanize/lists.py:41: IndexError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_natural_list_two_items_custom_conjunction
+1 failed, 4 passed in 0.03s
+
+--- stderr ---
+
