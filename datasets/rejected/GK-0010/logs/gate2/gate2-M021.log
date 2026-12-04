@@ -1,0 +1,37 @@
+$ docker run --rm --name gk-0abf3a668424 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0010-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0010/logs/gate2/.gk-out-bd2565cf:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.814s
+--- stdout ---
+.F...F..                                                                 [100%]
+=================================== FAILURES ===================================
+_________________ test_naturaltime_compact_abbreviated_strings _________________
+
+    @pytest.mark.tier2
+    def test_naturaltime_compact_abbreviated_strings() -> None:
+        delta_m = dt.timedelta(minutes=1)
+        delta_h = dt.timedelta(hours=2)
+        assert "1m" in humanize.naturaltime(delta_m, compact=True)
+>       assert "2h" in humanize.naturaltime(delta_h, compact=True)
+E       AssertionError: assert '2h' in 'None ago'
+E        +  where 'None ago' = <function naturaltime at 0xffff9cbcaf20>(datetime.timedelta(seconds=7200), compact=True)
+E        +    where <function naturaltime at 0xffff9cbcaf20> = humanize.naturaltime
+
+tests/test_gatekeeper.py:19: AssertionError
+________________________ test_naturaltime_compact_hours ________________________
+
+    @pytest.mark.tier3
+    def test_naturaltime_compact_hours() -> None:
+        delta = dt.timedelta(hours=2)
+>       assert humanize.naturaltime(delta, compact=True) == "2h ago"
+E       AssertionError: assert 'None ago' == '2h ago'
+E         
+E         - 2h ago
+E         + None ago
+
+tests/test_gatekeeper.py:45: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_abbreviated_strings
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_hours - AssertionEr...
+2 failed, 6 passed in 0.04s
+
+--- stderr ---
+

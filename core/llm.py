@@ -467,7 +467,11 @@ class LLMRouter:
         raise LLMError("all models in the fallback chain failed: " + " | ".join(errors))
 
 
-GEMINI_FALLBACK_CHAIN = ("gemini-2.5-flash", "gemini-3-flash-preview")
+GEMINI_FALLBACK_CHAIN = (
+    "gemini-2.5-flash",
+    "gemini-3.1-flash-lite-preview",
+    "gemini-3-flash-preview",
+)
 
 
 def build_client(

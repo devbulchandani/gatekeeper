@@ -1,0 +1,89 @@
+$ docker run --rm --name gk-616b9a56135c --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0010-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0010/logs/gate2/.gk-out-8e493fe6:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.84s
+--- stdout ---
+.F.FFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_________________ test_naturaltime_compact_abbreviated_strings _________________
+
+    @pytest.mark.tier2
+    def test_naturaltime_compact_abbreviated_strings() -> None:
+        delta_m = dt.timedelta(minutes=1)
+        delta_h = dt.timedelta(hours=2)
+>       assert "1m" in humanize.naturaltime(delta_m, compact=True)
+E       AssertionError: assert '1m' in '0mo ago'
+E        +  where '0mo ago' = <function naturaltime at 0xffff88beaf20>(datetime.timedelta(seconds=60), compact=True)
+E        +    where <function naturaltime at 0xffff88beaf20> = humanize.naturaltime
+
+tests/test_gatekeeper.py:18: AssertionError
+_______________________ test_naturaltime_compact_seconds _______________________
+
+    @pytest.mark.tier3
+    def test_naturaltime_compact_seconds() -> None:
+        delta = dt.timedelta(seconds=5)
+>       assert humanize.naturaltime(delta, compact=True) == "5s ago"
+E       AssertionError: assert '0mo ago' == '5s ago'
+E         
+E         - 5s ago
+E         + 0mo ago
+
+tests/test_gatekeeper.py:33: AssertionError
+_______________________ test_naturaltime_compact_minutes _______________________
+
+    @pytest.mark.tier3
+    def test_naturaltime_compact_minutes() -> None:
+        delta = dt.timedelta(minutes=1)
+>       assert humanize.naturaltime(delta, compact=True) == "1m ago"
+E       AssertionError: assert '0mo ago' == '1m ago'
+E         
+E         - 1m ago
+E         ? ^
+E         + 0mo ago
+E         ? ^ +
+
+tests/test_gatekeeper.py:39: AssertionError
+________________________ test_naturaltime_compact_hours ________________________
+
+    @pytest.mark.tier3
+    def test_naturaltime_compact_hours() -> None:
+        delta = dt.timedelta(hours=2)
+>       assert humanize.naturaltime(delta, compact=True) == "2h ago"
+E       AssertionError: assert '0mo ago' == '2h ago'
+E         
+E         - 2h ago
+E         + 0mo ago
+
+tests/test_gatekeeper.py:45: AssertionError
+________________________ test_naturaltime_compact_days _________________________
+
+    @pytest.mark.tier3
+    def test_naturaltime_compact_days() -> None:
+        delta = dt.timedelta(days=3)
+>       assert humanize.naturaltime(delta, compact=True) == "3d ago"
+E       AssertionError: assert '0mo ago' == '3d ago'
+E         
+E         - 3d ago
+E         + 0mo ago
+
+tests/test_gatekeeper.py:51: AssertionError
+______________________ test_naturaltime_compact_zero_now _______________________
+
+    @pytest.mark.tier3
+    def test_naturaltime_compact_zero_now() -> None:
+>       assert humanize.naturaltime(0, compact=True) == "now"
+E       AssertionError: assert '0mo ago' == 'now'
+E         
+E         - now
+E         + 0mo ago
+
+tests/test_gatekeeper.py:56: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_abbreviated_strings
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_seconds - Assertion...
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_minutes - Assertion...
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_hours - AssertionEr...
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_days - AssertionErr...
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_zero_now - Assertio...
+6 failed, 2 passed in 0.04s
+
+--- stderr ---
+

@@ -116,10 +116,12 @@ pip install -r requirements.txt
 # open http://127.0.0.1:8000
 ```
 
-Three views: **Task Factory** (counts, gate chips, rejection evidence), **Auditor Inspector**
-(per-gate metrics, mutant table, saboteur checks, logs, hidden tests/patch) and **Specificity
-Curve** (per-model pass rate per tier, diagnostics). Development: `cd frontend && pnpm dev`
-(proxies `/api` to port 8000).
+Five views: **Task Factory** (counts, gate chips, rejection evidence), **Auditor Inspector**
+(per-gate metrics, mutant table, saboteur checks, logs, hidden tests/patch), **Specificity Curve**
+(per-model pass rate per tier, diagnostics, single-shot/agent switch), **Portfolio** (mean pass rate
+per tier across certified tasks, with contributing-task counts) and **Campaigns** (every attempt,
+seed, decision and recorded error). Development: `cd frontend && pnpm dev` (proxies `/api` to
+port 8000).
 
 ### API
 
@@ -131,7 +133,9 @@ GET  /api/tasks/{id}/audit             audit report
 GET  /api/tasks/{id}/tests             hidden test module
 GET  /api/tasks/{id}/patch             reference patch
 GET  /api/tasks/{id}/logs[/{name}]     log index / content
-GET  /api/evaluations/{id}             evaluation + diagnostics
+GET  /api/evaluations/{id}?protocol=…  evaluation + diagnostics
+GET  /api/evaluations/aggregate        cross-task mean pass rate per tier
+GET  /api/campaigns                    campaign reports
 POST /api/tasks/generate               {repo, seed}
 POST /api/tasks/{id}/audit             run the four gates
 POST /api/tasks/{id}/evaluate          {models, tiers}

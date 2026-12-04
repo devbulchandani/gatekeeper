@@ -1,0 +1,42 @@
+{
+  "task_generation": {
+    "model": "gemini-3.1-flash-lite-preview",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16792,
+      "completion_tokens": 483
+    },
+    "latency_s": 4.125,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 12914,
+      "completion_tokens": 12682
+    },
+    "attempts": 3,
+    "notes": "src/humanize/number.py: Added pad_length option to intcomma function in src/humanize/number.py. | src/humanize/number.py review: Fixed intcomma string parsing exception handling so that strings that cannot be converted to numbers return their original string representation (ignoring pad_length) rather than throwing or mishandling."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10894,
+      "completion_tokens": 413
+    },
+    "attempts": 1,
+    "notes": "Independent acceptance test suite for intcomma padding feature across tiers 1, 2, and 3."
+  },
+  "acceptance_criteria": [
+    "Calling intcomma(1000) returns '1,000'.",
+    "Calling intcomma(1000, pad_length=10) returns '     1,000'.",
+    "Calling intcomma(1000, pad_length=2) returns '1,000'.",
+    "Calling intcomma(1000, ndigits=2, pad_length=12) returns '    1,000.00'.",
+    "Passing a negative pad_length behaves the same as passing None.",
+    "The function continues to return the string representation of the input if it cannot be converted to a number, ignoring pad_length."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

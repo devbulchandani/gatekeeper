@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0011",
+  "seed": 97,
+  "title": "Add a padding option to intcomma",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add an optional padding argument to the intcomma function to allow fixed-width string output.",
+    "tier2": "Extend the intcomma function to accept an optional 'pad_length' integer argument. If provided, the resulting string should be left-padded with spaces to reach the specified length. If the string is already longer than the specified length, it should return the string as-is without truncation.",
+    "tier3": "Modify the signature of humanize.number.intcomma to 'intcomma(value: NumberOrString, ndigits: int | None = None, pad_length: int | None = None) -> str'. If 'pad_length' is an integer greater than the length of the formatted string, return the string left-padded with spaces. If 'pad_length' is None or less than or equal to the length of the string, return the formatted string unchanged. The existing behavior when 'pad_length' is not provided must remain identical."
+  },
+  "target_files": [
+    "src/humanize/number.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-04T16:09:00+00:00"
+}

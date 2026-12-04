@@ -1,0 +1,10 @@
+audit GK-0010 started 2026-12-04T16:07:37+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 passed
+running gate2 (diff-scoped mutation testing)
+gate2 failed (score=75.0% 9/12)
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+decision: rejected (20.5s)
+ - gate2_mutation failed: mutation score 75.0% is below the required 85.0% (9/12 valid mutants killed)
+ - gate4_alignment inconclusive: not run: alignment audit only runs for tasks that already passed gates 1 and 2

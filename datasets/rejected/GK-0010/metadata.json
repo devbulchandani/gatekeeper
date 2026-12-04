@@ -1,0 +1,61 @@
+{
+  "task_id": "GK-0010",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "seed": 91,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-04T16:07:35+00:00",
+  "generator_model": "gemini:gemini-3.1-flash-lite-preview",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "requirements-mypy.txt",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-python-humanize__humanize-8faaddc5",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-3.1-flash-lite-preview",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 16781,
+        "completion_tokens": 478
+      },
+      "latency_s": 12.496,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 12688,
+        "completion_tokens": 10610
+      },
+      "attempts": 3
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 10358,
+        "completion_tokens": 608
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 355.2s",
+    "acceptance criteria: [\"Calling naturaltime(delta, compact=False) returns the same string as the current implementation.\", \"Calling naturaltime(dt.timedelta(seconds=5), compact=True) returns '5s ago'.\", \"Calling naturaltime(dt.timedelta(minutes=1), compact=True) returns '1m ago'.\", \"Calling naturaltime(dt.timedelta(hours=2), compact=True) returns '2h ago'.\", \"Calling naturaltime(dt.timedelta(days=3), compact=True) returns '3d ago'.\", \"Calling naturaltime(0, compact=True) returns 'now'.\"]",
+    "reference notes: src/humanize/time.py: Implemented 'compact' mode in 'naturaltime' and 'naturaldelta' to support abbreviated units ('s', 'm', 'h', 'd', 'mo', 'y') while maintaining existing functionality and 'now' behavior. | src/humanize/time.py review: Added compact mode support to naturaltime and naturaldelta as per the specification.",
+    "test notes: Generated test suite matching tiers 1, 2, and 3 for the naturaltime compact option requirement."
+  ]
+}

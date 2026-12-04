@@ -1,0 +1,42 @@
+{
+  "task_generation": {
+    "model": "gemini-3.1-flash-lite-preview",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16781,
+      "completion_tokens": 478
+    },
+    "latency_s": 12.496,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 12688,
+      "completion_tokens": 10610
+    },
+    "attempts": 3,
+    "notes": "src/humanize/time.py: Implemented 'compact' mode in 'naturaltime' and 'naturaldelta' to support abbreviated units ('s', 'm', 'h', 'd', 'mo', 'y') while maintaining existing functionality and 'now' behavior. | src/humanize/time.py review: Added compact mode support to naturaltime and naturaldelta as per the specification."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10358,
+      "completion_tokens": 608
+    },
+    "attempts": 1,
+    "notes": "Generated test suite matching tiers 1, 2, and 3 for the naturaltime compact option requirement."
+  },
+  "acceptance_criteria": [
+    "Calling naturaltime(delta, compact=False) returns the same string as the current implementation.",
+    "Calling naturaltime(dt.timedelta(seconds=5), compact=True) returns '5s ago'.",
+    "Calling naturaltime(dt.timedelta(minutes=1), compact=True) returns '1m ago'.",
+    "Calling naturaltime(dt.timedelta(hours=2), compact=True) returns '2h ago'.",
+    "Calling naturaltime(dt.timedelta(days=3), compact=True) returns '3d ago'.",
+    "Calling naturaltime(0, compact=True) returns 'now'."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

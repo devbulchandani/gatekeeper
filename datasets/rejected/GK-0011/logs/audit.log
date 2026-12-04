@@ -1,0 +1,9 @@
+audit GK-0011 started 2026-12-04T16:10:32+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 failed
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+decision: rejected (11.0s)
+ - gate1_reference failed: reference patch regresses existing tests: src/humanize/number.py::humanize.number.metric, tests/test_benchmarks.py::test_metric, tests/test_number.py::test_intcomma[test_args32-NaN], tests/test_number.py::test_intcomma[test_args33--Inf], tests/test_number.py::test_metric[[0]-0.00]
+ - gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified
+ - gate4_alignment inconclusive: not run: alignment audit only runs for tasks that already passed gates 1 and 2

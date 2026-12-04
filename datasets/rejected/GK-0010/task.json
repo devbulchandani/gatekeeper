@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0010",
+  "seed": 91,
+  "title": "Add a 'compact' mode to naturaltime",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add a new option to naturaltime that allows for a more compact, abbreviated output format.",
+    "tier2": "Extend the naturaltime function with a 'compact' boolean parameter. When set to True, the function should return abbreviated time strings (e.g., '1m' instead of '1 minute', '2h' instead of '2 hours') instead of the full natural language strings.",
+    "tier3": "Add a 'compact: bool = False' keyword argument to the 'naturaltime' function in 'src/humanize/time.py'. When 'compact' is True, the function must return abbreviated units: 's' for seconds, 'm' for minutes, 'h' for hours, 'd' for days, 'mo' for months, and 'y' for years. It should continue to support the 'ago'/'from now' suffixes. If 'compact' is False (default), the function must behave exactly as it currently does. The 'a moment' case should return 'now' regardless of the compact flag."
+  },
+  "target_files": [
+    "src/humanize/time.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-04T16:02:42+00:00"
+}

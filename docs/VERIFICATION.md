@@ -107,14 +107,16 @@ the agent and grader container.
 | Task | Repository | Title | Decision | G1 | G2 | G3 | G4 | Failure evidence |
 |---|---|---|---|---|---|---|---|---|
 | GK-0009 | python-humanize/humanize | Add a custom conjunction option to natural_list | accepted | pass | pass 100% | pass | pass |  |
-| GK-0001 | pytest-dev/iniconfig | Add case-insensitive key lookup option via case_sensitive pa | rejected | fail | inco 0% | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 5 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 did not pas |
-| GK-0002 | pytest-dev/iniconfig | Add case-insensitive key and section lookup support to IniCo | rejected | fail | inco 0% | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 4 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 did not pas |
-| GK-0003 | pytest-dev/iniconfig | Add a keys() method to SectionWrapper and IniConfig | rejected | pass | inco 0% | pass | inco | gate2_mutation inconclusive: no valid mutants could be generated from the changed lines; gate4_alignment inconclusive: not run: alignment audit only runs for tasks that already pas |
-| GK-0004 | pytest-dev/iniconfig | Add case-insensitive key lookup option via case_sensitive pa | rejected | fail | inco 0% | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 4 passed, 2 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 did not pas |
-| GK-0005 | pytest-dev/iniconfig | Add a values() method to IniConfig sections and SectionWrapp | rejected | fail | inco 0% | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 1 passed, 5 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 did not pas |
-| GK-0006 | pallets-eco/blinker | Add a clear method to Namespace to remove signals | rejected | fail | inco 0% | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 did not pas |
-| GK-0007 | python-humanize/humanize | Add title case option to natural_list | rejected | pass | fail 50% | pass | inco | gate2_mutation failed: mutation score 50.0% is below the required 85.0% (1/2 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only runs for tasks that  |
-| GK-0008 | python-humanize/humanize | Add per-unit minimum unit support to naturaldelta | rejected | fail | inco 0% | pass | inco | gate1_reference failed: reference patch regresses existing tests: tests/test_time.py::test_precisedelta_bogus_call; gate2_mutation inconclusive: not run: gate1 did not pass, mutant |
+| GK-0001 | pytest-dev/iniconfig | Add case-insensitive key lookup option via case_sensitive  | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 5 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 d |
+| GK-0002 | pytest-dev/iniconfig | Add case-insensitive key and section lookup support to Ini | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 4 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 d |
+| GK-0003 | pytest-dev/iniconfig | Add a keys() method to SectionWrapper and IniConfig | rejected | pass | inco | pass | inco | gate2_mutation inconclusive: no valid mutants could be generated from the changed lines; gate4_alignment inconclusive: not run: alignment audit only runs for tasks that a |
+| GK-0004 | pytest-dev/iniconfig | Add case-insensitive key lookup option via case_sensitive  | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 4 passed, 2 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 d |
+| GK-0005 | pytest-dev/iniconfig | Add a values() method to IniConfig sections and SectionWra | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 1 passed, 5 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 d |
+| GK-0006 | pallets-eco/blinker | Add a clear method to Namespace to remove signals | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: gate1 d |
+| GK-0007 | python-humanize/humanize | Add title case option to natural_list | rejected | pass | fail 50% | pass | inco | gate2_mutation failed: mutation score 50.0% is below the required 85.0% (1/2 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only runs for t |
+| GK-0008 | python-humanize/humanize | Add per-unit minimum unit support to naturaldelta | rejected | fail | inco | pass | inco | gate1_reference failed: reference patch regresses existing tests: tests/test_time.py::test_precisedelta_bogus_call; gate2_mutation inconclusive: not run: gate1 did not pa |
+| GK-0010 | python-humanize/humanize | Add a 'compact' mode to naturaltime | rejected | pass | fail 75% | pass | inco | gate2_mutation failed: mutation score 75.0% is below the required 85.0% (9/12 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only runs for  |
+| GK-0011 | python-humanize/humanize | Add a padding option to intcomma | rejected | fail | inco | pass | inco | gate1_reference failed: reference patch regresses existing tests: src/humanize/number.py::humanize.number.metric, tests/test_benchmarks.py::test_metric, tests/test_number |
 
 
 ### The certified bundle (GK-0009)
@@ -261,16 +263,43 @@ rather than a fabricated decision:
 |---|---|---|
 | `20261204T145704Z-humanize.json` | seed 61 | `DockerUnavailable`: Docker daemon was down at that moment |
 | `20261204T145757Z-humanize.json` | seed 61 | `LLMError`: Gemini quota exhausted for every model in the fallback chain |
+| `20261204T154133Z-humanize.json` | seeds 71–85 | 3/3 attempts errored: provider 503s, then a repeated malformed-JSON response |
 
 This is the intended behaviour (an operational failure is not a rejected task and is never counted as
 one), and the second report is also evidence that the fallback chain ran: the error lists
 `gemini-2.5-flash` then `gemini-3-flash-preview` before giving up.
+
+A third run used a freshly created API key (free-tier project). It replaced the quota failure, but
+the provider returned HTTP 503 for `gemini-3-flash-preview`/`gemini-flash-latest`, and one generation
+stage returned malformed JSON twice in a row. All three attempts are recorded as errors — a fresh key
+does not make a flaky provider reliable, and the campaign reports say so.
 
 The loop semantics themselves are covered by unit tests (`tests/test_campaign.py`): seed stride
 (`seed + 7*i`), stop-at-target, error accounting, argument validation and report round-trip. A full
 multi-attempt campaign needs provider quota, which this account's free tier no longer had once the
 certification and evaluation runs above were complete.
 
+
+
+### Portfolio (cross-task curve)
+
+```console
+$ curl -s "http://127.0.0.1:8000/api/evaluations/aggregate?protocol=single_shot"
+{"protocol":"single_shot","task_count":1,"task_ids":["GK-0009"],
+ "models":[{"model":"gemini-2.5-flash","tiers":{"tier1":{"mean_pass_rate":100.0,"run_tasks":1}, ...},
+            "delta_tier1_tier3":0.0, ...}]}
+```
+
+The portfolio view (`#/curve`, screenshot `docs/assets/portfolio.png`) averages the stored pass rates
+across certified tasks and states how many tasks contributed to each point. With one certified task it
+labels itself **SINGLE TASK** rather than implying a model-wide trend.
+
+### Throughput (honest aggregate)
+
+11 tasks were generated with real execution: **1 certified, 10 rejected**, plus 3 campaign attempts
+that ended in operational errors. That is the auditor working as designed — and it is the number a
+campaign exists to report. The measured acceptance rate on this model/provider combination is low
+(~1 in 10), which is itself a finding: task generation, not auditing, is the bottleneck.
 
 ---
 

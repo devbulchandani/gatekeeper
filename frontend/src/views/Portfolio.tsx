@@ -117,9 +117,9 @@ export function Portfolio() {
         </div>
         <div className="panel px-4 py-3">
           <Metric
-            label="Tasks with full tiers"
+            label="Tiers covered"
             value={curve.models.reduce((best, model) => Math.max(best, Object.keys(model.tiers).length), 0)}
-            sub="tiers available"
+            sub="highest tier count across models"
           />
         </div>
       </div>

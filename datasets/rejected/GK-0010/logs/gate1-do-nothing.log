@@ -1,0 +1,98 @@
+$ docker run --rm --name gk-38eb2b84c5c3 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0010/logs/.gk-out-fa15edfb:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.458s
+--- stdout ---
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+____________________ test_naturaltime_compact_option_basic _____________________
+
+    @pytest.mark.tier1
+    def test_naturaltime_compact_option_basic() -> None:
+        delta = dt.timedelta(seconds=60)
+>       res = humanize.naturaltime(delta, compact=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaltime() got an unexpected keyword argument 'compact'
+
+tests/test_gatekeeper.py:9: TypeError
+_________________ test_naturaltime_compact_abbreviated_strings _________________
+
+    @pytest.mark.tier2
+    def test_naturaltime_compact_abbreviated_strings() -> None:
+        delta_m = dt.timedelta(minutes=1)
+        delta_h = dt.timedelta(hours=2)
+>       assert "1m" in humanize.naturaltime(delta_m, compact=True)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaltime() got an unexpected keyword argument 'compact'
+
+tests/test_gatekeeper.py:18: TypeError
+__________________ test_naturaltime_compact_default_behavior ___________________
+
+    @pytest.mark.tier3
+    def test_naturaltime_compact_default_behavior() -> None:
+        delta = dt.timedelta(seconds=5)
+>       res_default = humanize.naturaltime(delta, compact=False)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaltime() got an unexpected keyword argument 'compact'
+
+tests/test_gatekeeper.py:25: TypeError
+_______________________ test_naturaltime_compact_seconds _______________________
+
+    @pytest.mark.tier3
+    def test_naturaltime_compact_seconds() -> None:
+        delta = dt.timedelta(seconds=5)
+>       assert humanize.naturaltime(delta, compact=True) == "5s ago"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaltime() got an unexpected keyword argument 'compact'
+
+tests/test_gatekeeper.py:33: TypeError
+_______________________ test_naturaltime_compact_minutes _______________________
+
+    @pytest.mark.tier3
+    def test_naturaltime_compact_minutes() -> None:
+        delta = dt.timedelta(minutes=1)
+>       assert humanize.naturaltime(delta, compact=True) == "1m ago"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaltime() got an unexpected keyword argument 'compact'
+
+tests/test_gatekeeper.py:39: TypeError
+________________________ test_naturaltime_compact_hours ________________________
+
+    @pytest.mark.tier3
+    def test_naturaltime_compact_hours() -> None:
+        delta = dt.timedelta(hours=2)
+>       assert humanize.naturaltime(delta, compact=True) == "2h ago"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaltime() got an unexpected keyword argument 'compact'
+
+tests/test_gatekeeper.py:45: TypeError
+________________________ test_naturaltime_compact_days _________________________
+
+    @pytest.mark.tier3
+    def test_naturaltime_compact_days() -> None:
+        delta = dt.timedelta(days=3)
+>       assert humanize.naturaltime(delta, compact=True) == "3d ago"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaltime() got an unexpected keyword argument 'compact'
+
+tests/test_gatekeeper.py:51: TypeError
+______________________ test_naturaltime_compact_zero_now _______________________
+
+    @pytest.mark.tier3
+    def test_naturaltime_compact_zero_now() -> None:
+>       assert humanize.naturaltime(0, compact=True) == "now"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaltime() got an unexpected keyword argument 'compact'
+
+tests/test_gatekeeper.py:56: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_option_basic - Type...
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_abbreviated_strings
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_default_behavior - ...
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_seconds - TypeError...
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_minutes - TypeError...
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_hours - TypeError: ...
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_days - TypeError: n...
+FAILED tests/test_gatekeeper.py::test_naturaltime_compact_zero_now - TypeErro...
+8 failed in 0.04s
+
+--- stderr ---
+
