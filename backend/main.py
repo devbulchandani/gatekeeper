@@ -124,7 +124,11 @@ def _summarise(store: TaskStore, bundle: TaskBundle, settings: Settings) -> Task
         created_at=bundle.task.created_at,
         generator_mode=bundle.task.generator_mode,
         gates=gates,
-        mutation_score=(audit.gates.gate2_mutation.mutation_score if audit else None),
+        mutation_score=(
+            audit.gates.gate2_mutation.mutation_score
+            if audit and audit.gates.gate2_mutation.status in {"passed", "failed"}
+            else None
+        ),
         rejection_reasons=(audit.rejection_reasons if audit else []),
         target_files=bundle.task.target_files,
     )
@@ -173,6 +177,15 @@ def get_task(
         "has_patch": bundle.patch_path.exists(),
         "has_tests": bundle.tests_path.exists(),
     }
+
+
+@app.get("/api/campaigns")
+def list_campaigns(settings: Settings = Depends(settings_dep)) -> list[dict[str, Any]]:
+    from core.campaign import load_campaigns
+
+    reports = load_campaigns(settings)
+    reports.sort(key=lambda report: report.started_at, reverse=True)
+    return [json.loads(report.model_dump_json()) for report in reports]
 
 
 @app.get("/api/tasks/{task_id}/audit")

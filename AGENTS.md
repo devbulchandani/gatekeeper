@@ -1183,6 +1183,18 @@ Display:
 - Comparative model performance.
 - Evaluation metadata.
 
+### View 4 — Campaigns
+
+Display:
+
+- Campaign id, repository, target, attempts requested.
+- Accepted / rejected / error counts per campaign.
+- Every attempt with its seed, task id, decision, per-gate status, duration and error or first
+  rejection reason.
+
+The view reads `GET /api/campaigns`, which lists the reports in `datasets/campaigns/`. An operational
+error is shown as an error, never as a rejection or a certification.
+
 The dashboard must display actual stored execution results. Never generate visual metrics from hardcoded sample values in the real evaluation view.
 
 ---
@@ -1512,5 +1524,12 @@ already exists and do not re-implement or regress it.
    report plus `available_protocols`; the dashboard exposes a protocol switch.
 10. **Legacy Docker builder** — image builds run with `DOCKER_BUILDKIT=0` because buildx writes
     its activity files outside the project directory, which the agent's file sandbox denies.
+11. **Campaign view** — the dashboard has a fourth view (`#/campaigns`) backed by
+    `GET /api/campaigns`; it renders every attempt of every campaign, including operational errors.
+12. **API tests** (`tests/test_api.py`) — FastAPI `TestClient` against an isolated seeded datasets
+    directory: counts, task detail, audit, tests/patch, log traversal rejection, protocol validation,
+    campaign listing and request validation.
+13. **CI** (`.github/workflows/ci.yml`) — backend unit tests (Docker excluded) plus a frontend
+    type-check and production build on every push and pull request.
 
 When changing any of the above, update this section and the corresponding tests.

@@ -2,12 +2,16 @@ import { useEffect, useState } from "react";
 
 export type Route =
   | { name: "factory" }
+  | { name: "campaigns" }
   | { name: "inspector"; taskId: string }
   | { name: "specificity"; taskId: string };
 
 export function parseRoute(hash: string): Route {
   const clean = hash.replace(/^#/, "");
   const parts = clean.split("/").filter(Boolean);
+  if (parts[0] === "campaigns") {
+    return { name: "campaigns" };
+  }
   if (parts[0] === "tasks" && parts[1] && parts[2] === "specificity") {
     return { name: "specificity", taskId: decodeURIComponent(parts[1]) };
   }
@@ -19,6 +23,8 @@ export function parseRoute(hash: string): Route {
 
 export function hrefFor(route: Route): string {
   switch (route.name) {
+    case "campaigns":
+      return "#/campaigns";
     case "inspector":
       return `#/tasks/${encodeURIComponent(route.taskId)}`;
     case "specificity":

@@ -212,12 +212,25 @@ function Gate4View({ gate }: { gate: Gate4 }) {
       title="Does every assertion follow from its tier specification?"
       right={<StatusChip status={gate.status} />}
     >
-      <div className="flex flex-wrap items-end gap-6">
-        {["tier1", "tier2", "tier3"].map((tier) => (
-          <Metric key={tier} label={`${tier} tests`} value={gate.tier_coverage?.[tier] ?? 0} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {(["tier1", "tier2", "tier3"] as const).map((tier) => (
+          <div key={tier} className="border border-ink-600 bg-ink-900 px-3 py-2">
+            <div className="micro-label">{tier}</div>
+            <div className="num mt-1 text-xl text-paper">{gate.tier_coverage?.[tier] ?? 0}</div>
+          </div>
         ))}
-        <Metric label="Flagged assertions" value={gate.flagged_assertions.length} tone={gate.flagged_assertions.length ? "warn" : "default"} />
-        <Metric label="Judge" value={<span className="text-base">{gate.judge_model || "not invoked"}</span>} />
+        <div className="border border-ink-600 bg-ink-900 px-3 py-2">
+          <div className="micro-label">flagged</div>
+          <div className={`num mt-1 text-xl ${gate.flagged_assertions.length ? "text-signal-warn" : "text-paper"}`}>
+            {gate.flagged_assertions.length}
+          </div>
+        </div>
+        <div className="border border-ink-600 bg-ink-900 px-3 py-2">
+          <div className="micro-label">judge</div>
+          <div className="mt-1 truncate font-mono text-[11px] text-paper" title={gate.judge_model || "not invoked"}>
+            {gate.judge_model || "not invoked"}
+          </div>
+        </div>
       </div>
       {gate.summary ? <p className="mt-3 text-xs leading-relaxed text-muted">{gate.summary}</p> : null}
       {gate.issues.length > 0 ? (

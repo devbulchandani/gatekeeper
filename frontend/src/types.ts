@@ -203,3 +203,30 @@ export interface LogEntry {
   name: string;
   size: number;
 }
+
+export interface CampaignAttempt {
+  index: number;
+  seed: number;
+  task_id: string;
+  decision: string;
+  gates: Record<string, string>;
+  rejection_reasons: string[];
+  duration_s: number;
+  error: string;
+  title: string;
+}
+
+export interface CampaignReport {
+  campaign_id: string;
+  repository: string;
+  started_at: string;
+  finished_at: string;
+  attempts_requested: number;
+  target_accepted: number;
+  accepted: number;
+  rejected: number;
+  errors: number;
+  attempts: CampaignAttempt[];
+  stopped_reason: string;
+  pipeline_version: string;
+}

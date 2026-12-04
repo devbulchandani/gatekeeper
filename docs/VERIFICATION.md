@@ -332,9 +332,18 @@ $ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/api/evaluations
 200
 ```
 
-Visual QA through browser automation was **not** performed (the sandbox prevented Chrome from
-starting with a DevTools port); the bundle build, TypeScript type-check and every API response were
-verified instead.
+Visual QA was performed with headless Chrome (`--no-sandbox` was required because the host sandbox
+blocks Chrome's own sandbox init). Screenshots of all four views are stored under `docs/assets/`:
+
+| View | Screenshot | What it shows |
+|---|---|---|
+| Task Factory | `docs/assets/dashboard.png` | 1 certified / 8 rejected, gate chips, mutation scores, rejection links |
+| Auditor Inspector | `docs/assets/inspector.png` | GK-0009: four gate panels, 11 mutants with `killed_by`, saboteur checks, log explorer |
+| Specificity Curve | `docs/assets/specificity.png` | protocol switch, per-model curve, per-run steps/latency/tokens, diagnosis |
+| Campaigns | `docs/assets/campaigns.png` | both real campaign runs, attempt seeds, gate chips, recorded errors |
+
+The curve is flat by design of the data (one easy certified task, both models at 100 %), and the
+campaign view shows errors rather than hiding them.
 
 
 ---
