@@ -90,3 +90,16 @@ def test_container_timeout_kills_the_container(settings: Settings) -> None:
     )
     assert result.timed_out
     assert result.exit_code == 124
+
+
+def test_ensure_base_image_fails_clearly_when_daemon_is_down(settings: Settings, monkeypatch) -> None:
+    from sandbox.docker_runner import DockerUnavailable
+
+    runner = DockerRunner(settings)
+
+    def refuse() -> None:
+        raise DockerUnavailable("daemon down")
+
+    monkeypatch.setattr(runner, "require_available", refuse)
+    with pytest.raises(DockerUnavailable, match="daemon down"):
+        runner.ensure_base_image()

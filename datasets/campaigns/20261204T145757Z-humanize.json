@@ -1,0 +1,26 @@
+{
+  "campaign_id": "20261204T145757Z-humanize",
+  "repository": "https://github.com/python-humanize/humanize",
+  "started_at": "2026-12-04T14:57:57+00:00",
+  "finished_at": "2026-12-04T14:59:37+00:00",
+  "attempts_requested": 1,
+  "target_accepted": 1,
+  "accepted": 0,
+  "rejected": 0,
+  "errors": 1,
+  "attempts": [
+    {
+      "index": 1,
+      "seed": 61,
+      "task_id": "",
+      "decision": "error",
+      "gates": {},
+      "rejection_reasons": [],
+      "duration_s": 0.0,
+      "error": "LLMError: all models in the fallback chain failed: gemini:gemini-2.5-flash: gemini:gemini-2.5-flash call failed after 4 attempts: Gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n | gemini:gemini-3-flash-preview: gemini:gemini-3-flash-preview call failed after 4 attempts: Gemini HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceede",
+      "title": ""
+    }
+  ],
+  "stopped_reason": "attempt budget exhausted",
+  "pipeline_version": "0.1.0"
+}

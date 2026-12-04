@@ -115,6 +115,7 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
             models=models,
             tiers=[t.strip() for t in args.tiers.split(",") if t.strip()],
             max_tokens=args.max_tokens,
+            protocol=args.protocol,
         )
     except Exception as exc:  # noqa: BLE001
         print(f"evaluate failed: {type(exc).__name__}: {exc}", file=sys.stderr)
@@ -124,8 +125,42 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
         print(f"{evaluation.model}")
         for tier, rate in evaluation.pass_rate.items():
             print(f"   {tier}: {rate:.1f}%")
-    print(f"\nreport: {settings.evaluations_dir / (report.task_id + '.json')}")
+    from core.evaluator.runner import report_filename
+
+    print(f"\nreport: {settings.evaluations_dir / report_filename(report.task_id, report.protocol)}")
     return 0
+
+
+def cmd_campaign(args: argparse.Namespace) -> int:
+    from core.campaign import run_campaign
+
+    settings = get_settings()
+    settings.ensure_dirs()
+    try:
+        report = run_campaign(
+            settings,
+            args.repo,
+            attempts=args.attempts,
+            target=args.target,
+            base_seed=args.seed,
+            stop_on_error=args.stop_on_error,
+        )
+    except Exception as exc:  # noqa: BLE001
+        print(f"campaign failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
+
+    _print_header(f"Campaign {report.campaign_id}")
+    for attempt in report.attempts:
+        gates = " ".join(f"{k.split('_')[0]}={v[:4]}" for k, v in attempt.gates.items()) or attempt.error
+        print(f"#{attempt.index} seed={attempt.seed} {attempt.task_id or '-'} {attempt.decision:8s} {gates}")
+        for reason in attempt.rejection_reasons[:1]:
+            print(f"      {reason[:160]}")
+    print(
+        f"\naccepted={report.accepted} rejected={report.rejected} errors={report.errors} "
+        f"({report.stopped_reason})"
+    )
+    print(f"report: {settings.datasets_dir / 'campaigns' / (report.campaign_id + '.json')}")
+    return 0 if report.accepted >= report.target_accepted else 1
 
 
 def cmd_inspect(args: argparse.Namespace) -> int:
@@ -181,7 +216,18 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--models", required=True, help="comma separated model ids")
     evaluate.add_argument("--tiers", default="tier1,tier2,tier3")
     evaluate.add_argument("--max-tokens", type=int, default=8192)
+    evaluate.add_argument("--protocol", choices=["single_shot", "agent"], default="single_shot",
+                          help="single-shot patch generation, or a tool-use agent inside the sandbox")
     evaluate.set_defaults(func=cmd_evaluate)
+
+    campaign = sub.add_parser("campaign", help="generate and audit several seeds until N tasks certify")
+    campaign.add_argument("--repo", required=True)
+    campaign.add_argument("--attempts", type=int, default=4)
+    campaign.add_argument("--target", type=int, default=1)
+    campaign.add_argument("--seed", type=int, default=None)
+    campaign.add_argument("--stop-on-error", action="store_true",
+                          help="stop the campaign on an operational error instead of continuing")
+    campaign.set_defaults(func=cmd_campaign)
 
     inspect = sub.add_parser("inspect", help="print stored task artifacts")
     inspect.add_argument("--task", required=True)

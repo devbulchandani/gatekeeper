@@ -122,7 +122,11 @@ gatekeeper/
 │   │
 │   └── evaluator/
 │       ├── runner.py
+│       ├── agent.py          # tool-use agent protocol
 │       └── diagnostics.py
+│
+├── core/campaign.py          # multi-seed certification campaign
+├── core/diff.py              # working-tree diff export for agent workspaces
 │
 ├── sandbox/
 │   ├── Dockerfile.base
@@ -133,7 +137,8 @@ gatekeeper/
 │   ├── accepted/
 │   ├── rejected/
 │   ├── staging/
-│   └── evaluations/
+│   ├── evaluations/          # <task>/<protocol>/... + <task>[.agent].json
+│   └── campaigns/            # one JSON report per certification campaign
 │
 ├── tests/
 │   ├── test_models.py
@@ -157,7 +162,8 @@ gatekeeper/
 - `datasets/staging/`: Temporary, unaudited task bundles.
 - `datasets/accepted/`: Certified task bundles.
 - `datasets/rejected/`: Rejected task bundles with complete failure evidence.
-- `datasets/evaluations/`: Model evaluation results.
+- `datasets/evaluations/`: Model evaluation results, separated per protocol.
+- `datasets/campaigns/`: Multi-seed certification campaign reports (every attempt and decision).
 - `frontend/`: Evidence-first dashboard.
 
 Do not store important task data only in memory or inside the frontend.
@@ -371,6 +377,13 @@ Support a small set of deterministic operators:
   - `-` to `+`
 - Conditional negation.
 - Numeric constant replacement.
+- Boolean operator replacement (`and` to `or`).
+- String constant replacement (non-empty string to `""`).
+- Return value replacement (`return <expr>` to `return None`).
+- Statement deletion (single-line expression statements, e.g. `yield from self` to `pass`).
+
+The last four were added because delegation-style changes (a method that only forwards to
+another) produced zero eligible mutants and therefore an inconclusive gate.
 
 Do not mutate:
 
@@ -830,6 +843,23 @@ For every certified task:
 
 Never reuse a modified repository between model runs.
 
+### Evaluation protocols
+
+Two protocols are supported and stored separately so they can be compared:
+
+- `single_shot` (default) — the model receives the starter source of the task target files and
+  the tier specification, and returns complete file contents. Cheap and fully auditable.
+- `agent` — a real tool-use loop inside the hardened agent container: the model issues one
+  action per turn (`bash`, `write_file`, `finish`), the command runs in the sandbox, and its
+  output is fed back. The resulting working-tree diff becomes `candidate.patch`. The hidden
+  tests and the reference patch are never mounted in this container.
+
+Reports live at `datasets/evaluations/GK-XXXX.json` (single-shot) and
+`datasets/evaluations/GK-XXXX.agent.json` (agent), with per-run artifacts under
+`datasets/evaluations/GK-XXXX/<protocol>/<model>/<tier>/` (prompt, response, candidate patch,
+grading, transcript). Provider failures are recorded in `execution_errors` and excluded from
+pass rates — infrastructure failure is never scored as a model failure.
+
 ## Models
 
 Support a configurable provider list.
@@ -1059,10 +1089,20 @@ python cli.py audit --task GK-0001
 Runs all four gates and stores the acceptance or rejection decision.
 
 ```bash
-python cli.py evaluate --task GK-0001 --models <model1,model2>
+python cli.py evaluate --task GK-0001 --models <model1,model2> [--protocol single_shot|agent]
 ```
 
-Runs the selected models against all three specificity tiers.
+Runs the selected models against all three specificity tiers. `agent` uses the tool-use loop
+described in section 8.
+
+```bash
+python cli.py campaign --repo <repository-url> --attempts 5 --target 1
+```
+
+Samples `attempts` generation seeds (`seed + 7*i`), generates and audits each candidate, and
+stops once `target` tasks are certified. Writes `datasets/campaigns/<id>.json` listing every
+attempt, gate status and rejection reason. Exit code 0 only when the target is met. This makes
+throughput a measured property of the factory instead of a lucky draw.
 
 ```bash
 python cli.py inspect --task GK-0001
@@ -1441,3 +1481,36 @@ Its distinguishing ideas are:
 
 **The central principle: Gatekeeper does not merely generate coding tasks. It generates tasks, attempts to disprove their quality, and certifies only those that survive the audit.**
 
+
+---
+
+# 19. Extensions Beyond the Initial Specification
+
+This section records features added after the initial implementation, so future agents know what
+already exists and do not re-implement or regress it.
+
+1. **Certification campaigns** (`cli.py campaign`, `core/campaign.py`) — repeated generate+audit
+   across seeds with a machine-readable report in `datasets/campaigns/`.
+2. **Tool-use agent protocol** (`core/evaluator/agent.py`, `--protocol agent`) — bash / write_file /
+   finish loop inside the hardened agent container; per-turn transcripts stored with the run.
+3. **Model fallback chain** (`core/llm.py:build_client`) — a provider 503/429 falls back to another
+   configured model within the same stage, and the model that produced the output is recorded in
+   metadata. A stage still fails loudly when every model in the chain fails.
+4. **API-key redaction** (`core/llm.py:redact`) — provider error text is stripped of secrets before
+   it is logged or stored.
+5. **Contract review pass** (`core/generator/ref_gen.py`) — after writing a file, the reference
+   generator re-reads the strict specification and the acceptance criteria and returns corrected
+   content. The hidden tests are still never visible to it.
+6. **Criteria-driven test generation** (`core/generator/test_gen.py`) — one test per acceptance
+   criterion, conservative rules about side effects, and explicit default-value coverage so the
+   mutation gate can kill default-argument mutants.
+7. **Per-file reference generation** — one file per model call, because multi-file JSON responses
+   were truncating; patch correctness is still verified by `git apply` plus an AST parse.
+8. **Concurrency-safe task ids** (`core/store.py`) — atomic reservation so parallel generators
+   cannot claim the same `GK-XXXX`.
+9. **API** — `GET /api/evaluations/{task_id}?protocol=single_shot|agent` returns the matching
+   report plus `available_protocols`; the dashboard exposes a protocol switch.
+10. **Legacy Docker builder** — image builds run with `DOCKER_BUILDKIT=0` because buildx writes
+    its activity files outside the project directory, which the agent's file sandbox denies.
+
+When changing any of the above, update this section and the corresponding tests.

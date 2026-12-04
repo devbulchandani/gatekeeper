@@ -40,6 +40,8 @@ export const api = {
   logs: (id: string) => request<import("./types").LogEntry[]>(`/api/tasks/${encodeURIComponent(id)}/logs`),
   log: (id: string, name: string) =>
     requestText(`/api/tasks/${encodeURIComponent(id)}/logs/${name.split("/").map(encodeURIComponent).join("/")}`),
-  evaluation: (id: string) =>
-    request<import("./types").EvaluationDetail>(`/api/evaluations/${encodeURIComponent(id)}`),
+  evaluation: (id: string, protocol = "single_shot") =>
+    request<import("./types").EvaluationDetail>(
+      `/api/evaluations/${encodeURIComponent(id)}?protocol=${encodeURIComponent(protocol)}`,
+    ),
 };

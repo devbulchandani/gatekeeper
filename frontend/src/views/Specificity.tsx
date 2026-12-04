@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   CartesianGrid,
   Legend,
@@ -36,8 +36,14 @@ function buildChartData(detail: EvaluationDetail) {
   });
 }
 
+const PROTOCOLS = [
+  { id: "single_shot", label: "single-shot" },
+  { id: "agent", label: "agent" },
+] as const;
+
 export function Specificity({ taskId }: { taskId: string }) {
-  const state = useAsync<EvaluationDetail>(() => api.evaluation(taskId), [taskId]);
+  const [protocol, setProtocol] = useState<(typeof PROTOCOLS)[number]["id"]>("single_shot");
+  const state = useAsync<EvaluationDetail>(() => api.evaluation(taskId, protocol), [taskId, protocol]);
   const chartData = useMemo(() => (state.data ? buildChartData(state.data) : []), [state.data]);
 
   const header = (
@@ -54,7 +60,25 @@ export function Specificity({ taskId }: { taskId: string }) {
             dashed lines are the share of individual hidden tests passed.
           </p>
         </div>
-        <span className="num text-xs text-muted">{taskId}</span>
+        <div className="flex items-center gap-3">
+          <div className="flex border border-ink-600">
+            {PROTOCOLS.map((option) => (
+              <button
+                key={option.id}
+                onClick={() => setProtocol(option.id)}
+                className={`px-3 py-1.5 font-mono text-[11px] ${
+                  protocol === option.id
+                    ? "bg-ink-700 text-signal-pass"
+                    : "text-muted hover:bg-ink-700/50 hover:text-paper"
+                }`}
+                aria-pressed={protocol === option.id}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <span className="num text-xs text-muted">{taskId}</span>
+        </div>
       </div>
     </div>
   );
@@ -66,8 +90,8 @@ export function Specificity({ taskId }: { taskId: string }) {
         {header}
         {missing ? (
           <EmptyState
-            title={`No evaluation has been run for ${taskId}.`}
-            command={`python cli.py evaluate --task ${taskId} --models gemini-2.5-flash,anthropic/claude-sonnet-4.6`}
+            title={`No ${protocol === "agent" ? "agent-protocol " : ""}evaluation has been run for ${taskId}.`}
+            command={`python cli.py evaluate --task ${taskId} --models gemini-2.5-flash${protocol === "agent" ? " --protocol agent" : ""} --tiers tier1,tier2,tier3`}
           >
             The evaluator runs each model against all three tiers from a clean checkout and grades the
             resulting patch in a fresh container. Results are written to{" "}
@@ -113,7 +137,11 @@ export function Specificity({ taskId }: { taskId: string }) {
           <Metric label="Runs" value={models.reduce((sum, model) => sum + model.runs.length, 0)} sub="fresh checkout per run" />
         </div>
         <div className="panel px-4 py-3">
-          <Metric label="Evaluated" value={<span className="text-base">{evaluation.created_at.slice(0, 19)}</span>} />
+          <Metric
+            label="Protocol"
+            value={<span className="text-base">{evaluation.protocol ?? protocol}</span>}
+            sub={evaluation.created_at.slice(0, 19)}
+          />
         </div>
       </div>
 
@@ -167,7 +195,7 @@ export function Specificity({ taskId }: { taskId: string }) {
         <table className="w-full min-w-[760px] border-collapse text-left">
           <thead>
             <tr className="border-b border-ink-600">
-              {["Model", "Tier", "Result", "Passed", "Failed", "Errors", "Latency", "Tokens"].map((label) => (
+              {["Model", "Tier", "Result", "Passed", "Failed", "Errors", "Steps", "Latency", "Tokens"].map((label) => (
                 <th key={label} className="micro-label px-2 py-2 font-normal">
                   {label}
                 </th>
@@ -192,6 +220,7 @@ export function Specificity({ taskId }: { taskId: string }) {
                   <td className={`num px-2 py-2 text-[11px] ${run.tests_errors ? "text-signal-warn" : "text-muted"}`}>
                     {run.tests_errors}
                   </td>
+                  <td className="num px-2 py-2 text-[11px] text-muted">{run.steps || "—"}</td>
                   <td className="num px-2 py-2 text-[11px] text-muted">{run.latency_s.toFixed(1)}s</td>
                   <td className="num px-2 py-2 text-[11px] text-muted">
                     {(run.token_usage?.prompt_tokens ?? 0) + (run.token_usage?.completion_tokens ?? 0)}

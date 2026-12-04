@@ -342,6 +342,8 @@ class TierRun(BaseModel):
     tests_errors: int = 0
     execution_errors: list[str] = Field(default_factory=list)
     latency_s: float = 0.0
+    steps: int = 0
+    protocol: str = "single_shot"
     token_usage: dict[str, int] = Field(default_factory=dict)
     cost_usd: float | None = None
     candidate_patch: str = ""
@@ -364,6 +366,7 @@ class EvaluationReport(BaseModel):
 
     task_id: str
     created_at: str = Field(default_factory=utcnow)
+    protocol: str = "single_shot"
     executed_tiers: list[Tier] = Field(default_factory=list)
     models: list[ModelEvaluation] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)

@@ -193,6 +193,85 @@ candidate patch** and were excluded from the pass rate with the error recorded i
 `execution_errors` — infrastructure failure is never scored as a model failure.
 
 
+
+### Agent protocol (tool-use evaluation)
+
+The `agent` protocol gives the model a shell inside the hardened agent container: one action per
+turn (`bash`, `write_file`, `finish`), command output fed back, working-tree diff graded in a fresh
+grader container. Nothing else changes — the hidden tests are still absent from the agent container.
+
+```console
+$ python cli.py evaluate --task GK-0009 --models gemini-2.5-flash,gemini-3.1-flash-lite-preview --protocol agent
+gemini-2.5-flash                tier1 100.0%  tier2 100.0%  tier3 100.0%
+gemini-3.1-flash-lite-preview   tier1 100.0%  tier2 100.0%  tier3 100.0%
+report: datasets/evaluations/GK-0009.agent.json
+```
+
+| Model | Tier | Agent steps | Graded tests | Result | Latency |
+|---|---|---|---|---|---|
+| gemini-2.5-flash | tier1 | 12 | 1 | pass | 68.8 s |
+| gemini-2.5-flash | tier2 | 7 | 2 | pass | 46.0 s |
+| gemini-2.5-flash | tier3 | 9 | 5 | pass | 55.9 s |
+| gemini-3.1-flash-lite-preview | tier1 | 11 | 1 | pass | 67.8 s |
+| gemini-3.1-flash-lite-preview | tier2 | 12 | 2 | pass | 236.9 s |
+| gemini-3.1-flash-lite-preview | tier3 | 11 | 5 | pass | 357.3 s |
+
+The transcripts (stored per run) show the loop doing real work: `cat` the target module, `cat` the
+existing tests, `write_file` the implementation, `python -m pytest tests/test_lists.py`, then
+`finish`. Action counts and wall-clock time are 4-40x the single-shot protocol for the same outcome
+on this task — the agent is slower, and on an easy task it is not more accurate.
+
+**Interpretation (honest):** both protocols and both models are flat at 100 % on the one certified
+task, so this run does not separate model capability; it validates the harness. A harder certified
+task (or a campaign that certifies several) is what would turn the curve into a measurement.
+
+Two harness fixes were required to make the agent protocol honest:
+
+1. the editable install in the image points at `/opt/source`, so the agent container now starts with
+   `PYTHONPATH=/workspace[:<package roots>]` — otherwise the agent's own test runs observed the
+   *unmodified* package and it could "verify" broken code;
+2. every `write_file` is followed by `python -m py_compile` and a syntax error is returned to the
+   model as the tool result. Before this guard, one run finished with a broken f-string and 0 tests
+   collected; after the fix the same tier was re-run and passed.
+
+
+Two harness fixes were required to make the agent protocol honest:
+
+1. the editable install in the image points at `/opt/source`, so the agent container now starts with
+   `PYTHONPATH=/workspace[:<package roots>]` — otherwise the agent's own test runs observed the
+   *unmodified* package and it could "verify" broken code;
+2. every `write_file` is followed by `python -m py_compile` and a syntax error is returned to the
+   model as the tool result. Before this guard, one run finished with a broken f-string and 0 tests
+   collected; that run is preserved as evidence of the failure mode, not hidden.
+
+### Certification campaign
+
+```console
+$ python cli.py campaign --repo https://github.com/python-humanize/humanize --attempts 1 --target 1 --seed 61
+=== Campaign 20261204T145757Z-humanize ===
+#1 seed=61 -        error    LLMError: all models in the fallback chain failed: ...
+accepted=0 rejected=0 errors=1 (attempt budget exhausted)
+report: datasets/campaigns/20261204T145757Z-humanize.json
+```
+
+Campaign reports are stored per run; both runs recorded an **operational error** with its cause
+rather than a fabricated decision:
+
+| Report | Attempt | Recorded error |
+|---|---|---|
+| `20261204T145704Z-humanize.json` | seed 61 | `DockerUnavailable`: Docker daemon was down at that moment |
+| `20261204T145757Z-humanize.json` | seed 61 | `LLMError`: Gemini quota exhausted for every model in the fallback chain |
+
+This is the intended behaviour (an operational failure is not a rejected task and is never counted as
+one), and the second report is also evidence that the fallback chain ran: the error lists
+`gemini-2.5-flash` then `gemini-3-flash-preview` before giving up.
+
+The loop semantics themselves are covered by unit tests (`tests/test_campaign.py`): seed stride
+(`seed + 7*i`), stop-at-target, error accounting, argument validation and report round-trip. A full
+multi-attempt campaign needs provider quota, which this account's free tier no longer had once the
+certification and evaluation runs above were complete.
+
+
 ---
 
 ## Test suite

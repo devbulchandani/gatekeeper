@@ -1,0 +1,26 @@
+{
+  "campaign_id": "20261204T145704Z-humanize",
+  "repository": "https://github.com/python-humanize/humanize",
+  "started_at": "2026-12-04T14:57:04+00:00",
+  "finished_at": "2026-12-04T14:57:10+00:00",
+  "attempts_requested": 1,
+  "target_accepted": 1,
+  "accepted": 0,
+  "rejected": 0,
+  "errors": 1,
+  "attempts": [
+    {
+      "index": 1,
+      "seed": 61,
+      "task_id": "",
+      "decision": "error",
+      "gates": {},
+      "rejection_reasons": [],
+      "duration_s": 0.0,
+      "error": "DockerUnavailable: failed to build base image gatekeeper-python-base:\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n            environment-variable.\n\ntime=\"2026-12-04T20:27:10+05:30\" level=error msg=\"Can't add file /Users/devbulchandani/gatekeeper/sandbox/Dockerfile.base to tar: io: read/write on closed pipe\"\ntime=\"2026-12-04T20:27:10+05:30\" level=error msg=\"Can't close tar writer: io: read/write on closed pipe\"\nCannot connect to the Docker daemon at unix:///Users/devbulchandani/.docker/run/docker.sock. Is the docker daemon running?",
+      "title": ""
+    }
+  ],
+  "stopped_reason": "attempt budget exhausted",
+  "pipeline_version": "0.1.0"
+}

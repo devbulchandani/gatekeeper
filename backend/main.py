@@ -227,15 +227,26 @@ def get_log(task_id: str, name: str, store: TaskStore = Depends(store_dep)) -> s
 
 @app.get("/api/evaluations/{task_id}")
 def get_evaluation(
-    task_id: str, settings: Settings = Depends(settings_dep), store: TaskStore = Depends(store_dep)
+    task_id: str,
+    protocol: str = "single_shot",
+    settings: Settings = Depends(settings_dep),
+    store: TaskStore = Depends(store_dep),
 ) -> dict[str, Any]:
+    if protocol not in {"single_shot", "agent"}:
+        raise HTTPException(status_code=400, detail="protocol must be single_shot or agent")
     bundle = _bundle_or_404(store, task_id)
-    report = settings.evaluations_dir / f"{bundle.task.task_id}.json"
+    name = f"{bundle.task.task_id}.json" if protocol == "single_shot" else f"{bundle.task.task_id}.agent.json"
+    report = settings.evaluations_dir / name
     if not report.exists():
-        raise HTTPException(status_code=404, detail=f"no evaluation for {task_id}")
-    diagnostics = settings.evaluations_dir / bundle.task.task_id / "diagnostics.json"
-    payload: dict[str, Any] = {"evaluation": json.loads(report.read_text())}
+        raise HTTPException(status_code=404, detail=f"no {protocol} evaluation for {task_id}")
+    diagnostics = settings.evaluations_dir / bundle.task.task_id / protocol / "diagnostics.json"
+    payload: dict[str, Any] = {"evaluation": json.loads(report.read_text()), "protocol": protocol}
     payload["diagnostics"] = json.loads(diagnostics.read_text()) if diagnostics.exists() else None
+    available = sorted(
+        path.name.split(".")[1] if path.name.count(".") >= 2 else "single_shot"
+        for path in settings.evaluations_dir.glob(f"{bundle.task.task_id}*.json")
+    )
+    payload["available_protocols"] = available
     return payload
 
 

@@ -165,6 +165,8 @@ export interface TierRun {
   tests_errors: number;
   execution_errors: string[];
   latency_s: number;
+  steps: number;
+  protocol: string;
   token_usage: Record<string, number>;
   candidate_patch: string;
 }
@@ -172,6 +174,7 @@ export interface TierRun {
 export interface Evaluation {
   task_id: string;
   created_at: string;
+  protocol: string;
   executed_tiers: string[];
   models: { model: string; runs: TierRun[]; pass_rate: Record<string, number> }[];
   notes: string[];
@@ -192,6 +195,8 @@ export interface Diagnostics {
 export interface EvaluationDetail {
   evaluation: Evaluation;
   diagnostics: Diagnostics | null;
+  protocol?: string;
+  available_protocols?: string[];
 }
 
 export interface LogEntry {

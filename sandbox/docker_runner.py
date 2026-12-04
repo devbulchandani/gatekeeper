@@ -82,6 +82,7 @@ class DockerRunner:
         timeout: float,
         cwd: Path | None = None,
         env: dict[str, str] | None = None,
+        input_text: str | None = None,
     ) -> CommandResult:
         started = time.monotonic()
         try:
@@ -92,6 +93,7 @@ class DockerRunner:
                 text=True,
                 timeout=timeout,
                 env=env,
+                input=input_text,
             )
             return CommandResult(
                 argv=argv,
@@ -136,6 +138,7 @@ class DockerRunner:
         return self.docker("image", "inspect", tag, timeout=60).ok
 
     def ensure_base_image(self, force: bool = False) -> CommandResult:
+        self.require_available()
         tag = self.settings.sandbox_image
         if not force and self.image_exists(tag):
             return CommandResult(argv=["docker", "image", "inspect", tag], exit_code=0,
@@ -231,6 +234,93 @@ class DockerRunner:
             self.docker("rm", "-f", name, timeout=60)
             result.stderr += f"\n[gatekeeper] container {name} killed after timeout"
         return result
+
+
+    # -- long-lived agent containers ----------------------------------------
+    def start_container(
+        self,
+        image: str,
+        *,
+        mounts: Iterable[Mount] = (),
+        name: str | None = None,
+        workdir: str = "/workspace",
+        timeout: float = 120,
+        env: dict[str, str] | None = None,
+    ) -> tuple[str, CommandResult]:
+        """Start a hardened container that stays alive for ``docker exec`` tool calls."""
+        name = name or f"gk-agent-{uuid.uuid4().hex[:10]}"
+        argv: list[str] = [
+            "docker",
+            "run",
+            "-d",
+            "--name",
+            name,
+            "--network",
+            "none",
+            "--cpus",
+            self.settings.sandbox_cpus,
+            "--memory",
+            self.settings.sandbox_memory,
+            "--memory-swap",
+            self.settings.sandbox_memory,
+            "--pids-limit",
+            "256",
+            "--cap-drop",
+            "ALL",
+            "--security-opt",
+            "no-new-privileges",
+            "--user",
+            "1000:1000",
+            "-e",
+            "PYTHONDONTWRITEBYTECODE=1",
+            "-e",
+            "PYTHONUNBUFFERED=1",
+            "-e",
+            "PYTHONPYCACHEPREFIX=/tmp/pycache",
+            "-e",
+            "HOME=/tmp",
+            "-w",
+            workdir,
+            "--read-only",
+            "--tmpfs",
+            "/tmp:rw,noexec,nosuid,size=128m",
+        ]
+        for key, value in (env or {}).items():
+            argv += ["-e", f"{key}={value}"]
+        for mount in mounts:
+            argv += ["-v", f"{mount.host}:{mount.container}:{mount.mode}"]
+        argv += [image, "sleep", "infinity"]
+        result = self.run_host(argv, timeout=timeout)
+        return name, result
+
+    def exec_in(
+        self,
+        container: str,
+        command: str | list[str],
+        *,
+        timeout: float = 60,
+        workdir: str = "/workspace",
+        stdin: str | None = None,
+    ) -> CommandResult:
+        """Run a shell command inside a running container (the agent's tool call)."""
+        argv = ["docker", "exec", "-w", workdir, container, "sh", "-lc", command] if isinstance(command, str) else [
+            "docker",
+            "exec",
+            "-w",
+            workdir,
+            container,
+            *command,
+        ]
+        if stdin is not None:
+            argv.insert(2, "-i")
+        result = self.run_host(argv, timeout=timeout, input_text=stdin)
+        if result.timed_out:
+            # Kill the command, not the container: the session continues.
+            self.run_host(["docker", "exec", container, "pkill", "-f", "gk-timeout"], timeout=10)
+        return result
+
+    def stop_container(self, container: str, timeout: float = 60) -> None:
+        self.docker("rm", "-f", container, timeout=timeout)
 
     # -- pytest --------------------------------------------------------------
     def run_pytest(

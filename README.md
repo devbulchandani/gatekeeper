@@ -53,7 +53,9 @@ gates reject the task and preserve their evidence.
 
 Tests are cumulative across tiers and may only enforce behaviour their own tier (or a lower tier)
 states. The evaluator runs coding models against all three tiers from clean checkouts and reports a
-specificity-sensitivity curve.
+specificity-sensitivity curve. Two protocols are supported: `single_shot` (the model returns complete
+file contents) and `agent` (a real `bash` / `write_file` / `finish` loop inside the hardened agent
+container, graded from its working-tree diff).
 
 ---
 
@@ -93,6 +95,10 @@ python cli.py audit --task GK-0001
 
 # 4. evaluate models across the three tiers (certified tasks only)
 python cli.py evaluate --task GK-0001 --models gemini-2.5-flash
+python cli.py evaluate --task GK-0001 --models gemini-2.5-flash --protocol agent
+
+# optional: keep sampling seeds until N tasks certify, with a per-attempt report
+python cli.py campaign --repo https://github.com/python-humanize/humanize --attempts 5 --target 1
 
 # 5. inspect the stored bundle
 python cli.py inspect --task GK-0001
@@ -150,6 +156,7 @@ accepts a filesystem path.
 | `MUTATION_MAX_MUTANTS` | mutants executed per task (default `12`) |
 | `SANDBOX_TIMEOUT_SECONDS` | per-execution wall clock limit (default `900`) |
 | `SANDBOX_IMAGE` | base image name (default `gatekeeper-python-base`) |
+| `EVAL_MODEL` | default model id used by evaluation examples |
 
 Provider outages are handled by a bounded model fallback chain inside `core/llm.py`; a generation
 stage fails loudly rather than emitting a task from a different model silently.
@@ -169,7 +176,9 @@ core/repo/ingest.py         clone, pin, dependency image, prepared snapshot, bas
 core/repo/analyzer.py       stdlib-AST repository summary
 core/generator/             task_gen, ref_gen (per-file + criteria review), test_gen (clean room)
 core/auditor/               gate1..gate4, mutator (AST, diff-scoped), orchestrator
-core/evaluator/             per-tier model runs and specificity diagnostics
+core/evaluator/             single-shot + tool-use agent protocols, specificity diagnostics
+core/campaign.py            multi-seed certification campaigns (datasets/campaigns/)
+core/diff.py                working-tree diff export for agent workspaces
 sandbox/                    Dockerfile.base, hardened DockerRunner, saboteur
 backend/main.py             FastAPI read API + pipeline endpoints
 frontend/                   React + Vite + Tailwind + Recharts dashboard
@@ -186,6 +195,10 @@ Real bundles produced by this repository live in `datasets/`:
 * [`datasets/accepted/GK-0009`](datasets/accepted/GK-0009) — **certified**: mutation score 100 %
   (11/11), all isolation probes blocked, alignment judge passed. Evaluation artifacts for
   `gemini-2.5-flash` and `gemini-3.1-flash-lite-preview` are in `datasets/evaluations/`.
+* `datasets/evaluations/GK-0009.json` (single-shot) and `GK-0009.agent.json` (tool-use agent) —
+  two protocols × two models × three tiers, all graded in fresh containers.
+* `datasets/campaigns/` — campaign reports, including two runs that recorded operational errors
+  (daemon down, provider quota) instead of inventing a decision.
 * [`datasets/rejected/GK-0001` … `GK-0008`](datasets/rejected) — real rejections with their evidence:
   reference failures, a regression caught against the existing suite, a 50 % mutation score, and an
   inconclusive mutation gate that refused to invent a number.
@@ -197,9 +210,10 @@ every number, and open any `datasets/*/GK-*/audit.json` to inspect a decision en
 
 ## Limitations (honest list)
 
-- **The coding-agent protocol is single-shot.** The evaluator asks a model for complete file contents
-  and grades the resulting patch; it does not give the model a shell or an edit loop. This keeps the
-  evaluation auditable and cheap, but understates what a tool-using agent can do.
+- **Two agent protocols, different fidelity.** `single_shot` asks for complete file contents and is
+  cheap/auditable; `agent` gives the model a shell inside the sandbox and grades its working-tree
+  diff. The agent protocol is closer to a real coding agent but is still bounded to 16 actions and
+  60 s per command, and it never sees the hidden tests.
 - **Mutation operators are a deliberate subset** (comparisons, booleans, arithmetic, condition
   negation, numeric/string constants, return values, statement deletion). A task whose change has no
   eligible node is *inconclusive*, not passed.
@@ -209,3 +223,7 @@ every number, and open any `datasets/*/GK-*/audit.json` to inspect a decision en
   (`DOCKER_BUILDKIT=0`), which keeps build state in the daemon.
 - **Python only.** Repository ingestion targets pytest-based Python projects; other ecosystems are
   out of scope for this implementation.
+- **Provider quota bounds throughput.** The free-tier Gemini quota was exhausted after one
+  certification plus two full protocol evaluations. When that happens generation and evaluation fail
+  with the provider error recorded in the artifact — never with a fabricated result. A paid key (or
+  OpenRouter credits) removes the cap; the campaign command exists precisely to measure throughput.
