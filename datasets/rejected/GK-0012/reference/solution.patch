@@ -1,0 +1,38 @@
+diff --git a/src/humanize/time.py b/src/humanize/time.py
+index ea91b88..c8ce2f6 100644
+--- a/src/humanize/time.py
++++ b/src/humanize/time.py
+@@ -478,6 +478,7 @@ def precisedelta(
+     minimum_unit: str = "seconds",
+     suppress: Iterable[str] = (),
+     format: str = "%0.2f",
++    max_units: int | None = None,
+ ) -> str:
+     """Return a precise representation of a timedelta or number of seconds.
+ 
+@@ -545,6 +546,12 @@ def precisedelta(
+ 
+     ```
+     """
++    if max_units is not None:
++        if isinstance(max_units, bool) or not isinstance(max_units, int):
++            raise TypeError("max_units must be an integer")
++        if max_units <= 0:
++            raise ValueError("max_units must be greater than 0")
++
+     date, delta = _date_and_delta(value, precise=True)
+     if date is None:
+         return str(value)
+@@ -671,6 +678,12 @@ def precisedelta(
+         if unit == min_unit:
+             break
+ 
++    if max_units is not None and len(texts) > max_units:
++        texts = texts[:max_units]
++
++    if not texts:
++        return ""
++
+     if len(texts) == 1:
+         return texts[0]
+ 

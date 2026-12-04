@@ -1,0 +1,40 @@
+$ docker run --rm --name gk-adab2a8b4ca2 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0013-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0013/logs/gate2/.gk-out-9f299121:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.778s
+--- stdout ---
+F..F                                                                     [100%]
+=================================== FAILURES ===================================
+______________________ test_precisedelta_omits_zero_units ______________________
+
+    @pytest.mark.tier1
+    def test_precisedelta_omits_zero_units():
+        delta = dt.timedelta(days=1, seconds=0)
+        res = humanize.precisedelta(delta)
+>       assert "0" not in res
+E       AssertionError: assert '0' not in '0 years, 0 ...nd 0 seconds'
+E         
+E         '0' is contained here:
+E           0 years, 0 months, 1 day, 0 hours, 0 minutes and 0 seconds
+E         ? +
+
+tests/test_gatekeeper.py:10: AssertionError
+_________________ test_precisedelta_non_zero_units_unaffected __________________
+
+    @pytest.mark.tier3
+    def test_precisedelta_non_zero_units_unaffected():
+        delta = dt.timedelta(days=2, hours=3)
+        res_default = humanize.precisedelta(delta)
+        res_explicit = humanize.precisedelta(delta, omit_zero=True)
+>       assert res_default == res_explicit
+E       AssertionError: assert '0 years, 0 m...and 0 seconds' == '2 days and 3 hours'
+E         
+E         - 2 days and 3 hours
+E         + 0 years, 0 months, 2 days, 3 hours, 0 minutes and 0 seconds
+
+tests/test_gatekeeper.py:34: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_precisedelta_omits_zero_units - Asserti...
+FAILED tests/test_gatekeeper.py::test_precisedelta_non_zero_units_unaffected
+2 failed, 2 passed in 0.03s
+
+--- stderr ---
+

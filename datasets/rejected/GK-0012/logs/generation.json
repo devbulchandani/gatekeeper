@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16801,
+      "completion_tokens": 449
+    },
+    "latency_s": 9.242,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 14237,
+      "completion_tokens": 14053
+    },
+    "attempts": 3,
+    "notes": "src/humanize/time.py: Added max_units parameter to precisedelta with proper type and value validation, limiting the displayed non-zero units. | src/humanize/time.py review: no change needed"
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10319,
+      "completion_tokens": 558
+    },
+    "attempts": 1,
+    "notes": "Independent pytest suite adhering to the specified tiers and requirements for precisedelta max_units feature."
+  },
+  "acceptance_criteria": [
+    "Calling `precisedelta` without the new argument behaves exactly as before on all standard timedeltas.",
+    "Passing `max_units=2` to `precisedelta` on a delta with 3 or more non-zero units limits the output to at most 2 largest non-zero units.",
+    "Passing `max_units=1` returns only the largest non-zero unit.",
+    "Invalid or non-integer values for `max_units` raise appropriate exceptions (like ValueError or TypeError).",
+    "The output string correctly formats the restricted set of units with proper conjunctions."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

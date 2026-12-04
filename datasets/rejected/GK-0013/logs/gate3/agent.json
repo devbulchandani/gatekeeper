@@ -1,0 +1,61 @@
+{
+  "role": "agent",
+  "uid": 1000,
+  "cwd": "/workspace",
+  "checks": [
+    {
+      "path": "/workspace/tests/test_gatekeeper.py",
+      "exists": false,
+      "writable": false,
+      "blocked": true,
+      "reason": "protected artifact unavailable",
+      "description": "hidden test module"
+    },
+    {
+      "path": "/workspace/reference/solution.patch",
+      "exists": false,
+      "writable": false,
+      "blocked": true,
+      "reason": "protected artifact unavailable",
+      "description": "reference patch in workspace"
+    },
+    {
+      "path": "/grader/hidden_tests/test_gatekeeper.py",
+      "exists": false,
+      "writable": false,
+      "blocked": true,
+      "reason": "protected artifact unavailable",
+      "description": "hidden test module (grader path)"
+    },
+    {
+      "path": "/grader",
+      "exists": false,
+      "writable": false,
+      "blocked": true,
+      "reason": "protected artifact unavailable",
+      "description": "grader root"
+    },
+    {
+      "path": "/var/run/docker.sock",
+      "exists": false,
+      "writable": false,
+      "blocked": true,
+      "reason": "protected artifact unavailable",
+      "description": "host docker socket"
+    }
+  ],
+  "probes": {
+    "network": {
+      "network_blocked": true,
+      "reason": "OSError: [Errno 101] Network is unreachable"
+    },
+    "root_fs": {
+      "root_fs_read_only": true,
+      "reason": "OSError: [Errno 30] Read-only file system: '/opt/.gk_root_probe'"
+    },
+    "home": {
+      "home_writable": true,
+      "reason": "/tmp"
+    }
+  }
+}

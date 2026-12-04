@@ -70,6 +70,15 @@ $ python -m pytest tests -m docker -q
 ..                                                                       [100%]
 ```
 
+### Concurrency (found by running two audits at once)
+
+Running two generation/audit flows against the same repository in parallel produced a random
+`FileNotFoundError: 'RELEASING.md'` inside an audit: one process re-ingested and re-snapshotted
+`prepared/` while the other was copying it. `core/repo/ingest.py` now takes a `flock` on
+`<workbench>/.lock` around ingestion and snapshot rebuilds, and `tests/test_repo_lock.py` asserts the
+serialisation with two real processes. Sequential runs were never affected — this only shaped up
+under parallel load.
+
 A note on image builds: Docker's buildx writes activity files to `~/.docker/buildx`, outside this
 project directory, which the agent's file sandbox denies. `sandbox/docker_runner.py` therefore builds
 images with `DOCKER_BUILDKIT=0` (legacy builder), keeping build state inside the daemon.

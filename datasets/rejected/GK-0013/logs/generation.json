@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16801,
+      "completion_tokens": 490
+    },
+    "latency_s": 8.172,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 14027,
+      "completion_tokens": 14116
+    },
+    "attempts": 2,
+    "notes": "src/humanize/time.py: Added `omit_zero` parameter to `precisedelta` with default `True`. Updated the loop logic to conditionally include or skip zero-valued units while ensuring the smallest unit or zero representation is preserved. | src/humanize/time.py review: Added omit_zero parameter to precisedelta supporting selective omission of zero-valued intermediate or trailing components while retaining zero representation when all components are zero or omit_zero=False."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10360,
+      "completion_tokens": 413
+    },
+    "attempts": 1,
+    "notes": "Independent pytest suite for testing precisedelta omit_zero feature across tiers 1, 2, and 3."
+  },
+  "acceptance_criteria": [
+    "Calling precisedelta with a timedelta that results in zero for certain intermediate units omits those zero units when omit_zero=True.",
+    "When omit_zero=False, intermediate zero units are retained, preserving legacy behavior.",
+    "The default value of omit_zero is True, so calling precisedelta without the argument omits zero units.",
+    "If all units evaluate to zero, precisedelta still returns a valid zero representation rather than an empty string.",
+    "Non-zero unit values are unaffected by the omit_zero parameter."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

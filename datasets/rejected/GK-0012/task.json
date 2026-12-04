@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0012",
+  "seed": 103,
+  "title": "Add per-unit minimum unit support to precisedelta",
+  "category": "feature",
+  "difficulty": "medium",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Allow specifying different minimum units for individual time components or a custom minimum unit behavior in precisedelta.",
+    "tier2": "Enhance `precisedelta` to accept an optional parameter or mode that allows fine-tuning how granular units are displayed or bounded, while keeping default behavior intact.",
+    "tier3": "Add an optional parameter `minimum_unit` or extend `precisedelta` in `src/humanize/time.py` so that users can control the lowest displayed unit. Specifically, add support for a dictionary or extended string specifier in `minimum_unit` or refine how `precisedelta` handles units below the specified threshold. Alternatively, let us add a `max_units` or similar limiting argument (e.g. `max_units: int | None = None`) to `precisedelta` to limit the maximum number of non-zero time units displayed in the result string."
+  },
+  "target_files": [
+    "src/humanize/time.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-04T16:11:02+00:00"
+}

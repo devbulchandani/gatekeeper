@@ -1,0 +1,38 @@
+$ docker run --rm --name gk-9d6fc4655b93 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0012-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0012/logs/gate2/.gk-out-ebe9740e:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.807s
+--- stdout ---
+..FF..                                                                   [100%]
+=================================== FAILURES ===================================
+_______________________ test_precisedelta_max_units_two ________________________
+
+    @pytest.mark.tier3
+    def test_precisedelta_max_units_two():
+        delta = dt.timedelta(days=2, hours=3, minutes=33, seconds=12)
+        res = humanize.precisedelta(delta, max_units=2)
+>       assert res == "2 days and 3 hours"
+E       AssertionError: assert '2 days, 3 ho...nd 12 seconds' == '2 days and 3 hours'
+E         
+E         - 2 days and 3 hours
+E         + 2 days, 3 hours, 33 minutes and 12 seconds
+
+tests/test_gatekeeper.py:24: AssertionError
+_______________________ test_precisedelta_max_units_one ________________________
+
+    @pytest.mark.tier3
+    def test_precisedelta_max_units_one():
+        delta = dt.timedelta(days=2, hours=3, minutes=33, seconds=12)
+        res = humanize.precisedelta(delta, max_units=1)
+>       assert res == "2 days"
+E       AssertionError: assert '2 days, 3 ho...nd 12 seconds' == '2 days'
+E         
+E         - 2 days
+E         + 2 days, 3 hours, 33 minutes and 12 seconds
+
+tests/test_gatekeeper.py:30: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_precisedelta_max_units_two - AssertionE...
+FAILED tests/test_gatekeeper.py::test_precisedelta_max_units_one - AssertionE...
+2 failed, 4 passed in 0.03s
+
+--- stderr ---
+

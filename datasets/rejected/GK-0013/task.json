@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0013",
+  "seed": 101,
+  "title": "Add a per-unit minimum unit support or custom strip feature to precisedelta",
+  "category": "feature",
+  "difficulty": "medium",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add an option to precisedelta to omit zero-valued units or fine-tune how trailing zero terms are displayed.",
+    "tier2": "Enhance the `precisedelta` function in `src/humanize/time.py` by adding an optional parameter (e.g., `omit_zero: bool = True` or similar) that allows omitting zero-value components from the resulting precise time delta string when multiple units are rendered, keeping backward compatibility when disabled or default.",
+    "tier3": "Add an optional keyword argument `omit_zero: bool = True` to the public function `precisedelta` in `src/humanize/time.py`. When `omit_zero` is set to `True`, any intermediate or trailing unit component whose calculated value is zero should be omitted from the formatted delta output string (unless all components evaluate to zero, in which case the smallest requested unit with '0' value or the baseline zero representation should be returned). When `omit_zero` is `False`, the current behavior of including zero-valued components (if any) is preserved. Ensure that conjunctions and comma separators adjust cleanly when units are omitted."
+  },
+  "target_files": [
+    "src/humanize/time.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-04T16:11:01+00:00"
+}

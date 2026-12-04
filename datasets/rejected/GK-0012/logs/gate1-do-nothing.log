@@ -1,0 +1,43 @@
+$ docker run --rm --name gk-7a248198b86e --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0012/logs/.gk-out-a9062e32:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.951s
+--- stdout ---
+..FF.F                                                                   [100%]
+=================================== FAILURES ===================================
+_______________________ test_precisedelta_max_units_two ________________________
+
+    @pytest.mark.tier3
+    def test_precisedelta_max_units_two():
+        delta = dt.timedelta(days=2, hours=3, minutes=33, seconds=12)
+>       res = humanize.precisedelta(delta, max_units=2)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: precisedelta() got an unexpected keyword argument 'max_units'
+
+tests/test_gatekeeper.py:23: TypeError
+_______________________ test_precisedelta_max_units_one ________________________
+
+    @pytest.mark.tier3
+    def test_precisedelta_max_units_one():
+        delta = dt.timedelta(days=2, hours=3, minutes=33, seconds=12)
+>       res = humanize.precisedelta(delta, max_units=1)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: precisedelta() got an unexpected keyword argument 'max_units'
+
+tests/test_gatekeeper.py:29: TypeError
+___________ test_precisedelta_max_units_formatting_and_conjunctions ____________
+
+    @pytest.mark.tier3
+    def test_precisedelta_max_units_formatting_and_conjunctions():
+        delta = dt.timedelta(days=1, hours=2, minutes=3)
+>       res = humanize.precisedelta(delta, max_units=3)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: precisedelta() got an unexpected keyword argument 'max_units'
+
+tests/test_gatekeeper.py:41: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_precisedelta_max_units_two - TypeError:...
+FAILED tests/test_gatekeeper.py::test_precisedelta_max_units_one - TypeError:...
+FAILED tests/test_gatekeeper.py::test_precisedelta_max_units_formatting_and_conjunctions
+3 failed, 3 passed in 0.03s
+
+--- stderr ---
+

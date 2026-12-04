@@ -1,0 +1,298 @@
+$ docker run --rm --name gk-0427222c333b --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0012-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0012/logs/gate2/.gk-out-ce2a81b1:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.8s
+--- stdout ---
+..FF.F                                                                   [100%]
+=================================== FAILURES ===================================
+_______________________ test_precisedelta_max_units_two ________________________
+
+    @pytest.mark.tier3
+    def test_precisedelta_max_units_two():
+        delta = dt.timedelta(days=2, hours=3, minutes=33, seconds=12)
+>       res = humanize.precisedelta(delta, max_units=2)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = datetime.timedelta(days=2, seconds=12792), minimum_unit = 'seconds'
+suppress = (), format = '%0.2f', max_units = 2
+
+    def precisedelta(
+        value: dt.timedelta | float | None,
+        minimum_unit: str = "seconds",
+        suppress: Iterable[str] = (),
+        format: str = "%0.2f",
+        max_units: int | None = None,
+    ) -> str:
+        """Return a precise representation of a timedelta or number of seconds.
+    
+        ```pycon
+        >>> import datetime as dt
+        >>> from humanize.time import precisedelta
+    
+        >>> delta = dt.timedelta(seconds=3633, days=2, microseconds=123000)
+        >>> precisedelta(delta)
+        '2 days, 1 hour and 33.12 seconds'
+    
+        ```
+    
+        A custom `format` can be specified to control how the fractional part
+        is represented:
+    
+        ```pycon
+        >>> precisedelta(delta, format="%0.4f")
+        '2 days, 1 hour and 33.1230 seconds'
+    
+        ```
+    
+        Instead, the `minimum_unit` can be changed to have a better resolution;
+        the function will still readjust the unit to use the greatest of the
+        units that does not lose precision.
+    
+        For example setting microseconds but still representing the date with milliseconds:
+    
+        ```pycon
+        >>> precisedelta(delta, minimum_unit="microseconds")
+        '2 days, 1 hour, 33 seconds and 123 milliseconds'
+    
+        ```
+    
+        If desired, some units can be suppressed: you will not see them represented and the
+        time of the other units will be adjusted to keep representing the same timedelta:
+    
+        ```pycon
+        >>> precisedelta(delta, suppress=['days'])
+        '49 hours and 33.12 seconds'
+    
+        ```
+    
+        Note that microseconds precision is lost if the seconds and all
+        the units below are suppressed:
+    
+        ```pycon
+        >>> delta = dt.timedelta(seconds=90, microseconds=100)
+        >>> precisedelta(delta, suppress=['seconds', 'milliseconds', 'microseconds'])
+        '1.50 minutes'
+    
+        ```
+    
+        If the delta is too small to be represented with the minimum unit,
+        a value of zero will be returned:
+    
+        ```pycon
+        >>> delta = dt.timedelta(seconds=1)
+        >>> precisedelta(delta, minimum_unit="minutes")
+        '0.02 minutes'
+    
+        >>> delta = dt.timedelta(seconds=0.1)
+        >>> precisedelta(delta, minimum_unit="minutes")
+        '0 minutes'
+    
+        ```
+        """
+        if max_units is not None:
+            if isinstance(max_units, bool) or not isinstance(max_units, int):
+                raise TypeError("max_units must be an integer")
+            if not (max_units <= 0):
+>               raise ValueError("max_units must be greater than 0")
+E               ValueError: max_units must be greater than 0
+
+src/humanize/time.py:553: ValueError
+_______________________ test_precisedelta_max_units_one ________________________
+
+    @pytest.mark.tier3
+    def test_precisedelta_max_units_one():
+        delta = dt.timedelta(days=2, hours=3, minutes=33, seconds=12)
+>       res = humanize.precisedelta(delta, max_units=1)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = datetime.timedelta(days=2, seconds=12792), minimum_unit = 'seconds'
+suppress = (), format = '%0.2f', max_units = 1
+
+    def precisedelta(
+        value: dt.timedelta | float | None,
+        minimum_unit: str = "seconds",
+        suppress: Iterable[str] = (),
+        format: str = "%0.2f",
+        max_units: int | None = None,
+    ) -> str:
+        """Return a precise representation of a timedelta or number of seconds.
+    
+        ```pycon
+        >>> import datetime as dt
+        >>> from humanize.time import precisedelta
+    
+        >>> delta = dt.timedelta(seconds=3633, days=2, microseconds=123000)
+        >>> precisedelta(delta)
+        '2 days, 1 hour and 33.12 seconds'
+    
+        ```
+    
+        A custom `format` can be specified to control how the fractional part
+        is represented:
+    
+        ```pycon
+        >>> precisedelta(delta, format="%0.4f")
+        '2 days, 1 hour and 33.1230 seconds'
+    
+        ```
+    
+        Instead, the `minimum_unit` can be changed to have a better resolution;
+        the function will still readjust the unit to use the greatest of the
+        units that does not lose precision.
+    
+        For example setting microseconds but still representing the date with milliseconds:
+    
+        ```pycon
+        >>> precisedelta(delta, minimum_unit="microseconds")
+        '2 days, 1 hour, 33 seconds and 123 milliseconds'
+    
+        ```
+    
+        If desired, some units can be suppressed: you will not see them represented and the
+        time of the other units will be adjusted to keep representing the same timedelta:
+    
+        ```pycon
+        >>> precisedelta(delta, suppress=['days'])
+        '49 hours and 33.12 seconds'
+    
+        ```
+    
+        Note that microseconds precision is lost if the seconds and all
+        the units below are suppressed:
+    
+        ```pycon
+        >>> delta = dt.timedelta(seconds=90, microseconds=100)
+        >>> precisedelta(delta, suppress=['seconds', 'milliseconds', 'microseconds'])
+        '1.50 minutes'
+    
+        ```
+    
+        If the delta is too small to be represented with the minimum unit,
+        a value of zero will be returned:
+    
+        ```pycon
+        >>> delta = dt.timedelta(seconds=1)
+        >>> precisedelta(delta, minimum_unit="minutes")
+        '0.02 minutes'
+    
+        >>> delta = dt.timedelta(seconds=0.1)
+        >>> precisedelta(delta, minimum_unit="minutes")
+        '0 minutes'
+    
+        ```
+        """
+        if max_units is not None:
+            if isinstance(max_units, bool) or not isinstance(max_units, int):
+                raise TypeError("max_units must be an integer")
+            if not (max_units <= 0):
+>               raise ValueError("max_units must be greater than 0")
+E               ValueError: max_units must be greater than 0
+
+src/humanize/time.py:553: ValueError
+___________ test_precisedelta_max_units_formatting_and_conjunctions ____________
+
+    @pytest.mark.tier3
+    def test_precisedelta_max_units_formatting_and_conjunctions():
+        delta = dt.timedelta(days=1, hours=2, minutes=3)
+>       res = humanize.precisedelta(delta, max_units=3)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = datetime.timedelta(days=1, seconds=7380), minimum_unit = 'seconds'
+suppress = (), format = '%0.2f', max_units = 3
+
+    def precisedelta(
+        value: dt.timedelta | float | None,
+        minimum_unit: str = "seconds",
+        suppress: Iterable[str] = (),
+        format: str = "%0.2f",
+        max_units: int | None = None,
+    ) -> str:
+        """Return a precise representation of a timedelta or number of seconds.
+    
+        ```pycon
+        >>> import datetime as dt
+        >>> from humanize.time import precisedelta
+    
+        >>> delta = dt.timedelta(seconds=3633, days=2, microseconds=123000)
+        >>> precisedelta(delta)
+        '2 days, 1 hour and 33.12 seconds'
+    
+        ```
+    
+        A custom `format` can be specified to control how the fractional part
+        is represented:
+    
+        ```pycon
+        >>> precisedelta(delta, format="%0.4f")
+        '2 days, 1 hour and 33.1230 seconds'
+    
+        ```
+    
+        Instead, the `minimum_unit` can be changed to have a better resolution;
+        the function will still readjust the unit to use the greatest of the
+        units that does not lose precision.
+    
+        For example setting microseconds but still representing the date with milliseconds:
+    
+        ```pycon
+        >>> precisedelta(delta, minimum_unit="microseconds")
+        '2 days, 1 hour, 33 seconds and 123 milliseconds'
+    
+        ```
+    
+        If desired, some units can be suppressed: you will not see them represented and the
+        time of the other units will be adjusted to keep representing the same timedelta:
+    
+        ```pycon
+        >>> precisedelta(delta, suppress=['days'])
+        '49 hours and 33.12 seconds'
+    
+        ```
+    
+        Note that microseconds precision is lost if the seconds and all
+        the units below are suppressed:
+    
+        ```pycon
+        >>> delta = dt.timedelta(seconds=90, microseconds=100)
+        >>> precisedelta(delta, suppress=['seconds', 'milliseconds', 'microseconds'])
+        '1.50 minutes'
+    
+        ```
+    
+        If the delta is too small to be represented with the minimum unit,
+        a value of zero will be returned:
+    
+        ```pycon
+        >>> delta = dt.timedelta(seconds=1)
+        >>> precisedelta(delta, minimum_unit="minutes")
+        '0.02 minutes'
+    
+        >>> delta = dt.timedelta(seconds=0.1)
+        >>> precisedelta(delta, minimum_unit="minutes")
+        '0 minutes'
+    
+        ```
+        """
+        if max_units is not None:
+            if isinstance(max_units, bool) or not isinstance(max_units, int):
+                raise TypeError("max_units must be an integer")
+            if not (max_units <= 0):
+>               raise ValueError("max_units must be greater than 0")
+E               ValueError: max_units must be greater than 0
+
+src/humanize/time.py:553: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_precisedelta_max_units_two - ValueError...
+FAILED tests/test_gatekeeper.py::test_precisedelta_max_units_one - ValueError...
+FAILED tests/test_gatekeeper.py::test_precisedelta_max_units_formatting_and_conjunctions
+3 failed, 3 passed in 0.04s
+
+--- stderr ---
+

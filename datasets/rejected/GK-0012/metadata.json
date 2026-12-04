@@ -1,0 +1,61 @@
+{
+  "task_id": "GK-0012",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "seed": 103,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-04T16:14:09+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "requirements-mypy.txt",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-python-humanize__humanize-8faaddc5",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 16801,
+        "completion_tokens": 449
+      },
+      "latency_s": 9.242,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 14237,
+        "completion_tokens": 14053
+      },
+      "attempts": 3
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 10319,
+        "completion_tokens": 558
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 195.6s",
+    "acceptance criteria: [\"Calling `precisedelta` without the new argument behaves exactly as before on all standard timedeltas.\", \"Passing `max_units=2` to `precisedelta` on a delta with 3 or more non-zero units limits the output to at most 2 largest non-zero units.\", \"Passing `max_units=1` returns only the largest non-zero unit.\", \"Invalid or non-integer values for `max_units` raise appropriate exceptions (like ValueError or TypeError).\", \"The output string correctly formats the restricted set of units with proper conjunctions.\"]",
+    "reference notes: src/humanize/time.py: Added max_units parameter to precisedelta with proper type and value validation, limiting the displayed non-zero units. | src/humanize/time.py review: no change needed",
+    "test notes: Independent pytest suite adhering to the specified tiers and requirements for precisedelta max_units feature."
+  ]
+}

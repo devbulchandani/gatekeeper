@@ -17,12 +17,15 @@ Two artifacts are produced per repository:
 
 from __future__ import annotations
 
+import fcntl
 import json
 import re
 import shutil
 import subprocess
 import sys
 import tomllib
+import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -80,6 +83,32 @@ def _git(repo_dir: Path, *args: str, timeout: float = 120) -> subprocess.Complet
     return subprocess.run(
         ["git", "-C", str(repo_dir), *args], capture_output=True, text=True, timeout=timeout
     )
+
+
+@contextmanager
+def repo_lock(workbench: Path, timeout: float = 300.0):
+    """Serialise ingestion/snapshot work for one repository across processes.
+
+    Two audits of the same repository run in separate processes but share ``prepared/`` and
+    ``build/``. Without this lock, a concurrent re-ingest can delete the snapshot while another
+    process is copying it (observed as a random FileNotFoundError naming a repository file).
+    """
+    workbench.mkdir(parents=True, exist_ok=True)
+    lock_path = workbench / ".lock"
+    with open(lock_path, "w", encoding="utf-8") as handle:
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() > deadline:
+                    raise IngestError(f"timed out waiting for repository lock: {lock_path}")
+                time.sleep(0.25)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
 
 
 @dataclass
@@ -190,6 +219,10 @@ class RepoIngestor:
             raise IngestError("a repository URL or local git path is required")
         self.runner.require_available()
         root = self.workbench(url)
+        with repo_lock(root):
+            return self._ingest_locked(url, root, refresh=refresh, skip_baseline=skip_baseline)
+
+    def _ingest_locked(self, url: str, root: Path, *, refresh: bool, skip_baseline: bool) -> "RepoWorkspace":
         root.mkdir(parents=True, exist_ok=True)
         repo_dir = root / "repo"
         prepared_dir = root / "prepared"
@@ -271,8 +304,10 @@ class RepoIngestor:
             raise IngestError(f"pristine clone for {url} is missing at {repo_dir}")
         self.runner.ensure_base_image()
         if not self.runner.image_exists(record.image) or not prepared_dir.exists():
-            self._rebuild_image(repo_dir, record.image, root)
-            self._snapshot_prepared(record.image, prepared_dir, root / "logs")
+            with repo_lock(root):
+                if not self.runner.image_exists(record.image) or not prepared_dir.exists():
+                    self._rebuild_image(repo_dir, record.image, root)
+                    self._snapshot_prepared(record.image, prepared_dir, root / "logs")
         return RepoWorkspace(
             settings=self.settings,
             slug=slugify(url),
