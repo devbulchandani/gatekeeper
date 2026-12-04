@@ -34,7 +34,10 @@ modifying only existing files listed under CANDIDATE FILES, in under ~120 change
    behaviour can be checked with plain pytest assertions. Keep the change SMALL: it must be
    implementable in at most ~60 added/modified lines, touching at most 2 public entry points.
    Prefer one new function or one new optional keyword argument with fully determined
-   behaviour over a cross-cutting refactor.
+   behaviour over a cross-cutting refactor. The behaviour must contain real logic that a
+   test can distinguish: at least one conditional/comparison, numeric or string
+   transformation, or a value that can be wrong. Pure delegation methods (a method that only
+   forwards to another) are not acceptable tasks because they cannot be audited meaningfully.
 2. The task must be observable through the public API. Do not require the agent to write
    tests, docs, or configuration files.
 3. Do not request new dependencies, network access, filesystem side effects outside
@@ -67,6 +70,7 @@ def generate_task(
     workspace: RepoWorkspace,
     *,
     seed: int | None = None,
+    avoid_titles: list[str] | None = None,
 ) -> GenResult[TaskDraft]:
     analysis = workspace.analysis
     root = workspace.prepared_dir
@@ -79,6 +83,13 @@ def generate_task(
         imports=import_hints(analysis, root),
         files=file_block(root, candidates),
     )
+    avoid = [title for title in (avoid_titles or []) if title.strip()]
+    if avoid:
+        prompt += (
+            "\n=== ALREADY GENERATED FOR THIS REPOSITORY (choose a different area/behaviour) ===\n"
+            + "\n".join(f"- {title}" for title in avoid[-10:])
+            + "\n"
+        )
 
     def validate(draft: TaskDraft) -> None:
         unknown = [f for f in draft.target_files if f not in candidates]

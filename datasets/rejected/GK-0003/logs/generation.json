@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 6332,
+      "completion_tokens": 375
+    },
+    "latency_s": 2.707,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 2865,
+      "completion_tokens": 2320
+    },
+    "attempts": 2,
+    "notes": "Added keys() method to both SectionWrapper and IniConfig classes."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 5618,
+      "completion_tokens": 669
+    },
+    "attempts": 2,
+    "notes": "Test module conforming to tiers 1, 2, and 3 for keys() method implementation on IniConfig and SectionWrapper."
+  },
+  "acceptance_criteria": [
+    "Calling `config.keys()` returns an iterator/iterable yielding all section names in line order.",
+    "Calling `section_wrapper.keys()` returns an iterator/iterable yielding all key names in line order.",
+    "The order of keys returned by `section_wrapper.keys()` matches the iteration order over the `SectionWrapper`.",
+    "The order of keys returned by `config.keys()` matches the iteration order over the `IniConfig` instance."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace and the task specification. solution.patch and reference source never enter that call."
+}

@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: #0b0f14;
+  color: #e6edf3;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(230, 237, 243, 0.022) 0px, rgba(230, 237, 243, 0.022) 1px, transparent 1px, transparent 4px),
+    repeating-linear-gradient(90deg, rgba(230, 237, 243, 0.014) 0px, rgba(230, 237, 243, 0.014) 1px, transparent 1px, transparent 64px);
+}
+
+::selection {
+  background: rgba(53, 208, 127, 0.25);
+}
+
+*:focus-visible {
+  outline: 1px solid #35d07f;
+  outline-offset: 2px;
+}
+
+@layer components {
+  .panel {
+    @apply border border-ink-600 bg-ink-800/80;
+  }
+  .micro-label {
+    @apply text-[10px] uppercase tracking-micro text-muted;
+  }
+  .num {
+    @apply font-mono tabular-nums;
+  }
+  .link-line {
+    @apply text-paper underline decoration-ink-500 underline-offset-4 hover:decoration-signal-pass;
+  }
+}
+
+/* Thin, quiet scrollbars for log panes */
+pre::-webkit-scrollbar,
+.scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+pre::-webkit-scrollbar-thumb,
+.scroll::-webkit-scrollbar-thumb {
+  background: #1f2a37;
+  border-radius: 10px;
+}

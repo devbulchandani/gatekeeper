@@ -1,0 +1,72 @@
+$ docker run --rm --name gk-da782ccd3866 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pytest-dev__iniconfig/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0003/logs/.gk-out-cb2b2e53:/gkout:rw gatekeeper-repo-pytest-dev__iniconfig-9ca67e30 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.138s
+--- stdout ---
+..FFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_______________________ test_tier2_iniconfig_keys_method _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_tier2_iniconfig_keys_meth0')
+
+    @pytest.mark.tier2
+    def test_tier2_iniconfig_keys_method(tmp_path):
+        p = tmp_path / "test.ini"
+        p.write_text("[secB]\nx=1\n[secA]\ny=2\n")
+        config = IniConfig(p)
+>       keys = list(config.keys())
+                    ^^^^^^^^^^^
+E       AttributeError: 'IniConfig' object has no attribute 'keys'
+
+tests/test_gatekeeper.py:24: AttributeError
+____________________ test_tier2_sectionwrapper_keys_method _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_tier2_sectionwrapper_keys0')
+
+    @pytest.mark.tier2
+    def test_tier2_sectionwrapper_keys_method(tmp_path):
+        p = tmp_path / "test.ini"
+        p.write_text("[sec]\nbeta = 1\nalpha = 2\n")
+        config = IniConfig(p)
+        sec = config["sec"]
+>       keys = list(sec.keys())
+                    ^^^^^^^^
+E       AttributeError: 'SectionWrapper' object has no attribute 'keys'
+
+tests/test_gatekeeper.py:34: AttributeError
+_______________________ test_tier3_iniconfig_keys_order ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_tier3_iniconfig_keys_orde0')
+
+    @pytest.mark.tier3
+    def test_tier3_iniconfig_keys_order(tmp_path):
+        p = tmp_path / "test.ini"
+        p.write_text("[sec2]\na=1\n[sec1]\nb=2\n")
+        config = IniConfig(p)
+>       assert list(config.keys()) == ["sec2", "sec1"]
+                    ^^^^^^^^^^^
+E       AttributeError: 'IniConfig' object has no attribute 'keys'
+
+tests/test_gatekeeper.py:43: AttributeError
+_____________________ test_tier3_sectionwrapper_keys_order _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_tier3_sectionwrapper_keys0')
+
+    @pytest.mark.tier3
+    def test_tier3_sectionwrapper_keys_order(tmp_path):
+        p = tmp_path / "test.ini"
+        p.write_text("[sec]\nkey2 = 2\nkey1 = 1\n")
+        config = IniConfig(p)
+        sec = config["sec"]
+>       assert list(sec.keys()) == ["key2", "key1"]
+                    ^^^^^^^^
+E       AttributeError: 'SectionWrapper' object has no attribute 'keys'
+
+tests/test_gatekeeper.py:51: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_tier2_iniconfig_keys_method - Attribute...
+FAILED tests/test_gatekeeper.py::test_tier2_sectionwrapper_keys_method - Attr...
+FAILED tests/test_gatekeeper.py::test_tier3_iniconfig_keys_order - AttributeE...
+FAILED tests/test_gatekeeper.py::test_tier3_sectionwrapper_keys_order - Attri...
+4 failed, 2 passed in 0.39s
+
+--- stderr ---
+

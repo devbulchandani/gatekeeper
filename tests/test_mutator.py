@@ -108,3 +108,35 @@ def test_selection_is_deterministic_and_bounded() -> None:
 def test_invalid_program_detection() -> None:
     assert not is_valid_program("def broken(:\n    pass\n")
     assert is_valid_program("x = 1\n")
+
+
+def test_statement_deletion_forwards_to_pass() -> None:
+    source = "def keys(self):\n    yield from self\n"
+    mutations = [
+        m for m in generate_mutations(source, changed_lines={2}, file="m.py") if m.operator == "statement_deletion"
+    ]
+    assert len(mutations) == 1
+    mutant = render_mutant(source, mutations[0])
+    assert mutant == "def keys(self):\n    pass\n"
+    assert is_valid_program(mutant)
+
+
+def test_return_value_mutation() -> None:
+    source = "def answer():\n    return 41 + 1\n"
+    returns = [m for m in generate_mutations(source, changed_lines={2}, file="m.py") if m.operator == "return_value"]
+    assert len(returns) == 1
+    assert "return None" in render_mutant(source, returns[0])
+
+
+def test_string_constant_mutation() -> None:
+    source = 'def tag():\n    return "prod"\n'
+    mutations = [
+        m for m in generate_mutations(source, changed_lines={2}, file="m.py") if m.operator == "string_constant"
+    ]
+    assert mutations and mutations[0].mutated == '""'
+
+
+def test_docstrings_are_not_deleted() -> None:
+    source = 'def f():\n    """Doc."""\n    return 1\n'
+    mutations = generate_mutations(source, changed_lines={2}, file="m.py")
+    assert all(m.operator != "statement_deletion" for m in mutations)

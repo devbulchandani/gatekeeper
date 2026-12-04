@@ -228,6 +228,34 @@ def generate_mutations(source: str, changed_lines: set[int], *, file: str = "") 
                 _add(mutations, file=file, index=index, lineno=node.lineno, col=node.col_offset,
                      operator="numeric", start=start, end=end,
                      mutated=repr(mutated), original=repr(node.value))
+            elif isinstance(node.value, str) and node.value:
+                _add(mutations, file=file, index=index, lineno=node.lineno, col=node.col_offset,
+                     operator="string_constant", start=start, end=end,
+                     mutated='""', original=repr(node.value)[:60])
+
+        def visit_Return(self, node: ast.Return) -> None:  # noqa: N802
+            if node.value is not None and eligible(node.lineno) and node.end_lineno == node.lineno:
+                start, end = _node_span(index, node.value)
+                if end > start:
+                    _add(mutations, file=file, index=index, lineno=node.lineno, col=node.col_offset,
+                         operator="return_value", start=start, end=end, mutated="None",
+                         original=source[start:end][:60])
+            self.generic_visit(node)
+
+        def visit_Expr(self, node: ast.Expr) -> None:  # noqa: N802
+            # Statement deletion for a single-line expression statement (e.g. `yield from self`,
+            # `self.cache.clear()`). Docstrings and bare literals are skipped: removing them
+            # cannot change behaviour, so they would be equivalent mutants.
+            if (
+                eligible(node.lineno)
+                and node.end_lineno == node.lineno
+                and not isinstance(node.value, ast.Constant)
+            ):
+                start, end = _node_span(index, node)
+                _add(mutations, file=file, index=index, lineno=node.lineno, col=node.col_offset,
+                     operator="statement_deletion", start=start, end=end, mutated="pass",
+                     original=source[start:end][:60])
+            self.generic_visit(node)
 
         def visit_If(self, node: ast.If) -> None:  # noqa: N802
             _negate_condition(node.test)
@@ -283,7 +311,17 @@ def is_valid_program(source: str, filename: str = "<mutant>") -> bool:
         return False
 
 
-OPERATOR_PRIORITY = ("comparison", "arithmetic", "condition_negation", "boolop", "bool_constant", "numeric")
+OPERATOR_PRIORITY = (
+    "comparison",
+    "arithmetic",
+    "condition_negation",
+    "boolop",
+    "bool_constant",
+    "numeric",
+    "string_constant",
+    "return_value",
+    "statement_deletion",
+)
 
 
 def select_mutations(mutations: list[Mutation], limit: int, seed: int = 42) -> list[Mutation]:

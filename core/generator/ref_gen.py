@@ -11,7 +11,7 @@ from __future__ import annotations
 import ast
 from dataclasses import dataclass
 
-from core.generator.base import GenerationError, generate_structured
+from core.generator.base import GenerationError, GenResult, generate_structured
 from core.generator.context import file_block
 from core.generator.schemas import ReferenceDraft
 from core.llm import LLMClient
@@ -65,23 +65,28 @@ class ReferenceResult:
     notes: str = ""
 
 
-def generate_reference(
-    client: LLMClient,
-    workspace: RepoWorkspace,
-    task: TaskSpec,
-    *,
-    work_dir,
-    seed: int | None = None,
-) -> ReferenceResult:
-    root = workspace.prepared_dir
-    targets = task.target_files
-    prompt = PROMPT_TEMPLATE.format(
-        title=task.title,
-        spec=task.specifications.tier3,
-        targets=", ".join(targets),
-        files=file_block(root, targets),
-    )
+REVIEW_TEMPLATE = """\
+Re-read the task and your implementation below. Verify, criterion by criterion, that the
+implementation satisfies the strict specification. Fix every gap you find (missing case,
+wrong boundary, missing error, wrong return type) and return the corrected COMPLETE files.
 
+=== TASK ===
+{title}
+
+{spec}
+
+=== ACCEPTANCE CRITERIA THE HIDDEN TESTS WILL CHECK ===
+{criteria}
+
+=== CURRENT IMPLEMENTATION ===
+{files}
+
+Return JSON with keys: files (list of {{"path": ..., "content": ...}} for every target file),
+notes (what you corrected; "no change needed" if already correct).
+"""
+
+
+def _ask_for_files(client, prompt: str, targets: list[str], seed: int | None, *, max_tokens: int = 32768):
     def validate(draft: ReferenceDraft) -> None:
         paths = [edit.path for edit in draft.files]
         missing = [t for t in targets if t not in paths]
@@ -96,7 +101,7 @@ def generate_reference(
             except SyntaxError as exc:
                 raise ValueError(f"file {edit.path} does not parse: {exc.msg} at line {exc.lineno}") from exc
 
-    result = generate_structured(
+    return generate_structured(
         client,
         prompt,
         ReferenceDraft,
@@ -104,9 +109,50 @@ def generate_reference(
         system=SYSTEM,
         seed=seed,
         temperature=0.15,
-        max_tokens=32768,
+        max_tokens=max_tokens,
         attempts=2,
     )
+
+
+def generate_reference(
+    client: LLMClient,
+    workspace: RepoWorkspace,
+    task: TaskSpec,
+    *,
+    work_dir,
+    seed: int | None = None,
+    acceptance_criteria: list[str] | None = None,
+) -> ReferenceResult:
+    root = workspace.prepared_dir
+    targets = task.target_files
+    prompt = PROMPT_TEMPLATE.format(
+        title=task.title,
+        spec=task.specifications.tier3,
+        targets=", ".join(targets),
+        files=file_block(root, targets),
+    )
+    result = _ask_for_files(client, prompt, targets, seed)
+
+    criteria = [c for c in (acceptance_criteria or []) if c.strip()]
+    notes = result.value.notes
+    if criteria:
+        current = {edit.path: edit.content for edit in result.value.files}
+        review_prompt = REVIEW_TEMPLATE.format(
+            title=task.title,
+            spec=task.specifications.tier3,
+            criteria="\n".join(f"- {c}" for c in criteria),
+            files="\n\n".join(
+                f"### FILE: {path}\n```python\n{content}\n```" for path, content in current.items()
+            ),
+        )
+        reviewed = _ask_for_files(client, review_prompt, targets, seed)
+        notes = f"{notes} | review: {reviewed.value.notes}".strip()
+        result = GenResult(
+            value=reviewed.value,
+            llm=reviewed.llm,
+            prompt=review_prompt,
+            attempts=result.attempts + reviewed.attempts,
+        )
 
     changes = {edit.path: edit.content for edit in result.value.files}
     try:

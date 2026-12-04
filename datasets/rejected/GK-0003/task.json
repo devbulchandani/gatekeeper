@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0003",
+  "seed": 11,
+  "title": "Add a keys() method to SectionWrapper and IniConfig",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pytest-dev/iniconfig",
+    "commit": "9ca67e309af254ff7b6ff0622fb4b1cd9d227551",
+    "test_cmd": "pytest",
+    "slug": "pytest-dev__iniconfig"
+  },
+  "specifications": {
+    "tier1": "Add a method to retrieve all section names or all key names within a section.",
+    "tier2": "Implement a `keys()` method on both `IniConfig` and `SectionWrapper` that returns an iterator or list of names matching the order of iteration/lines, allowing easy discovery of sections and keys.",
+    "tier3": "Add a `keys(self) -> Iterator[str]` method to `IniConfig` which yields all section names sorted by their line numbers (matching `__iter__`), and a `keys(self) -> Iterator[str]` method to `SectionWrapper` which yields all option/key names within that section sorted by their line numbers (matching `SectionWrapper.__iter__`)."
+  },
+  "target_files": [
+    "src/iniconfig/__init__.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-04T12:39:53+00:00"
+}

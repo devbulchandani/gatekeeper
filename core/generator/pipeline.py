@@ -16,7 +16,7 @@ from core.config import Settings
 from core.generator.ref_gen import generate_reference
 from core.generator.task_gen import generate_task as generate_task_spec
 from core.generator.test_gen import generate_tests
-from core.llm import LLMClient
+from core.llm import build_client
 from core.models import (
     GenerationMeta,
     PIPELINE_VERSION,
@@ -83,7 +83,7 @@ def generate_task(
     if mode != "llm":
         raise PipelineError(f"unknown generation mode {mode!r}")
 
-    client = LLMClient(settings, use_cache=True)
+    client = build_client(settings, settings.llm_model or None, use_cache=True)
     if not client.available():
         raise PipelineError(
             "no LLM API key configured: set GEMINI_API_KEY or OPENROUTER_API_KEY in .env "
@@ -94,7 +94,12 @@ def generate_task(
     work_dir.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
 
-    draft_result = generate_task_spec(client, workspace, seed=seed)
+    previous_titles = [
+        bundle.task.title
+        for bundle in store.all_bundles()
+        if bundle.task.repository.url == workspace.record.repository.url
+    ]
+    draft_result = generate_task_spec(client, workspace, seed=seed, avoid_titles=previous_titles)
     draft = draft_result.value
 
     task = TaskSpec(
@@ -115,14 +120,19 @@ def generate_task(
         created_at=utcnow(),
     )
 
-    ref_client = (
-        LLMClient(settings, model=settings.llm_ref_model, use_cache=True)
-        if settings.llm_ref_model and settings.llm_ref_model != client.model
-        else client
+    ref_client = build_client(settings, settings.llm_ref_model or None, use_cache=True)
+    ref_result = generate_reference(
+        ref_client,
+        workspace,
+        task,
+        work_dir=work_dir,
+        seed=seed,
+        acceptance_criteria=draft.acceptance_criteria,
     )
-    ref_result = generate_reference(ref_client, workspace, task, work_dir=work_dir, seed=seed)
     # Clean-room boundary: generate_tests receives the workspace and the task only.
-    test_result = generate_tests(client, workspace, task, seed=seed)
+    test_result = generate_tests(
+        client, workspace, task, seed=seed, acceptance_criteria=draft.acceptance_criteria
+    )
 
     usage = {
         "task": draft_result.metadata(),

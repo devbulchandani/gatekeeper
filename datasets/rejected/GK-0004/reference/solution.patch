@@ -1,0 +1,104 @@
+diff --git a/src/iniconfig/__init__.py b/src/iniconfig/__init__.py
+index ee65826..775b851 100644
+--- a/src/iniconfig/__init__.py
++++ b/src/iniconfig/__init__.py
+@@ -99,6 +99,7 @@ class IniConfig:
+         *,
+         _sections: Mapping[str, Mapping[str, str]] | None = None,
+         _sources: Mapping[tuple[str, str | None], int] | None = None,
++        case_sensitive: bool = True,
+     ) -> None:
+         self.path = os.fspath(path)
+ 
+@@ -115,7 +116,7 @@ class IniConfig:
+ 
+             # Use old behavior (no stripping) for backward compatibility
+             sections_data, sources = _parse.parse_ini_data(
+-                self.path, data, strip_inline_comments=False
++                self.path, data, strip_inline_comments=False, case_sensitive=case_sensitive
+             )
+ 
+         # Assign once to Final attributes
+@@ -131,6 +132,7 @@ class IniConfig:
+         *,
+         strip_inline_comments: bool = True,
+         strip_section_whitespace: bool = False,
++        case_sensitive: bool = True,
+     ) -> "IniConfig":
+         """Parse an INI file.
+ 
+@@ -144,6 +146,7 @@ class IniConfig:
+             strip_section_whitespace: Whether to strip whitespace from section and key names
+                 (default: False). When True, strips Unicode whitespace from section and key names,
+                 addressing issue #4. When False, preserves existing behavior for backward compatibility.
++            case_sensitive: Whether key lookup is case-sensitive (default: True).
+ 
+         Returns:
+             IniConfig instance with parsed configuration
+@@ -172,10 +175,11 @@ class IniConfig:
+             data,
+             strip_inline_comments=strip_inline_comments,
+             strip_section_whitespace=strip_section_whitespace,
++            case_sensitive=case_sensitive,
+         )
+ 
+         # Call constructor with pre-parsed sections and sources
+-        return cls(path=fspath, _sections=sections_data, _sources=sources)
++        return cls(path=fspath, _sections=sections_data, _sources=sources, case_sensitive=case_sensitive)
+ 
+     def lineof(self, section: str, name: str | None = None) -> int | None:
+         lineno = self._sources.get((section, name))
+diff --git a/src/iniconfig/_parse.py b/src/iniconfig/_parse.py
+index 9556a7b..29e2a5d 100644
+--- a/src/iniconfig/_parse.py
++++ b/src/iniconfig/_parse.py
+@@ -25,6 +25,7 @@ def parse_ini_data(
+     *,
+     strip_inline_comments: bool,
+     strip_section_whitespace: bool = False,
++    case_sensitive: bool = True,
+ ) -> tuple[Mapping[str, Mapping[str, str]], Mapping[tuple[str, str | None], int]]:
+     """Parse INI data and return sections and sources mappings.
+ 
+@@ -34,6 +35,7 @@ def parse_ini_data(
+         strip_inline_comments: Whether to strip inline comments from values
+         strip_section_whitespace: Whether to strip whitespace from section and key names
+             (default: False). When True, addresses issue #4 by stripping Unicode whitespace.
++        case_sensitive: Whether key lookup is case-sensitive (default: True).
+ 
+     Returns:
+         Tuple of (sections_data, sources) where:
+@@ -47,6 +49,7 @@ def parse_ini_data(
+         split_lines(path, data),
+         strip_inline_comments=strip_inline_comments,
+         strip_section_whitespace=strip_section_whitespace,
++        case_sensitive=case_sensitive,
+     )
+ 
+     sources: dict[tuple[str, str | None], int] = {}
+@@ -70,7 +73,7 @@ def parse_ini_data(
+ 
+ 
+ def split_lines(path: str, data: str) -> list[str]:
+-    """Split ``data`` into lines on ``\\n``, ``\\r\\n`` and ``\\r`` only.
++    """Split ``data`` into lines on ``\n``, ``\r\n`` and ``\r`` only.
+ 
+     A line holding only form feeds (a page break) counts as blank.
+     Any other line separator ``str.splitlines()`` knows of raises
+@@ -93,6 +96,7 @@ def parse_lines(
+     *,
+     strip_inline_comments: bool = False,
+     strip_section_whitespace: bool = False,
++    case_sensitive: bool = True,
+ ) -> list[ParsedLine]:
+     result: list[ParsedLine] = []
+     section = None
+@@ -102,6 +106,8 @@ def parse_lines(
+         )
+         # new value
+         if name is not None and data is not None:
++            if not case_sensitive:
++                name = name.lower()
+             result.append(ParsedLine(lineno, section, name, [data] if data else []))
+         # new section
+         elif name is not None and data is None:

@@ -56,6 +56,9 @@ TIER 2 (standard):
 TIER 3 (strict):
 {tier3}
 
+=== CONCRETE BEHAVIOURS THE SPECIFICATION PROMISES ===
+{criteria}
+
 === TIER DISCIPLINE (critical) ===
 Each test must be decorated with exactly ONE of @pytest.mark.tier1,
 @pytest.mark.tier2 or @pytest.mark.tier3. The tiers are cumulative: a test may only
@@ -109,6 +112,7 @@ def generate_tests(
     task: TaskSpec,
     *,
     seed: int | None = None,
+    acceptance_criteria: list[str] | None = None,
 ) -> TestGenResult:
     """Generate the hidden acceptance suite. Never receives the reference patch."""
     root = workspace.prepared_dir
@@ -120,6 +124,7 @@ def generate_tests(
         tier1=task.specifications.tier1,
         tier2=task.specifications.tier2,
         tier3=task.specifications.tier3,
+        criteria="\n".join(f"- {item}" for item in (acceptance_criteria or [])) or "- (none listed)",
     )
 
     def validate(draft: TestDraft) -> None:

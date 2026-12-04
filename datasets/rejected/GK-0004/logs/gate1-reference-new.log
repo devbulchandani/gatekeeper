@@ -1,0 +1,38 @@
+$ docker run --rm --name gk-fd4035389235 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pytest-dev__iniconfig/runs/reference:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0004/logs/.gk-out-3541fa17:/gkout:rw gatekeeper-repo-pytest-dev__iniconfig-9ca67e30 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.051s
+--- stdout ---
+F....F                                                                   [100%]
+=================================== FAILURES ===================================
+______________________ test_case_insensitive_lookup_basic ______________________
+
+    @pytest.mark.tier1
+    def test_case_insensitive_lookup_basic():
+        data = "[section]\nKey = value"
+        config = IniConfig.parse("x.ini", data=data, case_sensitive=False)
+        assert config["section"].get("key") == "value"
+>       assert config["section"].get("KEY") == "value"
+E       AssertionError: assert None == 'value'
+E        +  where None = get('KEY')
+E        +    where get = <iniconfig.SectionWrapper object at 0xffff91fa3dd0>.get
+
+tests/test_gatekeeper.py:9: AssertionError
+__________________ test_case_insensitive_normalization_strict __________________
+
+    @pytest.mark.tier3
+    def test_case_insensitive_normalization_strict():
+        data = "[section]\nUPPER_CASE = ok"
+        config = IniConfig.parse("x.ini", data=data, case_sensitive=False)
+        assert config.lineof("section", "upper_case") is not None
+>       assert config["section"].get("UPPER_CASE") == "ok"
+E       AssertionError: assert None == 'ok'
+E        +  where None = get('UPPER_CASE')
+E        +    where get = <iniconfig.SectionWrapper object at 0xffff92018e90>.get
+
+tests/test_gatekeeper.py:48: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_case_insensitive_lookup_basic - Asserti...
+FAILED tests/test_gatekeeper.py::test_case_insensitive_normalization_strict
+2 failed, 4 passed in 0.38s
+
+--- stderr ---
+

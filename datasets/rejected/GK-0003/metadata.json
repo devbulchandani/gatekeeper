@@ -1,0 +1,59 @@
+{
+  "task_id": "GK-0003",
+  "repository": {
+    "url": "https://github.com/pytest-dev/iniconfig",
+    "commit": "9ca67e309af254ff7b6ff0622fb4b1cd9d227551",
+    "test_cmd": "pytest",
+    "slug": "pytest-dev__iniconfig"
+  },
+  "seed": 11,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-04T12:40:41+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml"
+  ],
+  "docker_image": "gatekeeper-repo-pytest-dev__iniconfig-9ca67e30",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 6332,
+        "completion_tokens": 375
+      },
+      "latency_s": 2.707,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 2865,
+        "completion_tokens": 2320
+      },
+      "attempts": 2
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 5618,
+        "completion_tokens": 669
+      },
+      "attempts": 2
+    }
+  },
+  "notes": [
+    "task generation took 51.1s",
+    "acceptance criteria: [\"Calling `config.keys()` returns an iterator/iterable yielding all section names in line order.\", \"Calling `section_wrapper.keys()` returns an iterator/iterable yielding all key names in line order.\", \"The order of keys returned by `section_wrapper.keys()` matches the iteration order over the `SectionWrapper`.\", \"The order of keys returned by `config.keys()` matches the iteration order over the `IniConfig` instance.\"]",
+    "reference notes: Added keys() method to both SectionWrapper and IniConfig classes.",
+    "test notes: Test module conforming to tiers 1, 2, and 3 for keys() method implementation on IniConfig and SectionWrapper."
+  ]
+}

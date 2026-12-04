@@ -20,7 +20,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.config import Settings
-from core.llm import LLMClient, LLMError
+from core.llm import LLMRouter, LLMError, build_client
 from core.models import Gate4Result, TaskSpec, TierAlignmentIssue
 from core.testing import parse_test_module, validate_test_module
 
@@ -92,7 +92,7 @@ def run_gate4(
     tests_text: str,
     log_dir: Path,
     *,
-    client: LLMClient | None = None,
+    client: LLMRouter | None = None,
 ) -> Gate4Result:
     log_dir = Path(log_dir) / "gate4"
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -109,7 +109,7 @@ def run_gate4(
         return result
 
     if client is None:
-        client = LLMClient(settings, model=settings.llm_judge_model or settings.llm_model or None)
+        client = build_client(settings, settings.llm_judge_model or settings.llm_model or None, use_cache=True)
     if not client.available():
         result.status = "inconclusive"
         result.reasons.append(

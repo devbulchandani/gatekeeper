@@ -1,0 +1,65 @@
+$ docker run --rm --name gk-7be65274713b --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pytest-dev__iniconfig/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0004/logs/.gk-out-9e0d9725:/gkout:rw gatekeeper-repo-pytest-dev__iniconfig-9ca67e30 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.238s
+--- stdout ---
+FF.FFF                                                                   [100%]
+=================================== FAILURES ===================================
+______________________ test_case_insensitive_lookup_basic ______________________
+
+    @pytest.mark.tier1
+    def test_case_insensitive_lookup_basic():
+        data = "[section]\nKey = value"
+>       config = IniConfig.parse("x.ini", data=data, case_sensitive=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'
+
+tests/test_gatekeeper.py:7: TypeError
+______________________ test_case_insensitive_dict_access _______________________
+
+    @pytest.mark.tier1
+    def test_case_insensitive_dict_access():
+        data = "[section]\nMyKey = 123"
+>       config = IniConfig.parse("x.ini", data=data, case_sensitive=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'
+
+tests/test_gatekeeper.py:14: TypeError
+__________________ test_case_insensitive_iteration_and_items ___________________
+
+    @pytest.mark.tier2
+    def test_case_insensitive_iteration_and_items():
+        data = "[section]\nAlpha = 1\nBeta = 2"
+>       config = IniConfig.parse("x.ini", data=data, case_sensitive=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'
+
+tests/test_gatekeeper.py:28: TypeError
+________________ test_case_sensitive_keyword_parameter_explicit ________________
+
+    @pytest.mark.tier3
+    def test_case_sensitive_keyword_parameter_explicit():
+        data = "[section]\nFooBar = baz"
+>       config = IniConfig.parse("x.ini", data=data, case_sensitive=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'
+
+tests/test_gatekeeper.py:39: TypeError
+__________________ test_case_insensitive_normalization_strict __________________
+
+    @pytest.mark.tier3
+    def test_case_insensitive_normalization_strict():
+        data = "[section]\nUPPER_CASE = ok"
+>       config = IniConfig.parse("x.ini", data=data, case_sensitive=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'
+
+tests/test_gatekeeper.py:46: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_case_insensitive_lookup_basic - TypeErr...
+FAILED tests/test_gatekeeper.py::test_case_insensitive_dict_access - TypeErro...
+FAILED tests/test_gatekeeper.py::test_case_insensitive_iteration_and_items - ...
+FAILED tests/test_gatekeeper.py::test_case_sensitive_keyword_parameter_explicit
+FAILED tests/test_gatekeeper.py::test_case_insensitive_normalization_strict
+5 failed, 1 passed in 0.46s
+
+--- stderr ---
+

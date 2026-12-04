@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 6394,
+      "completion_tokens": 487
+    },
+    "latency_s": 8.013,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 4485,
+      "completion_tokens": 4258
+    },
+    "attempts": 1,
+    "notes": "Added keyword-only case_sensitive parameter to IniConfig.parse(), IniConfig.__init__(), _parse.parse_ini_data(), and parse_lines(), converting key names to lowercase when case_sensitive=False."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 7323,
+      "completion_tokens": 708
+    },
+    "attempts": 1,
+    "notes": "TestSuite for Tier 1, 2, and 3 requirements covering case_sensitive parameter and case-insensitive normalization in IniConfig.parse."
+  },
+  "acceptance_criteria": [
+    "Calling `IniConfig.parse(path, data, case_sensitive=False)` successfully parses config keys into lowercase.",
+    "Accessing keys or calling `.get()` with different casings on a case-insensitive config correctly retrieves the value.",
+    "Calling `IniConfig.parse(path, data, case_sensitive=True)` preserves original key casing (default behavior).",
+    "Duplicate keys that differ only in case within the same section raise a `ParseError` when `case_sensitive=False`."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace and the task specification. solution.patch and reference source never enter that call."
+}

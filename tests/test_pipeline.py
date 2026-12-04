@@ -76,7 +76,7 @@ def test_validate_test_module_rejects_reference_artifacts() -> None:
 
 def test_clean_room_signature_has_no_patch_parameter() -> None:
     params = set(inspect.signature(generate_tests).parameters)
-    assert params == {"client", "workspace", "task", "seed"}
+    assert params == {"client", "workspace", "task", "seed", "acceptance_criteria"}
     assert not any("patch" in name or "solution" in name or "reference" in name for name in params)
 
 

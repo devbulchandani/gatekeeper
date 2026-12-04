@@ -1,0 +1,24 @@
+{
+  "task_id": "GK-0004",
+  "seed": 13,
+  "title": "Add case-insensitive key lookup option via case_sensitive parameter",
+  "category": "feature",
+  "difficulty": "medium",
+  "repository": {
+    "url": "https://github.com/pytest-dev/iniconfig",
+    "commit": "9ca67e309af254ff7b6ff0622fb4b1cd9d227551",
+    "test_cmd": "pytest",
+    "slug": "pytest-dev__iniconfig"
+  },
+  "specifications": {
+    "tier1": "Allow INI configuration keys to be looked up case-insensitively when requested.",
+    "tier2": "Add an optional parameter to `IniConfig.parse()` to control whether key names are case-sensitive. When case insensitivity is enabled, keys should be normalized to lowercase during parsing so that lookups, dictionary access, and item iteration treat keys without regard to casing.",
+    "tier3": "Add a keyword-only parameter `case_sensitive: bool = True` to `IniConfig.parse()` in `src/iniconfig/__init__.py` and forward it through `_parse.parse_ini_data()` and `parse_lines()`. When `case_sensitive=False`, key names within each section must be converted to lowercase (using `name.lower()` or equivalent string normalization) during line parsing. When `case_sensitive=True` (the default), key case must be preserved as currently implemented. The `IniConfig` and `SectionWrapper` get, lookup, and iteration methods must transparently operate on the normalized keys without raising unexpected exceptions."
+  },
+  "target_files": [
+    "src/iniconfig/__init__.py",
+    "src/iniconfig/_parse.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-04T12:42:18+00:00"
+}

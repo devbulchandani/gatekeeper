@@ -39,7 +39,7 @@ GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{mode
 OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 
 HTTP_TIMEOUT = 180.0
-MAX_ATTEMPTS = 3
+MAX_ATTEMPTS = 4
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
 
 
@@ -422,3 +422,74 @@ def client_for(settings: Settings, model: str | None = None, **kwargs: Any) -> L
         provider, _ = parse_model_id(model)
         return LLMClient(settings, provider=provider, model=model, **kwargs)
     return LLMClient(settings, **kwargs)
+
+
+class LLMRouter:
+    """Ordered provider/model chain used inside one generation stage.
+
+    A provider outage (503) or quota spike (429) must not silently abort the factory, and
+    it must not be reported as a generation result either: the router only returns output
+    that a model actually produced, and records which model produced it.
+    """
+
+    def __init__(self, clients: list[LLMClient]) -> None:
+        self.clients = [client for client in clients if client.available()]
+        if not self.clients:
+            raise LLMError("no usable LLM client: configure GEMINI_API_KEY or OPENROUTER_API_KEY")
+
+    @property
+    def model(self) -> str:
+        return self.clients[0].model
+
+    @property
+    def provider(self) -> str:
+        return self.clients[0].provider
+
+    def available(self) -> bool:
+        return bool(self.clients)
+
+    def complete(self, *args: Any, **kwargs: Any) -> LLMResult:
+        errors: list[str] = []
+        for client in self.clients:
+            try:
+                return client.complete(*args, **kwargs)
+            except LLMError as exc:
+                errors.append(f"{client.provider}:{client.model}: {exc}")
+        raise LLMError("all models in the fallback chain failed: " + " | ".join(errors))
+
+    def complete_json(self, *args: Any, **kwargs: Any):
+        errors: list[str] = []
+        for client in self.clients:
+            try:
+                return client.complete_json(*args, **kwargs)
+            except LLMError as exc:
+                errors.append(f"{client.provider}:{client.model}: {exc}")
+        raise LLMError("all models in the fallback chain failed: " + " | ".join(errors))
+
+
+GEMINI_FALLBACK_CHAIN = ("gemini-2.5-flash", "gemini-3-flash-preview")
+
+
+def build_client(
+    settings: Settings,
+    model: str | None = None,
+    *,
+    fallbacks: tuple[str, ...] | list[str] = (),
+    use_cache: bool = True,
+) -> LLMRouter:
+    """Primary client plus same-provider fallbacks, deduplicated by model id."""
+    primary = client_for(settings, model, use_cache=use_cache)
+    chain: list[LLMClient] = [primary]
+    seen = {primary.model}
+    candidates = list(fallbacks)
+    if primary.provider == "gemini" and not fallbacks:
+        candidates = list(GEMINI_FALLBACK_CHAIN)
+    for name in candidates:
+        provider, resolved = parse_model_id(name)
+        if resolved in seen:
+            continue
+        candidate = LLMClient(settings, provider=provider, model=name, use_cache=use_cache)
+        if candidate.available():
+            chain.append(candidate)
+            seen.add(resolved)
+    return LLMRouter(chain)

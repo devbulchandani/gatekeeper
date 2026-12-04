@@ -22,7 +22,7 @@ from core.config import Settings
 from core.evaluator.diagnostics import diagnose
 from core.generator.context import file_block, import_hints, repository_tree
 from core.generator.schemas import FileEdit
-from core.llm import LLMClient, LLMError
+from core.llm import LLMClient, LLMError, client_for
 from core.models import (
     EvaluationReport,
     ModelEvaluation,
@@ -173,7 +173,7 @@ def evaluate_task(
 
     for model in models:
         try:
-            client = LLMClient(settings, model=model, use_cache=False)
+            client = client_for(settings, model, use_cache=False)
         except LLMError as exc:
             report.notes.append(f"{model}: client unavailable ({exc})")
             continue
