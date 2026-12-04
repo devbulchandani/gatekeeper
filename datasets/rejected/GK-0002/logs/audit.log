@@ -1,0 +1,9 @@
+audit GK-0002 started 2026-12-04T12:36:58+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 failed
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+decision: rejected (5.7s)
+ - gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 4 failed, 0 errors, 0 skipped (exit 1)
+ - gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified
+ - gate4_alignment inconclusive: not run: alignment audit only runs for tasks that already passed gates 1 and 2

@@ -1,0 +1,80 @@
+$ docker run --rm --name gk-5453de4d9903 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pytest-dev__iniconfig/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0001/logs/.gk-out-8a1eadcf:/gkout:rw gatekeeper-repo-pytest-dev__iniconfig-9ca67e30 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.252s
+--- stdout ---
+FF.FFF                                                                   [100%]
+=================================== FAILURES ===================================
+______________________ test_case_insensitive_basic_lookup ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_basic_lo0')
+
+    @pytest.mark.tier1
+    def test_case_insensitive_basic_lookup(tmp_path):
+        p = tmp_path / "test.ini"
+        p.write_text("[sec]\nKeyName = value")
+>       config = IniConfig.parse(p, case_sensitive=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'
+
+tests/test_gatekeeper.py:8: TypeError
+________________ test_case_insensitive_section_wrapper_getitem _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_section_0')
+
+    @pytest.mark.tier1
+    def test_case_insensitive_section_wrapper_getitem(tmp_path):
+        p = tmp_path / "test.ini"
+        p.write_text("[sec]\nMyKey = 123")
+>       config = IniConfig.parse(p, case_sensitive=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'
+
+tests/test_gatekeeper.py:17: TypeError
+_____________________ test_case_insensitive_iniconfig_get ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_iniconfi0')
+
+    @pytest.mark.tier2
+    def test_case_insensitive_iniconfig_get(tmp_path):
+        p = tmp_path / "test.ini"
+        p.write_text("[sec]\nFooBar = baz")
+>       config = IniConfig.parse(p, case_sensitive=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'
+
+tests/test_gatekeeper.py:32: TypeError
+____________ test_case_insensitive_duplicate_key_raises_parse_error ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_duplicat0')
+
+    @pytest.mark.tier3
+    def test_case_insensitive_duplicate_key_raises_parse_error(tmp_path):
+        p = tmp_path / "test.ini"
+        p.write_text("[sec]\nKey = 1\nkey = 2")
+        with pytest.raises(ParseError):
+>           IniConfig.parse(p, case_sensitive=False)
+E           TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'
+
+tests/test_gatekeeper.py:40: TypeError
+___________________ test_case_insensitive_lineof_and_sources ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_lineof_a0')
+
+    @pytest.mark.tier3
+    def test_case_insensitive_lineof_and_sources(tmp_path):
+        p = tmp_path / "test.ini"
+        p.write_text("[sec]\nMyKey = 10")
+>       config = IniConfig.parse(p, case_sensitive=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'
+
+tests/test_gatekeeper.py:46: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_case_insensitive_basic_lookup - TypeErr...
+FAILED tests/test_gatekeeper.py::test_case_insensitive_section_wrapper_getitem
+FAILED tests/test_gatekeeper.py::test_case_insensitive_iniconfig_get - TypeEr...
+FAILED tests/test_gatekeeper.py::test_case_insensitive_duplicate_key_raises_parse_error
+FAILED tests/test_gatekeeper.py::test_case_insensitive_lineof_and_sources - T...
+5 failed, 1 passed in 0.39s
+
+--- stderr ---
+

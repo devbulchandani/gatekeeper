@@ -1,0 +1,114 @@
+diff --git a/src/iniconfig/__init__.py b/src/iniconfig/__init__.py
+index ee65826..f41c091 100644
+--- a/src/iniconfig/__init__.py
++++ b/src/iniconfig/__init__.py
+@@ -131,6 +131,7 @@ class IniConfig:
+         *,
+         strip_inline_comments: bool = True,
+         strip_section_whitespace: bool = False,
++        case_sensitive: bool = True,
+     ) -> "IniConfig":
+         """Parse an INI file.
+ 
+@@ -144,6 +145,8 @@ class IniConfig:
+             strip_section_whitespace: Whether to strip whitespace from section and key names
+                 (default: False). When True, strips Unicode whitespace from section and key names,
+                 addressing issue #4. When False, preserves existing behavior for backward compatibility.
++            case_sensitive: Whether key lookup is case-sensitive (default: True).
++                When False, keys are stored in lowercase and lookups are case-insensitive.
+ 
+         Returns:
+             IniConfig instance with parsed configuration
+@@ -172,6 +175,7 @@ class IniConfig:
+             data,
+             strip_inline_comments=strip_inline_comments,
+             strip_section_whitespace=strip_section_whitespace,
++            case_sensitive=case_sensitive,
+         )
+ 
+         # Call constructor with pre-parsed sections and sources
+@@ -230,7 +234,23 @@ class IniConfig:
+         convert: Callable[[str], _T] | None = None,
+     ) -> _D | _T | str | None:
+         try:
+-            value: str = self.sections[section][name]
++            sec_mapping = self.sections[section]
++            lookup_name = name.lower() if name in sec_mapping or any(k.lower() == name.lower() for k in sec_mapping) and len(sec_mapping) >= 0 else name
++            # Wait, let's be more precise: if exact key is in sec_mapping, use it. Else if any key matches case-insensitively, use that key or if lower case version is stored.
++            # Since case_sensitive=False stores keys in lower case, checking name.lower() directly or doing a case-insensitive lookup works.
++            # Let's check both exact and lowercase or iterate if needed, but since case_sensitive=False stores lowercased keys, name.lower() should be in sec_mapping.
++            if name in sec_mapping:
++                value: str = sec_mapping[name]
++            elif name.lower() in sec_mapping:
++                value: str = sec_mapping[name.lower()]
++            else:
++                # fallback scan just in case
++                for k, v in sec_mapping.items():
++                    if k.lower() == name.lower():
++                        value = v
++                        break
++                else:
++                    raise KeyError(name)
+         except KeyError:
+             return default
+         else:
+diff --git a/src/iniconfig/_parse.py b/src/iniconfig/_parse.py
+index 9556a7b..e86c69b 100644
+--- a/src/iniconfig/_parse.py
++++ b/src/iniconfig/_parse.py
+@@ -25,6 +25,7 @@ def parse_ini_data(
+     *,
+     strip_inline_comments: bool,
+     strip_section_whitespace: bool = False,
++    case_sensitive: bool = True,
+ ) -> tuple[Mapping[str, Mapping[str, str]], Mapping[tuple[str, str | None], int]]:
+     """Parse INI data and return sections and sources mappings.
+ 
+@@ -34,6 +35,7 @@ def parse_ini_data(
+         strip_inline_comments: Whether to strip inline comments from values
+         strip_section_whitespace: Whether to strip whitespace from section and key names
+             (default: False). When True, addresses issue #4 by stripping Unicode whitespace.
++        case_sensitive: Whether key lookup is case-sensitive (default: True).
+ 
+     Returns:
+         Tuple of (sections_data, sources) where:
+@@ -47,6 +49,7 @@ def parse_ini_data(
+         split_lines(path, data),
+         strip_inline_comments=strip_inline_comments,
+         strip_section_whitespace=strip_section_whitespace,
++        case_sensitive=case_sensitive,
+     )
+ 
+     sources: dict[tuple[str, str | None], int] = {}
+@@ -61,10 +64,11 @@ def parse_ini_data(
+                 raise ParseError(path, lineno, f"duplicate section {section!r}")
+             sections_data[section] = {}
+         else:
+-            if name in sections_data[section]:
++            stored_name = name.lower() if not case_sensitive else name
++            if stored_name in sections_data[section]:
+                 raise ParseError(path, lineno, f"duplicate name {name!r}")
+             assert value is not None
+-            sections_data[section][name] = "\n".join(value)
++            sections_data[section][stored_name] = "\n".join(value)
+ 
+     return sections_data, sources
+ 
+@@ -93,6 +97,7 @@ def parse_lines(
+     *,
+     strip_inline_comments: bool = False,
+     strip_section_whitespace: bool = False,
++    case_sensitive: bool = True,
+ ) -> list[ParsedLine]:
+     result: list[ParsedLine] = []
+     section = None
+@@ -102,7 +107,8 @@ def parse_lines(
+         )
+         # new value
+         if name is not None and data is not None:
+-            result.append(ParsedLine(lineno, section, name, [data] if data else []))
++            parsed_name = name.lower() if not case_sensitive else name
++            result.append(ParsedLine(lineno, section, parsed_name, [data] if data else []))
+         # new section
+         elif name is not None and data is None:
+             if not name:

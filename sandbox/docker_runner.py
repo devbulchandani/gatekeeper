@@ -317,6 +317,7 @@ class DockerRunner:
             log_file=str(log_file),
             marker_filter=marker,
             image=image,
+            failed_tests=failed_tests,
         )
         shutil.rmtree(out_dir, ignore_errors=True)
         return TestRun(execution=execution, failed_tests=failed_tests, report=report)

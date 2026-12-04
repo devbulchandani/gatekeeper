@@ -1,0 +1,292 @@
+diff --git a/src/iniconfig/__init__.py b/src/iniconfig/__init__.py
+index ee65826..6a87a3f 100644
+--- a/src/iniconfig/__init__.py
++++ b/src/iniconfig/__init__.py
+@@ -21,6 +21,49 @@ _D = TypeVar("_D")
+ _T = TypeVar("_T")
+ 
+ 
++class CaseInsensitiveMapping(Mapping[str, str]):
++    def __init__(self, data: Mapping[str, str]) -> None:
++        self._store: dict[str, tuple[str, str]] = {
++            k.lower(): (k, v) for k, v in data.items()
++        }
++
++    def __getitem__(self, key: str) -> str:
++        return self._store[key.lower()][1]
++
++    def __iter__(self) -> Iterator[str]:
++        return (orig_k for orig_k, _ in self._store.values())
++
++    def __len__(self) -> int:
++        return len(self._store)
++
++    def __contains__(self, key: object) -> bool:
++        if not isinstance(key, str):
++            return False
++        return key.lower() in self._store
++
++
++class CaseInsensitiveSectionsMapping(Mapping[str, Mapping[str, str]]):
++    def __init__(self, data: Mapping[str, Mapping[str, str]]) -> None:
++        self._store: dict[str, tuple[str, Mapping[str, str]]] = {}
++        for sec_name, sec_map in data.items():
++            wrapped_map = CaseInsensitiveMapping(sec_map) if not isinstance(sec_map, CaseInsensitiveMapping) else sec_map
++            self._store[sec_name.lower()] = (sec_name, wrapped_map)
++
++    def __getitem__(self, key: str) -> Mapping[str, str]:
++        return self._store[key.lower()][1]
++
++    def __iter__(self) -> Iterator[str]:
++        return (orig_k for orig_k, _ in self._store.values())
++
++    def __len__(self) -> int:
++        return len(self._store)
++
++    def __contains__(self, key: object) -> bool:
++        if not isinstance(key, str):
++            return False
++        return key.lower() in self._store
++
++
+ class SectionWrapper:
+     config: Final["IniConfig"]
+     name: Final[str]
+@@ -30,6 +73,14 @@ class SectionWrapper:
+         self.name = name
+ 
+     def lineof(self, name: str) -> int | None:
++        if self.config.case_insensitive:
++            section = self.config.sections.get(self.name)
++            if section is not None:
++                lower_name = name.lower()
++                for k in section:
++                    if k.lower() == lower_name:
++                        name = k
++                        break
+         return self.config.lineof(self.name, name)
+ 
+     @overload
+@@ -71,7 +122,14 @@ class SectionWrapper:
+         return self.config.get(self.name, key, convert=convert, default=default)
+ 
+     def __getitem__(self, key: str) -> str:
+-        return self.config.sections[self.name][key]
++        section = self.config.sections[self.name]
++        if self.config.case_insensitive:
++            lower_key = key.lower()
++            for k, v in section.items():
++                if k.lower() == lower_key:
++                    return v
++            raise KeyError(key)
++        return section[key]
+ 
+     def __iter__(self) -> Iterator[str]:
+         section: Mapping[str, str] = self.config.sections.get(self.name, {})
+@@ -90,6 +148,7 @@ class IniConfig:
+     path: Final[str]
+     sections: Final[Mapping[str, Mapping[str, str]]]
+     _sources: Final[Mapping[tuple[str, str | None], int]]
++    case_insensitive: Final[bool]
+ 
+     def __init__(
+         self,
+@@ -99,8 +158,10 @@ class IniConfig:
+         *,
+         _sections: Mapping[str, Mapping[str, str]] | None = None,
+         _sources: Mapping[tuple[str, str | None], int] | None = None,
++        case_insensitive: bool = False,
+     ) -> None:
+         self.path = os.fspath(path)
++        self.case_insensitive = case_insensitive
+ 
+         # Determine sections and sources
+         if _sections is not None and _sources is not None:
+@@ -115,9 +176,13 @@ class IniConfig:
+ 
+             # Use old behavior (no stripping) for backward compatibility
+             sections_data, sources = _parse.parse_ini_data(
+-                self.path, data, strip_inline_comments=False
++                self.path, data, strip_inline_comments=False, case_insensitive=case_insensitive
+             )
+ 
++        if case_insensitive:
++            if not isinstance(sections_data, CaseInsensitiveSectionsMapping):
++                sections_data = CaseInsensitiveSectionsMapping(sections_data)
++
+         # Assign once to Final attributes
+         self._sources = sources
+         self.sections = sections_data
+@@ -131,6 +196,7 @@ class IniConfig:
+         *,
+         strip_inline_comments: bool = True,
+         strip_section_whitespace: bool = False,
++        case_insensitive: bool = False,
+     ) -> "IniConfig":
+         """Parse an INI file.
+ 
+@@ -144,6 +210,7 @@ class IniConfig:
+             strip_section_whitespace: Whether to strip whitespace from section and key names
+                 (default: False). When True, strips Unicode whitespace from section and key names,
+                 addressing issue #4. When False, preserves existing behavior for backward compatibility.
++            case_insensitive: Whether section and key lookups should be case-insensitive.
+ 
+         Returns:
+             IniConfig instance with parsed configuration
+@@ -172,13 +239,30 @@ class IniConfig:
+             data,
+             strip_inline_comments=strip_inline_comments,
+             strip_section_whitespace=strip_section_whitespace,
++            case_insensitive=case_insensitive,
+         )
+ 
+         # Call constructor with pre-parsed sections and sources
+-        return cls(path=fspath, _sections=sections_data, _sources=sources)
++        return cls(path=fspath, _sections=sections_data, _sources=sources, case_insensitive=case_insensitive)
+ 
+     def lineof(self, section: str, name: str | None = None) -> int | None:
+-        lineno = self._sources.get((section, name))
++        actual_section = section
++        actual_name = name
++        if self.case_insensitive:
++            lower_sec = section.lower()
++            for s in self.sections:
++                if s.lower() == lower_sec:
++                    actual_section = s
++                    break
++            if name is not None:
++                sec_map = self.sections.get(actual_section)
++                if sec_map is not None:
++                    lower_name = name.lower()
++                    for k in sec_map:
++                        if k.lower() == lower_name:
++                            actual_name = k
++                            break
++        lineno = self._sources.get((actual_section, actual_name))
+         return None if lineno is None else lineno + 1
+ 
+     @overload
+@@ -230,7 +314,20 @@ class IniConfig:
+         convert: Callable[[str], _T] | None = None,
+     ) -> _D | _T | str | None:
+         try:
+-            value: str = self.sections[section][name]
++            sec = self.sections[section]
++            if self.case_insensitive:
++                lower_name = name.lower()
++                value: str | None = None
++                found = False
++                for k, v in sec.items():
++                    if k.lower() == lower_name:
++                        value = v
++                        found = True
++                        break
++                if not found:
++                    raise KeyError(name)
++            else:
++                value = sec[name]
+         except KeyError:
+             return default
+         else:
+@@ -240,13 +337,30 @@ class IniConfig:
+                 return value
+ 
+     def __getitem__(self, name: str) -> SectionWrapper:
+-        if name not in self.sections:
+-            raise KeyError(name)
+-        return SectionWrapper(self, name)
++        actual_name = name
++        if self.case_insensitive:
++            lower_name = name.lower()
++            found = False
++            for s in self.sections:
++                if s.lower() == lower_name:
++                    actual_name = s
++                    found = True
++                    break
++            if not found:
++                raise KeyError(name)
++        else:
++            if name not in self.sections:
++                raise KeyError(name)
++        return SectionWrapper(self, actual_name)
+ 
+     def __iter__(self) -> Iterator[SectionWrapper]:
+         for name in sorted(self.sections, key=self.lineof):  # type: ignore
+             yield SectionWrapper(self, name)
+ 
+     def __contains__(self, arg: str) -> bool:
++        if self.case_insensitive:
++            if not isinstance(arg, str):
++                return False
++            lower_arg = arg.lower()
++            return any(s.lower() == lower_arg for s in self.sections)
+         return arg in self.sections
+diff --git a/src/iniconfig/_parse.py b/src/iniconfig/_parse.py
+index 9556a7b..e278a01 100644
+--- a/src/iniconfig/_parse.py
++++ b/src/iniconfig/_parse.py
+@@ -25,6 +25,7 @@ def parse_ini_data(
+     *,
+     strip_inline_comments: bool,
+     strip_section_whitespace: bool = False,
++    case_insensitive: bool = False,
+ ) -> tuple[Mapping[str, Mapping[str, str]], Mapping[tuple[str, str | None], int]]:
+     """Parse INI data and return sections and sources mappings.
+ 
+@@ -34,6 +35,7 @@ def parse_ini_data(
+         strip_inline_comments: Whether to strip inline comments from values
+         strip_section_whitespace: Whether to strip whitespace from section and key names
+             (default: False). When True, addresses issue #4 by stripping Unicode whitespace.
++        case_insensitive: Whether section and key duplicate detection should be case-insensitive.
+ 
+     Returns:
+         Tuple of (sections_data, sources) where:
+@@ -55,22 +57,41 @@ def parse_ini_data(
+     for lineno, section, name, value in tokens:
+         if section is None:
+             raise ParseError(path, lineno, "no section header defined")
+-        sources[section, name] = lineno
++        
++        target_section = section
++        if case_insensitive:
++            lower_sec = section.lower()
++            found_sec = None
++            for existing_sec in sections_data:
++                if existing_sec.lower() == lower_sec:
++                    found_sec = existing_sec
++                    break
++            if found_sec is not None:
++                target_section = found_sec
++
++        sources[target_section, name] = lineno
+         if name is None:
+-            if section in sections_data:
++            if target_section in sections_data:
+                 raise ParseError(path, lineno, f"duplicate section {section!r}")
+             sections_data[section] = {}
+         else:
+-            if name in sections_data[section]:
+-                raise ParseError(path, lineno, f"duplicate name {name!r}")
++            sec_dict = sections_data[target_section]
++            if case_insensitive:
++                lower_name = name.lower()
++                found_name = any(k.lower() == lower_name for k in sec_dict)
++                if found_name:
++                    raise ParseError(path, lineno, f"duplicate name {name!r}")
++            else:
++                if name in sec_dict:
++                    raise ParseError(path, lineno, f"duplicate name {name!r}")
+             assert value is not None
+-            sections_data[section][name] = "\n".join(value)
++            sec_dict[name] = "\n".join(value)
+ 
+     return sections_data, sources
+ 
+ 
+ def split_lines(path: str, data: str) -> list[str]:
+-    """Split ``data`` into lines on ``\\n``, ``\\r\\n`` and ``\\r`` only.
++    """Split ``data`` into lines on ``\n``, ``\r\n`` and ``\r`` only.
+ 
+     A line holding only form feeds (a page break) counts as blank.
+     Any other line separator ``str.splitlines()`` knows of raises

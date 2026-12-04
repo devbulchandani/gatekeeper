@@ -1,0 +1,24 @@
+{
+  "task_id": "GK-0002",
+  "seed": 7,
+  "title": "Add case-insensitive key and section lookup support to IniConfig and SectionWrapper",
+  "category": "feature",
+  "difficulty": "medium",
+  "repository": {
+    "url": "https://github.com/pytest-dev/iniconfig",
+    "commit": "9ca67e309af254ff7b6ff0622fb4b1cd9d227551",
+    "test_cmd": "pytest",
+    "slug": "pytest-dev__iniconfig"
+  },
+  "specifications": {
+    "tier1": "Allow looking up sections and keys case-insensitively when requested via a new option.",
+    "tier2": "Add an option to `IniConfig.parse` (e.g. `case_insensitive: bool = False`) that normalizes section names and keys to lowercase or allows case-insensitive lookups. When enabled, key access and section lookups should succeed regardless of casing in the INI file, while preserving original names in iteration and dictionaries if appropriate.",
+    "tier3": "Add a keyword-only parameter `case_insensitive: bool = False` to `IniConfig.parse(...)` in `src/iniconfig/__init__.py` and pass it to `_parse.parse_ini_data`. When `case_insensitive=True`, section names and key names must be stored internally or indexed such that `IniConfig.__contains__`, `IniConfig.__getitem__`, `IniConfig.get`, `SectionWrapper.__getitem__`, `SectionWrapper.get`, and `SectionWrapper.lineof` resolve keys and sections case-insensitively (e.g. converting keys and section names to lowercase or performing case-insensitive matching). Original casing should still be preserved when iterating over sections/items or accessing them, or alternatively, lookups should be case-insensitive. Specifically, `IniConfig.parse(path, data, case_insensitive=True)` must normalize section and key lookups. Ensure duplicate detection (for sections or keys within a section) operates case-insensitively when `case_insensitive=True` (raising `ParseError` on collision)."
+  },
+  "target_files": [
+    "src/iniconfig/__init__.py",
+    "src/iniconfig/_parse.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-04T12:36:17+00:00"
+}

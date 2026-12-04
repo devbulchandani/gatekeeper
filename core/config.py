@@ -58,6 +58,7 @@ class Settings:
     seed: int
     llm_provider: str
     llm_model: str
+    llm_ref_model: str
     llm_judge_model: str
     eval_model: str
     gemini_api_key: str = field(repr=False, default="")
@@ -111,6 +112,7 @@ class Settings:
             seed=_env_int("GATEKEEPER_SEED", 42),
             llm_provider=_env("LLM_PROVIDER", "gemini").lower(),
             llm_model=_env("LLM_MODEL"),
+            llm_ref_model=_env("LLM_REF_MODEL"),
             llm_judge_model=_env("LLM_JUDGE_MODEL"),
             eval_model=_env("EVAL_MODEL"),
             gemini_api_key=_env("GEMINI_API_KEY"),

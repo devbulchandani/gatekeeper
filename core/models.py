@@ -83,6 +83,7 @@ class TestExecution(BaseModel):
     """One concrete pytest process executed inside a sandbox container."""
 
     model_config = ConfigDict(extra="forbid")
+    __test__ = False  # not a pytest test class
 
     label: str
     suite: str
@@ -97,6 +98,7 @@ class TestExecution(BaseModel):
     log_file: str = ""
     marker_filter: str = ""
     image: str = ""
+    failed_tests: list[str] = Field(default_factory=list)
 
     def summary(self) -> str:
         t = self.totals

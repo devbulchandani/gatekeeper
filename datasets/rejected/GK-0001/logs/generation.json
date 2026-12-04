@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 6233,
+      "completion_tokens": 577
+    },
+    "latency_s": 7.587,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 4414,
+      "completion_tokens": 4541
+    },
+    "attempts": 1,
+    "notes": "Added case_sensitive parameter to IniConfig.parse, parse_ini_data, and parse_lines, allowing case-insensitive key lookups and raising ParseError on duplicate keys differing only in case."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 7330,
+      "completion_tokens": 686
+    },
+    "attempts": 1,
+    "notes": "Clean-room test suite for case-insensitive INI key lookups in iniconfig, covering tiers 1, 2, and 3."
+  },
+  "acceptance_criteria": [
+    "Calling IniConfig.parse('path', data='[section]\\nKey = value', case_sensitive=False) successfully parses the config.",
+    "When case_sensitive=False, config['section'].get('key') and config['section']['KEY'] both return 'value'.",
+    "When case_sensitive=False, duplicate keys with differing case like 'Key = 1' and 'key = 2' in the same section raise a ParseError.",
+    "When case_sensitive=True (default), keys remain case-sensitive and 'KEY' lookup raises a KeyError if only 'Key' was defined.",
+    "Section names remain case-sensitive even when case_sensitive=False, unless separately configured."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace and the task specification. solution.patch and reference source never enter that call."
+}

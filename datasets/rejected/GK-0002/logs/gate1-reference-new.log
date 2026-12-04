@@ -1,0 +1,222 @@
+$ docker run --rm --name gk-90c9ac707ad1 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pytest-dev__iniconfig/runs/reference:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0002/logs/.gk-out-843fa69d:/gkout:rw gatekeeper-repo-pytest-dev__iniconfig-9ca67e30 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.155s
+--- stdout ---
+FFFF..                                                                   [100%]
+=================================== FAILURES ===================================
+________________ test_tier1_case_insensitive_sections_and_keys _________________
+
+    @pytest.mark.tier1
+    def test_tier1_case_insensitive_sections_and_keys():
+        data = """
+        [MySection]
+        MyKey = value
+        """
+>       config = IniConfig.parse("test.ini", data=data, case_insensitive=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:10: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/iniconfig/__init__.py:237: in parse
+    sections_data, sources = _parse.parse_ini_data(
+src/iniconfig/_parse.py:47: in parse_ini_data
+    tokens = parse_lines(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = 'test.ini'
+line_iter = ['\n', '    [MySection]\n', '    MyKey = value\n', '    ']
+
+    def parse_lines(
+        path: str,
+        line_iter: list[str],
+        *,
+        strip_inline_comments: bool = False,
+        strip_section_whitespace: bool = False,
+    ) -> list[ParsedLine]:
+        result: list[ParsedLine] = []
+        section = None
+        for lineno, line in enumerate(line_iter):
+            name, data = _parseline(
+                path, line, lineno, strip_inline_comments, strip_section_whitespace
+            )
+            # new value
+            if name is not None and data is not None:
+                result.append(ParsedLine(lineno, section, name, [data] if data else []))
+            # new section
+            elif name is not None and data is None:
+                if not name:
+                    raise ParseError(path, lineno, "empty section name")
+                section = name
+                result.append(ParsedLine(lineno, section, None, None))
+            # continuation
+            elif name is None and data is not None:
+                value = result[-1].value if result else None
+                if value is None:
+>                   raise ParseError(path, lineno, "unexpected value continuation")
+E                   iniconfig.exceptions.ParseError: test.ini:2: unexpected value continuation
+
+src/iniconfig/_parse.py:137: ParseError
+_______________________ test_tier1_case_insensitive_get ________________________
+
+    @pytest.mark.tier1
+    def test_tier1_case_insensitive_get():
+        data = """
+        [Section]
+        Key = 123
+        """
+>       config = IniConfig.parse("test.ini", data=data, case_insensitive=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/iniconfig/__init__.py:237: in parse
+    sections_data, sources = _parse.parse_ini_data(
+src/iniconfig/_parse.py:47: in parse_ini_data
+    tokens = parse_lines(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = 'test.ini'
+line_iter = ['\n', '    [Section]\n', '    Key = 123\n', '    ']
+
+    def parse_lines(
+        path: str,
+        line_iter: list[str],
+        *,
+        strip_inline_comments: bool = False,
+        strip_section_whitespace: bool = False,
+    ) -> list[ParsedLine]:
+        result: list[ParsedLine] = []
+        section = None
+        for lineno, line in enumerate(line_iter):
+            name, data = _parseline(
+                path, line, lineno, strip_inline_comments, strip_section_whitespace
+            )
+            # new value
+            if name is not None and data is not None:
+                result.append(ParsedLine(lineno, section, name, [data] if data else []))
+            # new section
+            elif name is not None and data is None:
+                if not name:
+                    raise ParseError(path, lineno, "empty section name")
+                section = name
+                result.append(ParsedLine(lineno, section, None, None))
+            # continuation
+            elif name is None and data is not None:
+                value = result[-1].value if result else None
+                if value is None:
+>                   raise ParseError(path, lineno, "unexpected value continuation")
+E                   iniconfig.exceptions.ParseError: test.ini:2: unexpected value continuation
+
+src/iniconfig/_parse.py:137: ParseError
+___________ test_tier2_case_insensitive_preserves_original_iteration ___________
+
+    @pytest.mark.tier2
+    def test_tier2_case_insensitive_preserves_original_iteration():
+        data = """
+        [MySection]
+        MyKey = hello
+        """
+>       config = IniConfig.parse("test.ini", data=data, case_insensitive=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/iniconfig/__init__.py:237: in parse
+    sections_data, sources = _parse.parse_ini_data(
+src/iniconfig/_parse.py:47: in parse_ini_data
+    tokens = parse_lines(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = 'test.ini'
+line_iter = ['\n', '    [MySection]\n', '    MyKey = hello\n', '    ']
+
+    def parse_lines(
+        path: str,
+        line_iter: list[str],
+        *,
+        strip_inline_comments: bool = False,
+        strip_section_whitespace: bool = False,
+    ) -> list[ParsedLine]:
+        result: list[ParsedLine] = []
+        section = None
+        for lineno, line in enumerate(line_iter):
+            name, data = _parseline(
+                path, line, lineno, strip_inline_comments, strip_section_whitespace
+            )
+            # new value
+            if name is not None and data is not None:
+                result.append(ParsedLine(lineno, section, name, [data] if data else []))
+            # new section
+            elif name is not None and data is None:
+                if not name:
+                    raise ParseError(path, lineno, "empty section name")
+                section = name
+                result.append(ParsedLine(lineno, section, None, None))
+            # continuation
+            elif name is None and data is not None:
+                value = result[-1].value if result else None
+                if value is None:
+>                   raise ParseError(path, lineno, "unexpected value continuation")
+E                   iniconfig.exceptions.ParseError: test.ini:2: unexpected value continuation
+
+src/iniconfig/_parse.py:137: ParseError
+______________ test_tier2_case_insensitive_section_wrapper_lookup ______________
+
+    @pytest.mark.tier2
+    def test_tier2_case_insensitive_section_wrapper_lookup():
+        data = """
+        [Config]
+        SettingName = 42
+        """
+>       config = IniConfig.parse("test.ini", data=data, case_insensitive=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/iniconfig/__init__.py:237: in parse
+    sections_data, sources = _parse.parse_ini_data(
+src/iniconfig/_parse.py:47: in parse_ini_data
+    tokens = parse_lines(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = 'test.ini'
+line_iter = ['\n', '    [Config]\n', '    SettingName = 42\n', '    ']
+
+    def parse_lines(
+        path: str,
+        line_iter: list[str],
+        *,
+        strip_inline_comments: bool = False,
+        strip_section_whitespace: bool = False,
+    ) -> list[ParsedLine]:
+        result: list[ParsedLine] = []
+        section = None
+        for lineno, line in enumerate(line_iter):
+            name, data = _parseline(
+                path, line, lineno, strip_inline_comments, strip_section_whitespace
+            )
+            # new value
+            if name is not None and data is not None:
+                result.append(ParsedLine(lineno, section, name, [data] if data else []))
+            # new section
+            elif name is not None and data is None:
+                if not name:
+                    raise ParseError(path, lineno, "empty section name")
+                section = name
+                result.append(ParsedLine(lineno, section, None, None))
+            # continuation
+            elif name is None and data is not None:
+                value = result[-1].value if result else None
+                if value is None:
+>                   raise ParseError(path, lineno, "unexpected value continuation")
+E                   iniconfig.exceptions.ParseError: test.ini:2: unexpected value continuation
+
+src/iniconfig/_parse.py:137: ParseError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_tier1_case_insensitive_sections_and_keys
+FAILED tests/test_gatekeeper.py::test_tier1_case_insensitive_get - iniconfig....
+FAILED tests/test_gatekeeper.py::test_tier2_case_insensitive_preserves_original_iteration
+FAILED tests/test_gatekeeper.py::test_tier2_case_insensitive_section_wrapper_lookup
+4 failed, 2 passed in 0.41s
+
+--- stderr ---
+

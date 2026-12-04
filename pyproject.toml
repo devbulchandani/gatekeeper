@@ -1,0 +1,20 @@
+[project]
+name = "gatekeeper"
+version = "0.1.0"
+description = "Self-validating coding task factory"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "tier1: Gatekeeper specificity tier 1",
+    "tier2: Gatekeeper specificity tier 2",
+    "tier3: Gatekeeper specificity tier 3",
+    "docker: requires a running Docker daemon",
+]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"

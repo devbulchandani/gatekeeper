@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 6274,
+      "completion_tokens": 645
+    },
+    "latency_s": 7.594,
+    "attempts": 1,
+    "cached": true
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 4575,
+      "completion_tokens": 5473
+    },
+    "attempts": 1,
+    "notes": "Added case-insensitive lookup support to IniConfig, SectionWrapper, and parsing logic when case_insensitive=True, while preserving original casing in iteration and access."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 7429,
+      "completion_tokens": 738
+    },
+    "attempts": 1,
+    "notes": "Independent pytest suite implementing tier-based tests for case-insensitive iniconfig parsing."
+  },
+  "acceptance_criteria": [
+    "Calling `IniConfig.parse(path, data, case_insensitive=True)` parses the INI data successfully.",
+    "When `case_insensitive=True`, accessing `config['SECTION']` or `config['section']` correctly retrieves the corresponding `SectionWrapper` regardless of case.",
+    "When `case_insensitive=True`, section wrapper key access like `section['KEY']` or `section['key']` returns the correct value.",
+    "When `case_insensitive=True`, duplicate keys with differing case (e.g., `key=1` and `KEY=2` in the same section) raise a `ParseError`.",
+    "When `case_insensitive=False` (default), existing case-sensitive behavior remains completely unchanged."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace and the task specification. solution.patch and reference source never enter that call."
+}

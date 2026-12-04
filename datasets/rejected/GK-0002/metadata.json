@@ -1,0 +1,59 @@
+{
+  "task_id": "GK-0002",
+  "repository": {
+    "url": "https://github.com/pytest-dev/iniconfig",
+    "commit": "9ca67e309af254ff7b6ff0622fb4b1cd9d227551",
+    "test_cmd": "pytest",
+    "slug": "pytest-dev__iniconfig"
+  },
+  "seed": 7,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-04T12:36:48+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml"
+  ],
+  "docker_image": "gatekeeper-repo-pytest-dev__iniconfig-9ca67e30",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 6274,
+        "completion_tokens": 645
+      },
+      "latency_s": 7.594,
+      "attempts": 1,
+      "cached": true
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 4575,
+        "completion_tokens": 5473
+      },
+      "attempts": 1
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 7429,
+        "completion_tokens": 738
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 31.0s",
+    "acceptance criteria: [\"Calling `IniConfig.parse(path, data, case_insensitive=True)` parses the INI data successfully.\", \"When `case_insensitive=True`, accessing `config['SECTION']` or `config['section']` correctly retrieves the corresponding `SectionWrapper` regardless of case.\", \"When `case_insensitive=True`, section wrapper key access like `section['KEY']` or `section['key']` returns the correct value.\", \"When `case_insensitive=True`, duplicate keys with differing case (e.g., `key=1` and `KEY=2` in the same section) raise a `ParseError`.\", \"When `case_insensitive=False` (default), existing case-sensitive behavior remains completely unchanged.\"]",
+    "reference notes: Added case-insensitive lookup support to IniConfig, SectionWrapper, and parsing logic when case_insensitive=True, while preserving original casing in iteration and access.",
+    "test notes: Independent pytest suite implementing tier-based tests for case-insensitive iniconfig parsing."
+  ]
+}
