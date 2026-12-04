@@ -1,0 +1,70 @@
+$ docker run --rm --name gk-19ae21b39674 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0007-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0007/logs/gate2/.gk-out-4a84813e:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.894s
+--- stdout ---
+FFFF.                                                                    [100%]
+=================================== FAILURES ===================================
+____________________ test_natural_list_basic_capitalization ____________________
+
+    @pytest.mark.tier1
+    def test_natural_list_basic_capitalization() -> None:
+        res = humanize.natural_list(['apple', 'banana', 'cherry'], titlecase=True)
+>       assert res == 'Apple, Banana and Cherry'
+E       AssertionError: assert 'apple, banana and cherry' == 'Apple, Banana and Cherry'
+E         
+E         - Apple, Banana and Cherry
+E         ? ^      ^          ^
+E         + apple, banana and cherry
+E         ? ^      ^          ^
+
+tests/test_gatekeeper.py:7: AssertionError
+____________________ test_natural_list_two_items_titlecase _____________________
+
+    @pytest.mark.tier2
+    def test_natural_list_two_items_titlecase() -> None:
+        res = humanize.natural_list(['apple', 'banana'], titlecase=True)
+>       assert res == 'Apple and Banana'
+E       AssertionError: assert 'apple and banana' == 'Apple and Banana'
+E         
+E         - Apple and Banana
+E         ? ^         ^
+E         + apple and banana
+E         ? ^         ^
+
+tests/test_gatekeeper.py:12: AssertionError
+___________________ test_natural_list_single_item_titlecase ____________________
+
+    @pytest.mark.tier3
+    def test_natural_list_single_item_titlecase() -> None:
+        res = humanize.natural_list(['apple'], titlecase=True)
+>       assert res == 'Apple'
+E       AssertionError: assert 'apple' == 'Apple'
+E         
+E         - Apple
+E         ? ^
+E         + apple
+E         ? ^
+
+tests/test_gatekeeper.py:17: AssertionError
+______________________ test_natural_list_false_titlecase _______________________
+
+    @pytest.mark.tier3
+    def test_natural_list_false_titlecase() -> None:
+        res = humanize.natural_list(['apple', 'banana'], titlecase=False)
+>       assert res == 'apple and banana'
+E       AssertionError: assert 'Apple and Banana' == 'apple and banana'
+E         
+E         - apple and banana
+E         ? ^         ^
+E         + Apple and Banana
+E         ? ^         ^
+
+tests/test_gatekeeper.py:22: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_natural_list_basic_capitalization - Ass...
+FAILED tests/test_gatekeeper.py::test_natural_list_two_items_titlecase - Asse...
+FAILED tests/test_gatekeeper.py::test_natural_list_single_item_titlecase - As...
+FAILED tests/test_gatekeeper.py::test_natural_list_false_titlecase - Assertio...
+4 failed, 1 passed in 0.04s
+
+--- stderr ---
+

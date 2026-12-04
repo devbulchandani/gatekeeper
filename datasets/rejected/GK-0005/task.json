@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0005",
+  "seed": 21,
+  "title": "Add a values() method to IniConfig sections and SectionWrapper",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pytest-dev/iniconfig",
+    "commit": "9ca67e309af254ff7b6ff0622fb4b1cd9d227551",
+    "test_cmd": "pytest",
+    "slug": "pytest-dev__iniconfig"
+  },
+  "specifications": {
+    "tier1": "Add a method to retrieve all configuration values within a section.",
+    "tier2": "Implement a `values()` method on `SectionWrapper` that returns an iterator over the values of all keys in the section, ordered consistently by their line numbers just like `items()` and iteration over the section.",
+    "tier3": "Add a `values(self) -> Iterator[str]` method to the `SectionWrapper` class in `src/iniconfig/__init__.py`. The method must yield the string values for each key in the section in ascending order of their definition line numbers (matching the iteration order over the section keys and `items()`)."
+  },
+  "target_files": [
+    "src/iniconfig/__init__.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-04T12:46:11+00:00"
+}

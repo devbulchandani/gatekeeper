@@ -33,8 +33,10 @@ modifying only existing files listed under CANDIDATE FILES, in under ~120 change
    function/class method, an option on an existing API, or a bug fix whose expected
    behaviour can be checked with plain pytest assertions. Keep the change SMALL: it must be
    implementable in at most ~60 added/modified lines, touching at most 2 public entry points.
-   Prefer one new function or one new optional keyword argument with fully determined
-   behaviour over a cross-cutting refactor. The behaviour must contain real logic that a
+   Strongly prefer a strictly ADDITIVE change: a new public function/method, or a new optional
+   keyword argument whose default reproduces today's behaviour exactly. Do not ask for changes to
+   the existing behaviour of existing functions, because that risks regressions outside the task.
+   The behaviour must contain real logic that a
    test can distinguish: at least one conditional/comparison, numeric or string
    transformation, or a value that can be wrong. Pure delegation methods (a method that only
    forwards to another) are not acceptable tasks because they cannot be audited meaningfully.
@@ -55,8 +57,10 @@ modifying only existing files listed under CANDIDATE FILES, in under ~120 change
    and no tier may contradict a lower tier. tier3 must name every public function, class or
    method whose observable behaviour changes (including lookups, accessors and error types),
    so a diligent implementer can satisfy it without guessing.
-5. acceptance_criteria: 3-6 concrete, externally observable statements that a hidden test
-   suite could assert, all supported by the tier3 specification.
+5. acceptance_criteria: 4-6 concrete, externally observable statements that a hidden test
+   suite could assert, all supported by the tier3 specification. If the task adds an optional
+   argument or a new default, one criterion MUST pin the default behaviour (calling the API
+   without the new argument on non-trivial input behaves exactly as before).
 6. target_files must be chosen from CANDIDATE FILES exactly as written.
 
 Return JSON with keys: title, category (feature|bugfix|refactor|performance|robustness),

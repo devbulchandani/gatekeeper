@@ -65,13 +65,7 @@ def cmd_generate(args: argparse.Namespace) -> int:
     settings = get_settings()
     settings.ensure_dirs()
     try:
-        bundle = generate_task(
-            settings,
-            args.repo,
-            seed=args.seed,
-            refresh_repo=args.refresh_repo,
-            mode=args.mode,
-        )
+        bundle = generate_task(settings, args.repo, seed=args.seed, refresh_repo=args.refresh_repo)
     except Exception as exc:  # noqa: BLE001 - surface generation failures as exit code 2
         print(f"generate failed: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
@@ -175,8 +169,6 @@ def build_parser() -> argparse.ArgumentParser:
     generate = sub.add_parser("generate", help="generate a task, reference patch and clean-room tests")
     generate.add_argument("--repo", required=True)
     generate.add_argument("--seed", type=int, default=None)
-    generate.add_argument("--mode", choices=["llm", "fixture"], default="llm",
-                          help="llm generation, or the deterministic fixture catalog (offline demos/tests)")
     generate.add_argument("--refresh-repo", action="store_true", help="re-ingest the repository first")
     generate.set_defaults(func=cmd_generate)
 

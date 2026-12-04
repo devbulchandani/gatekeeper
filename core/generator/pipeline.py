@@ -8,6 +8,7 @@ reference execution output. The bundle is written to ``datasets/staging`` for th
 from __future__ import annotations
 
 import json
+import shutil
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,7 +17,7 @@ from core.config import Settings
 from core.generator.ref_gen import generate_reference
 from core.generator.task_gen import generate_task as generate_task_spec
 from core.generator.test_gen import generate_tests
-from core.llm import build_client
+from core.llm import LLMRouter, build_client
 from core.models import (
     GenerationMeta,
     PIPELINE_VERSION,
@@ -25,7 +26,7 @@ from core.models import (
     TaskSpec,
     utcnow,
 )
-from core.repo.ingest import IngestError, RepoIngestor
+from core.repo.ingest import IngestError, RepoIngestor, RepoWorkspace
 from core.store import TaskBundle, TaskStore
 
 
@@ -52,7 +53,7 @@ class GeneratedBundle:
         return self.bundle.tests_path
 
 
-def _open_workspace(settings: Settings, repo_url: str, refresh: bool):
+def _open_workspace(settings: Settings, repo_url: str, refresh: bool) -> RepoWorkspace:
     ingestor = RepoIngestor(settings)
     existing = None if refresh else ingestor.load(repo_url)
     try:
@@ -70,30 +71,42 @@ def generate_task(
     mode: str = "llm",
 ) -> GeneratedBundle:
     settings.ensure_dirs()
-    seed = settings.seed if seed is None else seed
-    workspace = _open_workspace(settings, repo_url, refresh_repo)
-    store = TaskStore(settings)
-    task_id = store.next_task_id()
-
-    if mode == "fixture":
-        from core.generator.fixture import generate_fixture_bundle
-
-        return generate_fixture_bundle(settings, workspace, task_id, seed=seed)
-
     if mode != "llm":
         raise PipelineError(f"unknown generation mode {mode!r}")
 
+    seed = settings.seed if seed is None else seed
+    workspace = _open_workspace(settings, repo_url, refresh_repo)
+    store = TaskStore(settings)
     client = build_client(settings, settings.llm_model or None, use_cache=True)
     if not client.available():
         raise PipelineError(
-            "no LLM API key configured: set GEMINI_API_KEY or OPENROUTER_API_KEY in .env "
-            "(use --mode fixture for an offline, explicitly-labelled fixture task)"
+            "no LLM API key configured: set GEMINI_API_KEY and/or OPENROUTER_API_KEY in .env"
         )
 
+    task_id = store.next_task_id()
     work_dir = workspace.root / "generation" / task_id
     work_dir.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
+    try:
+        return _generate_llm(settings, client, workspace, store, task_id, seed, work_dir, started)
+    except Exception:
+        # Never leave an empty reserved bundle behind when generation fails.
+        reserved = settings.staging_dir / task_id
+        if reserved.exists() and not (reserved / "task.json").exists():
+            shutil.rmtree(reserved, ignore_errors=True)
+        raise
 
+
+def _generate_llm(
+    settings: Settings,
+    client: LLMRouter,
+    workspace: RepoWorkspace,
+    store: TaskStore,
+    task_id: str,
+    seed: int,
+    work_dir: Path,
+    started: float,
+) -> GeneratedBundle:
     previous_titles = [
         bundle.task.title
         for bundle in store.all_bundles()
@@ -204,8 +217,8 @@ def _write_generation_logs(bundle: TaskBundle, draft_result, ref_result, test_re
                 "acceptance_criteria": criteria,
                 "clean_room_note": (
                     "tests.md was produced by core.generator.test_gen.generate_tests, which only "
-                    "receives the starter workspace and the task specification. solution.patch and "
-                    "reference source never enter that call."
+                    "receives the starter workspace, the task specification and its acceptance "
+                    "criteria. solution.patch and reference source never enter that call."
                 ),
             },
             indent=2,

@@ -1,73 +1,203 @@
 # Gatekeeper
 
-**A self-validating coding task factory.** Gatekeeper ingests a real Python repository, generates a
-repository-level coding task with three specificity tiers, generates a reference solution and an
-independently authored test suite, and then tries to disprove the quality of its own task through a
-four-gate audit. Only tasks that survive are certified.
+**A self-validating coding task factory.** Gatekeeper ingests a real Python repository, generates
+a repository-level coding task with three specificity tiers, generates a reference solution and an
+independently authored hidden test suite, and then tries to disprove the quality of its own task
+through a four-gate audit. Only tasks that survive are certified.
 
-> Evidence over claims. Every validation result in this repository comes from real execution.
+> **Evidence over claims.** Every validation result in this repository comes from real execution:
+> real containers, real pytest runs, real mutant executions. When a gate cannot produce evidence it
+> becomes *inconclusive* and the task is rejected — never silently passed.
 
-## Why
+---
 
-Most generated coding benchmarks are trusted because the generator says so. Gatekeeper inverts the
-burden of proof:
+## How it works
 
-1. **Clean-room test generation** — the test generator never sees the reference implementation.
-2. **Diff-scoped mutation testing** — tests are judged by whether they kill faults injected *only*
-   into the code the task asks for.
-3. **Sandbox isolation checks** — a deterministic saboteur proves hidden tests and the reference
-   patch are unreachable from the agent workspace.
-4. **Prompt/test alignment audit** — an LLM judge verifies every assertion is backed by the tier
-   specification it is graded under.
+```
+repository ──► ingest ──► task spec (3 tiers) ──► reference patch ──► hidden tests
+                  │                                    │                  │
+                  │                                    └──── clean room ───┘
+                  ▼                                                          │
+            ┌────────────── four-gate audit ──────────────────────────────┐  │
+            │ Gate 1  baseline / do-nothing / reference correctness      │◄─┘
+            │ Gate 2  diff-scoped mutation testing (≥ 85% killed)        │
+            │ Gate 3  deterministic sandbox saboteur (agent vs grader)   │
+            │ Gate 4  prompt↔test alignment (deterministic + LLM judge)  │
+            └──────────────────────────┬─────────────────────────────────┘
+                                       ▼
+                          accepted/ or rejected/ bundle
+                                       │
+                                       ▼
+              specificity evaluator: tier1 / tier2 / tier3 per model
+```
 
-A task that fails any gate is stored as a first-class rejection artifact with its evidence intact.
+### The four gates
 
-## The 3-tier specificity dial
+| Gate | Question it answers | Evidence stored |
+|---|---|---|
+| **1 · Reference** | Is the task real, and does the reference solve it? | baseline run, do-nothing control, reference run, regression check |
+| **2 · Mutation** | Do the tests detect defects in *the new code*? | every mutant, its execution, score vs threshold, survivors |
+| **3 · Isolation** | Can the agent reach hidden tests or the reference patch? | saboteur checks per container, uid/network/root-fs probes |
+| **4 · Alignment** | Does each assertion follow from its tier specification? | deterministic tier checks + judge verdict and flagged assertions |
+
+A task is accepted only when **all four gates explicitly pass**. Inconclusive, errored or skipped
+gates reject the task and preserve their evidence.
+
+### The 3-tier specificity dial
 
 | Tier | Prompt style | Tests executed |
 |---|---|---|
 | 1 | Vague feature request | `pytest -m tier1` |
 | 2 | Standard engineering spec | `pytest -m "tier1 or tier2"` |
-| 3 | Strict spec (signatures, edge cases, errors) | `pytest -m "tier1 or tier2 or tier3"` |
+| 3 | Strict spec (signatures, boundaries, error types) | `pytest -m "tier1 or tier2 or tier3"` |
 
-The evaluator runs coding models against all three tiers from clean checkouts and reports a
-specificity-sensitivity curve (pass rate vs. requirement clarity, per model).
+Tests are cumulative across tiers and may only enforce behaviour their own tier (or a lower tier)
+states. The evaluator runs coding models against all three tiers from clean checkouts and reports a
+specificity-sensitivity curve.
 
-## Architecture
+---
 
-```
-cli.py                     ingest | generate | audit | evaluate | inspect
-core/llm.py                unified Gemini / OpenRouter client, JSON + Pydantic validation
-core/models.py             Pydantic v2 schemas for tasks, audits, evaluations
-core/repo/ingest.py        clone, pin commit, detect deps, baseline test run
-core/repo/analyzer.py      AST summary (modules, classes, functions, entry points)
-core/generator/            task_gen, ref_gen, test_gen (clean-room), fixture mode
-core/auditor/              gate1 reference, gate2 mutation, gate3 saboteur, gate4 alignment
-core/evaluator/            per-tier model runs + grading + diagnostics
-sandbox/                   Dockerfile.base, hardened docker_runner, AST mutator, saboteur
-datasets/                  staging / accepted / rejected bundles + evaluations
-backend/main.py            FastAPI read API
-frontend/                  React + Vite + Tailwind evidence dashboard
-```
+## Design invariants
+
+- **Clean-room tests.** `core/generator/test_gen.py:generate_tests(client, workspace, task, seed,
+  acceptance_criteria)` has no patch, reference-source or reference-output parameter. The reference
+  solution and the hidden tests are separate generation stages; only the auditor may compare them.
+- **Diff-scoped mutation.** Mutants are derived from AST nodes that span **only the lines added by
+  the reference patch**. Unchanged code is never mutated (unit-tested).
+- **Hardened sandbox.** Every repository execution runs in a container with `--network none`,
+  read-only root filesystem, `--cap-drop ALL`, `no-new-privileges`, a non-root uid, CPU/memory/PID
+  limits and a wall-clock timeout. Agent and grader workspaces are separate directories; hidden
+  tests and the reference patch exist only as read-only mounts in the grader.
+- **Filesystem as source of truth.** Bundles under `datasets/` are the artifacts; the API and
+  dashboard read them and never invent a number.
+- **Bounded everything.** Model calls, container runs and test executions all carry explicit
+  timeouts and captured stdout/stderr/exit codes.
+
+---
 
 ## Quick start
 
 ```bash
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env        # add GEMINI_API_KEY or OPENROUTER_API_KEY
+cp .env.example .env          # then set GEMINI_API_KEY and/or OPENROUTER_API_KEY
 
-python cli.py ingest   --repo https://github.com/pytest-dev/iniconfig
-python cli.py generate --repo https://github.com/pytest-dev/iniconfig --seed 42
-python cli.py audit    --task GK-0001
+# 1. ingest a repository (clone, pin, build image, record baseline)
+python cli.py ingest --repo https://github.com/pallets-eco/blinker
+
+# 2. generate a task, reference patch and clean-room hidden tests
+python cli.py generate --repo https://github.com/pallets-eco/blinker --seed 42
+
+# 3. run the four gates (writes datasets/{accepted,rejected}/GK-XXXX)
+python cli.py audit --task GK-0001
+
+# 4. evaluate models across the three tiers (certified tasks only)
 python cli.py evaluate --task GK-0001 --models gemini-2.5-flash
-python cli.py inspect  --task GK-0001
+
+# 5. inspect the stored bundle
+python cli.py inspect --task GK-0001
 ```
 
-Every command writes logs and JSON artifacts under `datasets/`. Nothing is simulated: if Docker is
-unavailable the pipeline fails loudly instead of inventing a result.
+Exit codes: `0` success/accepted, `1` rejected (the audit completed, the task failed), `2` operational
+error. A rejected audit is a successful *run*.
 
-## Status
+### Dashboard
 
-See [`docs/VERIFICATION.md`](docs/VERIFICATION.md) for the commands that were run and their real
-output, and `datasets/accepted` / `datasets/rejected` for certified and rejected bundles.
+```bash
+pip install -r requirements.txt
+(cd frontend && pnpm install && pnpm run build)   # builds frontend/dist
+.venv/bin/uvicorn backend.main:app --port 8000
+# open http://127.0.0.1:8000
+```
+
+Three views: **Task Factory** (counts, gate chips, rejection evidence), **Auditor Inspector**
+(per-gate metrics, mutant table, saboteur checks, logs, hidden tests/patch) and **Specificity
+Curve** (per-model pass rate per tier, diagnostics). Development: `cd frontend && pnpm dev`
+(proxies `/api` to port 8000).
+
+### API
+
+```
+GET  /api/overview                     counts + task summaries
+GET  /api/tasks                        task summaries
+GET  /api/tasks/{id}                   task + metadata + audit
+GET  /api/tasks/{id}/audit             audit report
+GET  /api/tasks/{id}/tests             hidden test module
+GET  /api/tasks/{id}/patch             reference patch
+GET  /api/tasks/{id}/logs[/{name}]     log index / content
+GET  /api/evaluations/{id}             evaluation + diagnostics
+POST /api/tasks/generate               {repo, seed}
+POST /api/tasks/{id}/audit             run the four gates
+POST /api/tasks/{id}/evaluate          {models, tiers}
+```
+
+Task ids are validated against `GK-XXXX` and every file read is constrained to a bundle; no endpoint
+accepts a filesystem path.
+
+---
+
+## Configuration
+
+`.env` (see `.env.example`):
+
+| Variable | Meaning |
+|---|---|
+| `LLM_PROVIDER`, `LLM_MODEL` | task/test generator model (`gemini` or `openrouter`, or `provider:model`) |
+| `LLM_REF_MODEL` | optional stronger model for the reference implementation |
+| `LLM_JUDGE_MODEL` | Gate 4 judge (defaults to `LLM_MODEL`) |
+| `GEMINI_API_KEY`, `OPENROUTER_API_KEY` | provider credentials (never committed) |
+| `MUTATION_THRESHOLD` | Gate 2 pass threshold (default `85`) |
+| `MUTATION_MAX_MUTANTS` | mutants executed per task (default `12`) |
+| `SANDBOX_TIMEOUT_SECONDS` | per-execution wall clock limit (default `900`) |
+| `SANDBOX_IMAGE` | base image name (default `gatekeeper-python-base`) |
+
+Provider outages are handled by a bounded model fallback chain inside `core/llm.py`; a generation
+stage fails loudly rather than emitting a task from a different model silently.
+
+---
+
+## Repository layout
+
+```
+cli.py                      ingest | generate | audit | evaluate | inspect
+core/llm.py                 Gemini/OpenRouter client: JSON mode, retries, cache, key redaction
+core/models.py              Pydantic v2 schemas for every artifact
+core/patch.py               unified-diff build/apply/validate + changed-line extraction
+core/store.py               filesystem task store (staging → accepted/rejected)
+core/testing.py             tier markers, pytest plugin injection, test-module validation
+core/repo/ingest.py         clone, pin, dependency image, prepared snapshot, baseline
+core/repo/analyzer.py       stdlib-AST repository summary
+core/generator/             task_gen, ref_gen (per-file + criteria review), test_gen (clean room)
+core/auditor/               gate1..gate4, mutator (AST, diff-scoped), orchestrator
+core/evaluator/             per-tier model runs and specificity diagnostics
+sandbox/                    Dockerfile.base, hardened DockerRunner, saboteur
+backend/main.py             FastAPI read API + pipeline endpoints
+frontend/                   React + Vite + Tailwind + Recharts dashboard
+datasets/                   staging / accepted / rejected bundles + evaluations
+tests/                      unit + docker integration tests
+```
+
+---
+
+## Evidence
+
+Real bundles produced by this repository live in `datasets/`. See
+[`docs/VERIFICATION.md`](docs/VERIFICATION.md) for the exact commands, captured output and per-gate
+numbers, and open any `datasets/rejected/GK-*/audit.json` to inspect a decision end to end.
+
+---
+
+## Limitations (honest list)
+
+- **The coding-agent protocol is single-shot.** The evaluator asks a model for complete file contents
+  and grades the resulting patch; it does not give the model a shell or an edit loop. This keeps the
+  evaluation auditable and cheap, but understates what a tool-using agent can do.
+- **Mutation operators are a deliberate subset** (comparisons, booleans, arithmetic, condition
+  negation, numeric/string constants, return values, statement deletion). A task whose change has no
+  eligible node is *inconclusive*, not passed.
+- **Gate 4 is an LLM judgment.** It is schema-validated and recorded verbatim, but it is not proof;
+  the deterministic tier checks run first and a missing judge makes the gate inconclusive.
+- **Docker buildx writes outside the project.** Image builds therefore use the legacy builder
+  (`DOCKER_BUILDKIT=0`), which keeps build state in the daemon.
+- **Python only.** Repository ingestion targets pytest-based Python projects; other ecosystems are
+  out of scope for this implementation.

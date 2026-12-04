@@ -1,0 +1,9 @@
+audit GK-0008 started 2026-12-04T12:57:52+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 failed
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+decision: rejected (9.8s)
+ - gate1_reference failed: reference patch regresses existing tests: tests/test_time.py::test_precisedelta_bogus_call
+ - gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified
+ - gate4_alignment inconclusive: not run: alignment audit only runs for tasks that already passed gates 1 and 2

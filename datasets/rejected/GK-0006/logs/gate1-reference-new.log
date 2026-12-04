@@ -1,0 +1,21 @@
+$ docker run --rm --name gk-1f888287b4ef --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets-eco__blinker/runs/reference:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0006/logs/.gk-out-c734ac19:/gkout:rw gatekeeper-repo-pallets-eco__blinker-c3364059 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.761s
+--- stdout ---
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+______________________ test_namespace_pop_removes_signal _______________________
+
+    @pytest.mark.tier1
+    def test_namespace_pop_removes_signal() -> None:
+        ns = Namespace()
+>       sig = ns["my_signal"]
+              ^^^^^^^^^^^^^^^
+E       KeyError: 'my_signal'
+
+tests/test_gatekeeper.py:7: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_namespace_pop_removes_signal - KeyError...
+1 failed, 2 passed in 0.02s
+
+--- stderr ---
+

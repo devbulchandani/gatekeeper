@@ -1,0 +1,15 @@
+diff --git a/src/iniconfig/__init__.py b/src/iniconfig/__init__.py
+index ee65826..708b12f 100644
+--- a/src/iniconfig/__init__.py
++++ b/src/iniconfig/__init__.py
+@@ -81,6 +81,10 @@ class SectionWrapper:
+ 
+         yield from sorted(section, key=lineof)
+ 
++    def values(self) -> Iterator[str]:
++        for name in self:
++            yield self[name]
++
+     def items(self) -> Iterator[tuple[str, str]]:
+         for name in self:
+             yield name, self[name]

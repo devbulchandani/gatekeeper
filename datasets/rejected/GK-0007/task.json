@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0007",
+  "seed": 42,
+  "title": "Add title case option to natural_list",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add an option to capitalize or titlecase the items in natural lists.",
+    "tier2": "Enhance the `natural_list` function in `src/humanize/lists.py` to accept an optional boolean parameter `titlecase` (defaulting to `False`) that capitalizes the first letter of each item before formatting them into the natural list string.",
+    "tier3": "Modify the signature and behavior of `natural_list` in `src/humanize/lists.py` to be: `def natural_list(items: Iterable[Any], titlecase: bool = False) -> str:`. When `titlecase` is `True`, each item converted via `str(item)` must have its first character capitalized (i.e. `str(item).capitalize()`) before being joined. If `titlecase` is `False`, the original string representation is used unmodified."
+  },
+  "target_files": [
+    "src/humanize/lists.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-04T12:55:35+00:00"
+}

@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0006",
+  "seed": 43,
+  "title": "Add a clear method to Namespace to remove signals",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets-eco/blinker",
+    "commit": "c3364059663df1ddce32799d6b1922af89a345f6",
+    "test_cmd": "pytest",
+    "slug": "pallets-eco__blinker"
+  },
+  "specifications": {
+    "tier1": "Add a method to Namespace allowing signals to be removed from the namespace dictionary.",
+    "tier2": "Implement a `clear` or removal method on the `Namespace` class so that a specific signal name can be deleted from the namespace. If the name is not present, it should raise a `KeyError` unless handled appropriately (or follow standard dictionary pop/del behavior).",
+    "tier3": "Add a `pop(self, name: str, default: t.Any = ...)` or `__delitem__(self, name: str)` method to the `Namespace` class in `src/blinker/base.py`. Specifically, implement `pop(self, name: str, default: t.Any = <marker>) -> Signal | t.Any` (or `__delitem__`) that removes the signal from the underlying namespace dictionary and ensures any internal state remains consistent. If `name` is not in the namespace and no default is provided, raise a `KeyError`."
+  },
+  "target_files": [
+    "src/blinker/base.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-04T12:52:05+00:00"
+}

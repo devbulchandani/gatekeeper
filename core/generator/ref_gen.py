@@ -1,18 +1,22 @@
 """Reference solution generation.
 
 The reference generator receives the starter repository and the task specification and
-must return complete replacement file contents. Gatekeeper turns those into a unified
-diff, verifies that it applies cleanly to a scratch clone, and verifies that every
-changed file still parses before the patch is accepted as an artifact.
+returns complete replacement file contents. Generation is done **one file at a time** so a
+single large response cannot truncate a multi-file change; each file is then reviewed
+against the acceptance criteria and the combined result is turned into a unified diff.
+
+Before the patch is accepted as an artifact it must apply cleanly to a scratch clone and
+every changed file must parse.
 """
 
 from __future__ import annotations
 
 import ast
-from dataclasses import dataclass
+import shutil
+from dataclasses import dataclass, field
+from pathlib import Path
 
 from core.generator.base import GenerationError, GenResult, generate_structured
-from core.generator.context import file_block
 from core.generator.schemas import ReferenceDraft
 from core.llm import LLMClient
 from core.models import TaskSpec
@@ -25,32 +29,62 @@ SYSTEM = (
     "that the specification does not ask you to change."
 )
 
-PROMPT_TEMPLATE = """\
-Implement the following task in the repository shown below.
+FILE_PROMPT = """\
+Implement the following task by rewriting ONE file of the repository.
 
 === TASK ===
 {title}
 
+=== STRICT SPECIFICATION (the acceptance contract) ===
 {spec}
 
+=== ACCEPTANCE CRITERIA THE HIDDEN TESTS WILL CHECK ===
+{criteria}
+
+=== FILE YOU MUST RETURN: {path} ===
+```python
+{content}
+```
+
+=== OTHER FILES INVOLVED IN THE TASK (context only; do not return them) ===
+{others}
+
 === CONSTRAINTS ===
-- Modify ONLY these files: {targets}
-- Return each file's COMPLETE new content (not a diff). Preserve unrelated existing code.
+- Return the COMPLETE new content of `{path}` (not a diff), preserving unrelated code.
 - Do not add third-party dependencies, network access, or new test files.
-- Do not weaken or delete existing behaviour unless the specification requires it.
 - Keep imports valid and the module free of syntax errors.
-- Implement the strict specification exactly, including boundary and error behaviour.
-- Treat the strict specification as the acceptance contract: it names every public
-  function/method whose behaviour changes. Implement each one; do not stop early.
-- Write production-quality code. Do NOT include comments that narrate your reasoning,
-  restate the specification, or contain meta-commentary ("wait", "let me", "note that we").
-  Only real docstrings and genuinely useful implementation comments are acceptable.
+- Implement every acceptance criterion that this file participates in.
+- Write production-quality code. No comments that narrate your reasoning, restate the
+  specification, or contain meta-commentary ("wait", "let me", "note that we").
+{focus_line}
+Return JSON with keys: files (a list with exactly one object: {{"path": "{path}",
+"content": <complete file content>}}), notes (short implementation summary).
+"""
 
-=== CURRENT FILE CONTENTS ===
-{files}
+REVIEW_PROMPT = """\
+You previously produced the implementation of `{path}` shown below. Re-read the strict
+specification and verify the file criterion by criterion, then return the corrected COMPLETE
+file content.
 
-Return JSON with keys: files (list of {{"path": <repository-relative path>, "content":
-<complete new file content>}}), notes (short implementation summary).
+=== TASK ===
+{title}
+
+=== STRICT SPECIFICATION ===
+{spec}
+
+=== ACCEPTANCE CRITERIA ===
+{criteria}
+
+=== CURRENT CONTENT OF {path} ===
+```python
+{content}
+```
+
+Fix every gap (missing case, wrong boundary, missing error, wrong return type). If nothing
+needs fixing, return the same content unchanged.
+
+Return JSON with keys: files (a list with exactly one object for `{path}`), notes (what you
+corrected, or "no change needed").
 """
 
 
@@ -63,43 +97,25 @@ class ReferenceResult:
     attempts: int
     prompt: str
     notes: str = ""
+    files: dict[str, str] = field(default_factory=dict)
 
 
-REVIEW_TEMPLATE = """\
-Re-read the task and your implementation below. Verify, criterion by criterion, that the
-implementation satisfies the strict specification. Fix every gap you find (missing case,
-wrong boundary, missing error, wrong return type) and return the corrected COMPLETE files.
-
-=== TASK ===
-{title}
-
-{spec}
-
-=== ACCEPTANCE CRITERIA THE HIDDEN TESTS WILL CHECK ===
-{criteria}
-
-=== CURRENT IMPLEMENTATION ===
-{files}
-
-Return JSON with keys: files (list of {{"path": ..., "content": ...}} for every target file),
-notes (what you corrected; "no change needed" if already correct).
-"""
-
-
-def _ask_for_files(client, prompt: str, targets: list[str], seed: int | None, *, max_tokens: int = 32768):
+def _ask_for_file(
+    client: LLMClient,
+    prompt: str,
+    path: str,
+    seed: int | None,
+) -> GenResult[ReferenceDraft]:
     def validate(draft: ReferenceDraft) -> None:
-        paths = [edit.path for edit in draft.files]
-        missing = [t for t in targets if t not in paths]
-        if missing:
-            raise ValueError(f"response must include complete content for every target file; missing {missing}")
-        extra = [p for p in paths if p not in targets]
-        if extra:
-            raise ValueError(f"response modifies files outside the target list: {extra}")
-        for edit in draft.files:
-            try:
-                ast.parse(edit.content)
-            except SyntaxError as exc:
-                raise ValueError(f"file {edit.path} does not parse: {exc.msg} at line {exc.lineno}") from exc
+        if len(draft.files) != 1:
+            raise ValueError(f"return exactly one file ({path}); received {len(draft.files)}")
+        edit = draft.files[0]
+        if edit.path.strip() != path:
+            raise ValueError(f"returned path {edit.path!r} instead of {path!r}")
+        try:
+            ast.parse(edit.content)
+        except SyntaxError as exc:
+            raise ValueError(f"file {edit.path} does not parse: {exc.msg} at line {exc.lineno}") from exc
 
     return generate_structured(
         client,
@@ -109,7 +125,7 @@ def _ask_for_files(client, prompt: str, targets: list[str], seed: int | None, *,
         system=SYSTEM,
         seed=seed,
         temperature=0.15,
-        max_tokens=max_tokens,
+        max_tokens=32768,
         attempts=2,
     )
 
@@ -125,36 +141,62 @@ def generate_reference(
 ) -> ReferenceResult:
     root = workspace.prepared_dir
     targets = task.target_files
-    prompt = PROMPT_TEMPLATE.format(
-        title=task.title,
-        spec=task.specifications.tier3,
-        targets=", ".join(targets),
-        files=file_block(root, targets),
-    )
-    result = _ask_for_files(client, prompt, targets, seed)
-
     criteria = [c for c in (acceptance_criteria or []) if c.strip()]
-    notes = result.value.notes
-    if criteria:
-        current = {edit.path: edit.content for edit in result.value.files}
-        review_prompt = REVIEW_TEMPLATE.format(
+    criteria_block = "\n".join(f"- {c}" for c in criteria) or "- (none listed)"
+
+    changes: dict[str, str] = {}
+    notes: list[str] = []
+    usage: dict[str, int] = {"prompt_tokens": 0, "completion_tokens": 0}
+    attempts = 0
+    last_prompt = ""
+
+    for path in targets:
+        file_path = root / path
+        if not file_path.exists():
+            raise GenerationError(f"target file does not exist in the starter repository: {path}")
+        content = file_path.read_text(encoding="utf-8", errors="replace")
+        others = [other for other in targets if other != path]
+        focus_line = ""
+        if others:
+            focus_line = (
+                "- This file must interoperate with the other target files, which are being "
+                "rewritten separately: " + ", ".join(others) + "\n"
+            )
+        prompt = FILE_PROMPT.format(
             title=task.title,
             spec=task.specifications.tier3,
-            criteria="\n".join(f"- {c}" for c in criteria),
-            files="\n\n".join(
-                f"### FILE: {path}\n```python\n{content}\n```" for path, content in current.items()
-            ),
+            criteria=criteria_block,
+            path=path,
+            content=content,
+            others=", ".join(others) or "(none)",
+            focus_line=focus_line,
         )
-        reviewed = _ask_for_files(client, review_prompt, targets, seed)
-        notes = f"{notes} | review: {reviewed.value.notes}".strip()
-        result = GenResult(
-            value=reviewed.value,
-            llm=reviewed.llm,
-            prompt=review_prompt,
-            attempts=result.attempts + reviewed.attempts,
-        )
+        result = _ask_for_file(client, prompt, path, seed)
+        new_content = result.value.files[0].content
+        notes.append(f"{path}: {result.value.notes}"[:400])
+        attempts += result.attempts
+        for key, value in result.llm.usage.items():
+            usage[key] = usage.get(key, 0) + value
+        last_prompt = prompt
 
-    changes = {edit.path: edit.content for edit in result.value.files}
+        if criteria:
+            review_prompt = REVIEW_PROMPT.format(
+                title=task.title,
+                spec=task.specifications.tier3,
+                criteria=criteria_block,
+                path=path,
+                content=new_content,
+            )
+            reviewed = _ask_for_file(client, review_prompt, path, seed)
+            new_content = reviewed.value.files[0].content
+            notes.append(f"{path} review: {reviewed.value.notes}"[:400])
+            attempts += reviewed.attempts
+            for key, value in reviewed.llm.usage.items():
+                usage[key] = usage.get(key, 0) + value
+            last_prompt = review_prompt
+
+        changes[path] = new_content
+
     try:
         patch = build_patch(root, changes, work_dir)
     except PatchError as exc:
@@ -164,7 +206,7 @@ def generate_reference(
     if problems:
         raise GenerationError("reference patch rejected: " + "; ".join(problems))
 
-    scratch = fresh_copy(root, __import__("pathlib").Path(work_dir) / "patch-verify")
+    scratch = fresh_copy(root, Path(work_dir) / "patch-verify")
     try:
         try:
             apply_patch(scratch, patch)
@@ -176,16 +218,15 @@ def generate_reference(
             except SyntaxError as exc:
                 raise GenerationError(f"patched file {path} does not parse: {exc}") from exc
     finally:
-        import shutil
-
         shutil.rmtree(scratch, ignore_errors=True)
 
     return ReferenceResult(
         patch=patch,
-        model=result.llm.model,
-        provider=result.llm.provider,
-        usage=result.llm.usage,
-        attempts=result.attempts,
-        prompt=prompt,
-        notes=result.value.notes,
+        model=client.model,
+        provider=client.provider,
+        usage=usage,
+        attempts=attempts,
+        prompt=last_prompt,
+        notes=" | ".join(notes),
+        files=changes,
     )

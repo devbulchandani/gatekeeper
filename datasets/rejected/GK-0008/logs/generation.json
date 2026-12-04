@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16724,
+      "completion_tokens": 595
+    },
+    "latency_s": 8.501,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 14843,
+      "completion_tokens": 15256
+    },
+    "attempts": 2,
+    "notes": "src/humanize/time.py: Updated naturaldelta to accept any Unit member in minimum_unit case-insensitively, raising KeyError on invalid strings and handling larger units by suppressing smaller time components and returning appropriate results. | src/humanize/time.py review: No changes needed; src/humanize/time.py is already fully compliant with the specification."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10458,
+      "completion_tokens": 360
+    },
+    "attempts": 1,
+    "notes": "Independent acceptance test module for naturaldelta minimum_unit expansion."
+  },
+  "acceptance_criteria": [
+    "Calling `naturaldelta` with default arguments on existing inputs produces the exact same output as before.",
+    "Passing `minimum_unit=\"minutes\"` to `naturaldelta(dt.timedelta(seconds=90))` suppresses seconds and returns 'a minute' or '2 minutes'.",
+    "Passing `minimum_unit=\"hours\"` to `naturaldelta(dt.timedelta(minutes=30))` suppresses minutes and yields zero/omitted lower components or handles them correctly according to rounding.",
+    "Passing an invalid string for `minimum_unit` raises a `KeyError` or `ValueError`.",
+    "The function correctly resolves case-insensitive unit names like `\"HOURS\"` or `\"days\"`."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace and the task specification. solution.patch and reference source never enter that call."
+}

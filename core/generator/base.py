@@ -55,6 +55,7 @@ def generate_structured(
         f"{prompt}\n\nRespond with a single JSON object conforming to this JSON Schema "
         f"(no prose, no markdown fences):\n{json.dumps(schema.model_json_schema(), indent=2)}"
     )
+    previous_text = ""
     for attempt in range(1, attempts + 1):
         result = client.complete(
             instruction if attempt == 1 else current,
@@ -73,8 +74,15 @@ def generate_structured(
             return GenResult(value=value, llm=result, prompt=instruction if attempt == 1 else current, attempts=attempt)
         except (LLMError, ValueError) as exc:
             problems.append(f"attempt {attempt}: {exc}")
+            excerpt = ""
+            if previous_text:
+                excerpt = (
+                    "\n\nYour previous response (fix the problem it contains):\n"
+                    f"{previous_text[:12000]}"
+                )
+            previous_text = result.text
             current = (
-                f"{instruction}\n\nYour previous response was rejected for this reason: {exc}\n"
+                f"{instruction}{excerpt}\n\nYour previous response was rejected for this reason: {exc}\n"
                 "Return corrected JSON only."
             )
     raise GenerationError("; ".join(problems) or "generation failed")

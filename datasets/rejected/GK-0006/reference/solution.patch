@@ -1,0 +1,39 @@
+diff --git a/src/blinker/base.py b/src/blinker/base.py
+index d051b94..00336bb 100644
+--- a/src/blinker/base.py
++++ b/src/blinker/base.py
+@@ -14,9 +14,10 @@ from ._utilities import make_ref
+ from ._utilities import Symbol
+ 
+ F = t.TypeVar("F", bound=c.Callable[..., t.Any])
++T = t.TypeVar("T")
+ 
+ ANY = Symbol("ANY")
+-"""Symbol for "any sender"."""
++"""Symbol for "any sender"iciaire."""
+ 
+ ANY_ID = 0
+ 
+@@ -495,6 +496,22 @@ class Namespace(dict[str, NamedSignal]):
+ 
+         return self[name]
+ 
++    @t.overload
++    def pop(self, name: str) -> NamedSignal: ...
++
++    @t.overload
++    def pop(self, name: str, default: T) -> NamedSignal | T: ...
++
++    def pop(self, name: str, default: t.Any = ...) -> t.Any:
++        """Remove a signal from the namespace by name and return it."""
++        if name in self:
++            signal = super().pop(name)
++            signal._clear_state()
++            return signal
++        if default is not ...:
++            return default
++        raise KeyError(name)
++
+ 
+ class _PNamespaceSignal(t.Protocol):
+     def __call__(self, name: str, doc: str | None = None) -> NamedSignal: ...

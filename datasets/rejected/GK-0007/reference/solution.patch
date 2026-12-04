@@ -1,0 +1,30 @@
+diff --git a/src/humanize/lists.py b/src/humanize/lists.py
+index 36e8ab7..55c837b 100644
+--- a/src/humanize/lists.py
++++ b/src/humanize/lists.py
+@@ -10,7 +10,7 @@ if TYPE_CHECKING:
+ __all__ = ["natural_list"]
+ 
+ 
+-def natural_list(items: Iterable[Any]) -> str:
++def natural_list(items: Iterable[Any], titlecase: bool = False) -> str:
+     """Natural list.
+ 
+     Convert an iterable of items into a human-readable string with commas and 'and'.
+@@ -25,11 +25,15 @@ def natural_list(items: Iterable[Any]) -> str:
+ 
+     Args:
+         items (Iterable): An iterable of items.
++        titlecase (bool): Whether to capitalize the first character of each item.
+ 
+     Returns:
+         str: A string with commas and 'and' in the right places.
+     """
+-    item_list = [str(item) for item in items]
++    item_list = [
++        str(item).capitalize() if titlecase else str(item)
++        for item in items
++    ]
+     if not item_list:
+         return ""
+     if len(item_list) == 1:

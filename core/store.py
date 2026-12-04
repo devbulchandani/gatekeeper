@@ -7,6 +7,7 @@ directory and its JSON artifacts are validated on read.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 from dataclasses import dataclass
@@ -94,10 +95,24 @@ class TaskStore:
                 match = TASK_ID_RE.match(child.name)
                 if match:
                     used.add(int(match.group(1)))
+        self.settings.staging_dir.mkdir(parents=True, exist_ok=True)
         number = 1
-        while number in used:
-            number += 1
-        return f"GK-{number:04d}"
+        while True:
+            candidate = f"GK-{number:04d}"
+            occupied = any(
+                (base / candidate).exists()
+                for base in (self.settings.staging_dir, self.settings.accepted_dir, self.settings.rejected_dir)
+            )
+            if occupied:
+                number += 1
+                continue
+            # Reserve the id atomically so two concurrent generators cannot claim it.
+            try:
+                os.mkdir(self.settings.staging_dir / candidate)
+            except FileExistsError:
+                number += 1
+                continue
+            return candidate
 
     def counts(self) -> dict[str, int]:
         def _count(path: Path) -> int:

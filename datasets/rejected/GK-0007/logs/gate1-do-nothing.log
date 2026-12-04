@@ -1,0 +1,60 @@
+$ docker run --rm --name gk-36f5d63f93cf --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0007/logs/.gk-out-5ae2cae9:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.971s
+--- stdout ---
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+____________________ test_natural_list_basic_capitalization ____________________
+
+    @pytest.mark.tier1
+    def test_natural_list_basic_capitalization() -> None:
+>       res = humanize.natural_list(['apple', 'banana', 'cherry'], titlecase=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: natural_list() got an unexpected keyword argument 'titlecase'
+
+tests/test_gatekeeper.py:6: TypeError
+____________________ test_natural_list_two_items_titlecase _____________________
+
+    @pytest.mark.tier2
+    def test_natural_list_two_items_titlecase() -> None:
+>       res = humanize.natural_list(['apple', 'banana'], titlecase=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: natural_list() got an unexpected keyword argument 'titlecase'
+
+tests/test_gatekeeper.py:11: TypeError
+___________________ test_natural_list_single_item_titlecase ____________________
+
+    @pytest.mark.tier3
+    def test_natural_list_single_item_titlecase() -> None:
+>       res = humanize.natural_list(['apple'], titlecase=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: natural_list() got an unexpected keyword argument 'titlecase'
+
+tests/test_gatekeeper.py:16: TypeError
+______________________ test_natural_list_false_titlecase _______________________
+
+    @pytest.mark.tier3
+    def test_natural_list_false_titlecase() -> None:
+>       res = humanize.natural_list(['apple', 'banana'], titlecase=False)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: natural_list() got an unexpected keyword argument 'titlecase'
+
+tests/test_gatekeeper.py:21: TypeError
+_______________________ test_natural_list_empty_iterable _______________________
+
+    @pytest.mark.tier3
+    def test_natural_list_empty_iterable() -> None:
+>       res1 = humanize.natural_list([], titlecase=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: natural_list() got an unexpected keyword argument 'titlecase'
+
+tests/test_gatekeeper.py:26: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_natural_list_basic_capitalization - Typ...
+FAILED tests/test_gatekeeper.py::test_natural_list_two_items_titlecase - Type...
+FAILED tests/test_gatekeeper.py::test_natural_list_single_item_titlecase - Ty...
+FAILED tests/test_gatekeeper.py::test_natural_list_false_titlecase - TypeErro...
+FAILED tests/test_gatekeeper.py::test_natural_list_empty_iterable - TypeError...
+5 failed in 0.03s
+
+--- stderr ---
+

@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16654,
+      "completion_tokens": 443
+    },
+    "latency_s": 3.925,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 2199,
+      "completion_tokens": 893
+    },
+    "attempts": 2,
+    "notes": "src/humanize/lists.py: Added titlecase parameter to natural_list and capitalized items when titlecase is True. | src/humanize/lists.py review: No change needed; the file content already correctly implements the requested signature and behavior."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 5501,
+      "completion_tokens": 360
+    },
+    "attempts": 1,
+    "notes": "Written independent test suite conforming strictly to tier guidelines and concrete specifications."
+  },
+  "acceptance_criteria": [
+    "Calling `natural_list(['apple', 'banana', 'cherry'], titlecase=True)` returns `'Apple, Banana and Cherry'`.",
+    "Calling `natural_list(['apple', 'banana'], titlecase=True)` returns `'Apple and Banana'`.",
+    "Calling `natural_list(['apple'], titlecase=True)` returns `'Apple'`.",
+    "Calling `natural_list(['apple', 'banana'], titlecase=False)` returns `'apple and banana'`.",
+    "Calling `natural_list([])` returns `''` regardless of the `titlecase` argument."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace and the task specification. solution.patch and reference source never enter that call."
+}

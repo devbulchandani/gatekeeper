@@ -1,0 +1,208 @@
+$ docker run --rm --name gk-7ce4090355a6 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0008/logs/.gk-out-892a08e1:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.964s
+--- stdout ---
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_________________ test_naturaldelta_accepts_larger_units_basic _________________
+
+    @pytest.mark.tier1
+    def test_naturaldelta_accepts_larger_units_basic() -> None:
+        delta = dt.timedelta(days=400)
+>       res = humanize.time.naturaldelta(delta, minimum_unit="years")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:10: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = datetime.timedelta(days=400), months = True, minimum_unit = 'years'
+
+    def naturaldelta(
+        value: dt.timedelta | float,
+        months: bool = True,
+        minimum_unit: str = "seconds",
+    ) -> str:
+        """Return a natural representation of a timedelta or number of seconds.
+    
+        This is similar to `naturaltime`, but does not add tense to the result.
+    
+        The timedelta will be rounded to the nearest unit that makes sense.
+    
+        Args:
+            value (datetime.timedelta, int or float): A timedelta or a number of seconds.
+            months (bool): If `True`, then a number of months (based on 30.5 days) will be
+                used for fuzziness between years.
+            minimum_unit (str): The lowest unit that can be used.
+    
+        Returns:
+            str (str or `value`): A natural representation of the amount of time
+                elapsed unless `value` is not datetime.timedelta or cannot be
+                converted to int (cannot be float due to 'inf' or 'nan').
+                In that case, a `value` is returned unchanged.
+    
+        Raises:
+            OverflowError: If `value` is too large to convert to datetime.timedelta.
+    
+        Examples:
+            Compare two timestamps in a custom local timezone::
+    
+            ```pycon
+            >>> import datetime as dt
+            >>> from dateutil.tz import gettz
+    
+            >>> berlin = gettz("Europe/Berlin")
+            >>> now = dt.datetime.now(tz=berlin)
+            >>> later = now + dt.timedelta(minutes=30)
+    
+            >>> naturaldelta(later - now)
+            '30 minutes'
+    
+            ```
+    
+        """
+        import datetime as dt
+    
+        tmp = Unit[minimum_unit.upper()]
+        if tmp not in (Unit.SECONDS, Unit.MILLISECONDS, Unit.MICROSECONDS):
+            msg = f"Minimum unit '{minimum_unit}' not supported"
+>           raise ValueError(msg)
+E           ValueError: Minimum unit 'years' not supported
+
+src/humanize/time.py:142: ValueError
+______ test_naturaldelta_suppresses_smaller_units_with_large_minimum_unit ______
+
+    @pytest.mark.tier2
+    def test_naturaldelta_suppresses_smaller_units_with_large_minimum_unit() -> None:
+        delta = dt.timedelta(seconds=90)
+>       res = humanize.time.naturaldelta(delta, minimum_unit="minutes")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = datetime.timedelta(seconds=90), months = True, minimum_unit = 'minutes'
+
+    def naturaldelta(
+        value: dt.timedelta | float,
+        months: bool = True,
+        minimum_unit: str = "seconds",
+    ) -> str:
+        """Return a natural representation of a timedelta or number of seconds.
+    
+        This is similar to `naturaltime`, but does not add tense to the result.
+    
+        The timedelta will be rounded to the nearest unit that makes sense.
+    
+        Args:
+            value (datetime.timedelta, int or float): A timedelta or a number of seconds.
+            months (bool): If `True`, then a number of months (based on 30.5 days) will be
+                used for fuzziness between years.
+            minimum_unit (str): The lowest unit that can be used.
+    
+        Returns:
+            str (str or `value`): A natural representation of the amount of time
+                elapsed unless `value` is not datetime.timedelta or cannot be
+                converted to int (cannot be float due to 'inf' or 'nan').
+                In that case, a `value` is returned unchanged.
+    
+        Raises:
+            OverflowError: If `value` is too large to convert to datetime.timedelta.
+    
+        Examples:
+            Compare two timestamps in a custom local timezone::
+    
+            ```pycon
+            >>> import datetime as dt
+            >>> from dateutil.tz import gettz
+    
+            >>> berlin = gettz("Europe/Berlin")
+            >>> now = dt.datetime.now(tz=berlin)
+            >>> later = now + dt.timedelta(minutes=30)
+    
+            >>> naturaldelta(later - now)
+            '30 minutes'
+    
+            ```
+    
+        """
+        import datetime as dt
+    
+        tmp = Unit[minimum_unit.upper()]
+        if tmp not in (Unit.SECONDS, Unit.MILLISECONDS, Unit.MICROSECONDS):
+            msg = f"Minimum unit '{minimum_unit}' not supported"
+>           raise ValueError(msg)
+E           ValueError: Minimum unit 'minutes' not supported
+
+src/humanize/time.py:142: ValueError
+________________ test_naturaldelta_case_insensitive_and_errors _________________
+
+    @pytest.mark.tier3
+    def test_naturaldelta_case_insensitive_and_errors() -> None:
+        delta = dt.timedelta(hours=5)
+>       res_upper = humanize.time.naturaldelta(delta, minimum_unit="HOURS")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:25: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = datetime.timedelta(seconds=18000), months = True, minimum_unit = 'HOURS'
+
+    def naturaldelta(
+        value: dt.timedelta | float,
+        months: bool = True,
+        minimum_unit: str = "seconds",
+    ) -> str:
+        """Return a natural representation of a timedelta or number of seconds.
+    
+        This is similar to `naturaltime`, but does not add tense to the result.
+    
+        The timedelta will be rounded to the nearest unit that makes sense.
+    
+        Args:
+            value (datetime.timedelta, int or float): A timedelta or a number of seconds.
+            months (bool): If `True`, then a number of months (based on 30.5 days) will be
+                used for fuzziness between years.
+            minimum_unit (str): The lowest unit that can be used.
+    
+        Returns:
+            str (str or `value`): A natural representation of the amount of time
+                elapsed unless `value` is not datetime.timedelta or cannot be
+                converted to int (cannot be float due to 'inf' or 'nan').
+                In that case, a `value` is returned unchanged.
+    
+        Raises:
+            OverflowError: If `value` is too large to convert to datetime.timedelta.
+    
+        Examples:
+            Compare two timestamps in a custom local timezone::
+    
+            ```pycon
+            >>> import datetime as dt
+            >>> from dateutil.tz import gettz
+    
+            >>> berlin = gettz("Europe/Berlin")
+            >>> now = dt.datetime.now(tz=berlin)
+            >>> later = now + dt.timedelta(minutes=30)
+    
+            >>> naturaldelta(later - now)
+            '30 minutes'
+    
+            ```
+    
+        """
+        import datetime as dt
+    
+        tmp = Unit[minimum_unit.upper()]
+        if tmp not in (Unit.SECONDS, Unit.MILLISECONDS, Unit.MICROSECONDS):
+            msg = f"Minimum unit '{minimum_unit}' not supported"
+>           raise ValueError(msg)
+E           ValueError: Minimum unit 'HOURS' not supported
+
+src/humanize/time.py:142: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturaldelta_accepts_larger_units_basic
+FAILED tests/test_gatekeeper.py::test_naturaldelta_suppresses_smaller_units_with_large_minimum_unit
+FAILED tests/test_gatekeeper.py::test_naturaldelta_case_insensitive_and_errors
+3 failed in 0.04s
+
+--- stderr ---
+

@@ -1,0 +1,84 @@
+diff --git a/src/humanize/time.py b/src/humanize/time.py
+index ea91b88..65d9e88 100644
+--- a/src/humanize/time.py
++++ b/src/humanize/time.py
+@@ -136,11 +136,10 @@ def naturaldelta(
+     """
+     import datetime as dt
+ 
+-    tmp = Unit[minimum_unit.upper()]
+-    if tmp not in (Unit.SECONDS, Unit.MILLISECONDS, Unit.MICROSECONDS):
+-        msg = f"Minimum unit '{minimum_unit}' not supported"
+-        raise ValueError(msg)
+-    min_unit = tmp
++    try:
++        min_unit = Unit[minimum_unit.upper()]
++    except KeyError as e:
++        raise KeyError(f"Minimum unit '{minimum_unit}' not supported") from e
+ 
+     if isinstance(value, dt.timedelta):
+         delta = value
+@@ -165,6 +164,63 @@ def naturaldelta(
+     use_months = months
+ 
+     delta = abs(delta)
++    total_seconds = delta.total_seconds()
++
++    # If minimum_unit is greater than seconds, or we need to respect minimum_unit constraints
++    if min_unit >= Unit.YEARS:
++        years = round(total_seconds / (365 * 24 * 3600))
++        if years == 0:
++            if min_unit == Unit.YEARS:
++                return _("0 years")
++            years = 1
++        return _ngettext("%d year", "%d years", years).replace("%d", "%s") % intcomma(years)
++    elif min_unit == Unit.MONTHS:
++        total_months = round(total_seconds / (30.5 * 24 * 3600))
++        if total_months == 0:
++            return _("0 months")
++        if total_months == 12:
++            return _("a year")
++        if total_months == 1:
++            return _("a month")
++        return _ngettext("%d month", "%d months", total_months) % total_months
++    elif min_unit == Unit.DAYS:
++        days = round(total_seconds / (24 * 3600))
++        if days == 0:
++            return _("0 days")
++        if days == 1:
++            return _("a day")
++        if use_months and days >= 30.5 and days < 365:
++            num_months = round(days / 30.5)
++            if num_months == 1:
++                return _("a month")
++            if num_months == 12:
++                return _("a year")
++            return _ngettext("%d month", "%d months", num_months) % num_months
++        if not use_months or days < 30.5:
++            return _ngettext("%d day", "%d days", days) % days
++        years = round(days / 365)
++        if years == 1:
++            return _("a year")
++        return _ngettext("%d year", "%d years", years).replace("%d", "%s") % intcomma(years)
++    elif min_unit == Unit.HOURS:
++        hours = round(total_seconds / 3600)
++        if hours == 0:
++            return _("0 hours")
++        if hours == 1:
++            return _("an hour")
++        if hours == 24:
++            return _("a day")
++        return _ngettext("%d hour", "%d hours", hours) % hours
++    elif min_unit == Unit.MINUTES:
++        minutes = round(total_seconds / 60)
++        if minutes == 0:
++            return _("0 minutes")
++        if minutes == 1:
++            return _("a minute")
++        if minutes == 60:
++            return _("an hour")
++        return _ngettext("%d minute", "%d minutes", minutes) % minutes
++
+     years = delta.days // 365
+     days = delta.days % 365
+     num_months = round(days / 30.5)

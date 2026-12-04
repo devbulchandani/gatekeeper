@@ -15,7 +15,6 @@ from __future__ import annotations
 import json
 import re
 import time
-from dataclasses import dataclass
 from pathlib import Path
 
 from core.config import Settings
@@ -83,12 +82,6 @@ class AgentResponse(BaseModel):
 
     files: list[FileEdit] = Field(min_length=1)
     notes: str = ""
-
-
-@dataclass
-class _Prepared:
-    report: EvaluationReport
-    client: LLMClient
 
 
 def _slug(model: str) -> str:
@@ -206,7 +199,6 @@ def evaluate_task(
                 run.latency_s = round(time.monotonic() - started, 2)
                 (tier_dir / "response.json").write_text(response.model_dump_json(indent=2))
                 changes = {edit.path: edit.content for edit in response.files}
-                assert_root = ws.root / "runs" / f"agent-{task_id}-{_slug(model)}-{tier}"
                 try:
                     candidate_patch = build_patch(ws.prepared_dir, changes, ws.root / "generation")
                     run.patch_generated = True

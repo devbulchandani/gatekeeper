@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 6476,
+      "completion_tokens": 339
+    },
+    "latency_s": 11.243,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 2700,
+      "completion_tokens": 2300
+    },
+    "attempts": 2,
+    "notes": "no change needed"
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 5652,
+      "completion_tokens": 734
+    },
+    "attempts": 1,
+    "notes": "Written independent test suite fulfilling all Tier 1, 2, and 3 requirements with appropriate pytest markers."
+  },
+  "acceptance_criteria": [
+    "SectionWrapper has a public values() method returning an Iterator[str].",
+    "Calling values() on a SectionWrapper instance returns the string values corresponding to the keys in line number order.",
+    "Calling values() on an empty section returns an empty iterator.",
+    "Modifications or parsing options (such as comment stripping) are correctly reflected in the yielded values."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace and the task specification. solution.patch and reference source never enter that call."
+}

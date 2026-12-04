@@ -70,6 +70,9 @@ assert behaviour that is stated in its own tier or a lower tier.
   conditions and error types.
 Only exercise public functions, classes and methods that the tier you are asserting actually
 names. If the specification does not mention a method, do not test that method's behaviour.
+Be conservative: assert only the documented input -> output behaviour. Do NOT assert side
+effects that the specification does not state (state removal, cache invalidation, ordering,
+re-creation, exact repr, or "the old behaviour must be gone") unless it is written down.
 Never assert an error *message* unless the specification states that message.
 Never assert private attributes, internal helpers, log output, or file layout unless the
 specification requires it. A more precise tier must not make a lower-tier test fail.
@@ -77,7 +80,14 @@ specification requires it. A more precise tier must not make a lower-tier test f
 === HARD REQUIREMENTS ===
 - The module is `tests/test_gatekeeper.py`. Use `import pytest` and import the repository
   package through its public API only.
-- Provide at least 2 tests per tier (6+ total), deterministic and fast (< 2 seconds total).
+- Write EXACTLY ONE test per acceptance criterion listed above, and do not test behaviour
+  that is not in that list. Each criterion gets its own test function with a descriptive
+  `test_...` name. At least one test must be marked tier1, at least one tier2 and at least
+  one tier3; mark each test with the LOWEST tier whose text states that criterion.
+- Tests must be deterministic and fast (< 2 seconds total).
+- If the change adds an optional argument or a new default, include a test that calls the API
+  exactly as it was called before the change (no new argument) on non-trivial input, so the
+  default value itself is pinned, plus a test using the non-default value.
 - No network, subprocess, threads, sleeps, or third-party libraries beyond the repository's
   own dependencies and pytest.
 - Tests must FAIL on the current starter code because the feature is missing, and PASS on a
