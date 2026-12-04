@@ -149,6 +149,13 @@ def test_evaluation_missing_and_bad_protocol(client) -> None:
     assert client.get("/api/evaluations/GK-0001?protocol=bogus").status_code == 400
 
 
+def test_aggregate_endpoint_without_evaluations(client) -> None:
+    payload = client.get("/api/evaluations/aggregate").json()
+    assert payload["task_count"] == 0
+    assert payload["models"] == []
+    assert client.get("/api/evaluations/aggregate?protocol=bogus").status_code == 400
+
+
 def test_campaigns_endpoint(client) -> None:
     payload = client.get("/api/campaigns").json()
     assert len(payload) == 1

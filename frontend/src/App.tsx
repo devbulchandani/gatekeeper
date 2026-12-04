@@ -5,6 +5,7 @@ import { TaskFactory } from "./views/TaskFactory";
 import { Inspector } from "./views/Inspector";
 import { Specificity } from "./views/Specificity";
 import { Campaigns } from "./views/Campaigns";
+import { Portfolio } from "./views/Portfolio";
 
 function Header({ counts }: { counts?: Record<string, number> }) {
   return (
@@ -19,6 +20,9 @@ function Header({ counts }: { counts?: Record<string, number> }) {
         <nav className="flex items-center gap-4 text-xs">
           <a href={hrefFor({ name: "factory" })} className="text-muted hover:text-paper">
             Factory
+          </a>
+          <a href={hrefFor({ name: "portfolio" })} className="text-muted hover:text-paper">
+            Curve
           </a>
           <a href={hrefFor({ name: "campaigns" })} className="text-muted hover:text-paper">
             Campaigns
@@ -71,6 +75,7 @@ export default function App() {
         {route.name === "inspector" ? <Inspector taskId={route.taskId} /> : null}
         {route.name === "specificity" ? <Specificity taskId={route.taskId} /> : null}
         {route.name === "campaigns" ? <Campaigns /> : null}
+        {route.name === "portfolio" ? <Portfolio /> : null}
       </main>
       <Footer />
     </div>

@@ -1195,6 +1195,15 @@ Display:
 The view reads `GET /api/campaigns`, which lists the reports in `datasets/campaigns/`. An operational
 error is shown as an error, never as a rejection or a certification.
 
+### View 5 — Portfolio
+
+Displays the cross-task specificity curve: for each model, the mean task pass rate per tier across
+every certified task that has a graded evaluation for that protocol, plus the number of contributing
+tasks and a per-task breakdown. Reads `GET /api/evaluations/aggregate?protocol=...`.
+
+A point built from one task must be labelled "single task" — it is not evidence of a model-wide
+trend, and the view says so.
+
 The dashboard must display actual stored execution results. Never generate visual metrics from hardcoded sample values in the real evaluation view.
 
 ---
@@ -1529,7 +1538,10 @@ already exists and do not re-implement or regress it.
 12. **API tests** (`tests/test_api.py`) — FastAPI `TestClient` against an isolated seeded datasets
     directory: counts, task detail, audit, tests/patch, log traversal rejection, protocol validation,
     campaign listing and request validation.
-13. **CI** (`.github/workflows/ci.yml`) — backend unit tests (Docker excluded) plus a frontend
+13. **Portfolio curve** — `core/evaluator/aggregate.py`, `GET /api/evaluations/aggregate` and the
+    dashboard view at `#/curve`: mean pass rate per tier across certified tasks, with per-model
+    contributing-task counts and per-task breakdown (unit-tested in `tests/test_aggregate.py`).
+14. **CI** (`.github/workflows/ci.yml`) — backend unit tests (Docker excluded) plus a frontend
     type-check and production build on every push and pull request.
 
 When changing any of the above, update this section and the corresponding tests.

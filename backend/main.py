@@ -238,6 +238,18 @@ def get_log(task_id: str, name: str, store: TaskStore = Depends(store_dep)) -> s
     return _read_file(candidate)
 
 
+@app.get("/api/evaluations/aggregate")
+def get_aggregate_evaluation(
+    protocol: str = "single_shot", settings: Settings = Depends(settings_dep)
+) -> dict[str, Any]:
+    from core.evaluator.aggregate import aggregate_evaluations
+
+    if protocol not in {"single_shot", "agent"}:
+        raise HTTPException(status_code=400, detail="protocol must be single_shot or agent")
+    curve = aggregate_evaluations(settings, protocol)
+    return json.loads(curve.model_dump_json())
+
+
 @app.get("/api/evaluations/{task_id}")
 def get_evaluation(
     task_id: str,

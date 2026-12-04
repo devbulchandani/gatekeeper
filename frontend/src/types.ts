@@ -230,3 +230,23 @@ export interface CampaignReport {
   stopped_reason: string;
   pipeline_version: string;
 }
+
+export interface AggregateTierPoint {
+  mean_pass_rate: number | null;
+  run_tasks: number;
+}
+
+export interface AggregateModelCurve {
+  model: string;
+  tiers: Record<string, AggregateTierPoint>;
+  delta_tier1_tier3: number | null;
+  tasks: { task_id: string; pass_rate: Record<string, number> }[];
+}
+
+export interface AggregateCurve {
+  protocol: string;
+  task_count: number;
+  task_ids: string[];
+  models: AggregateModelCurve[];
+  notes: string[];
+}

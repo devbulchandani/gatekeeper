@@ -41,6 +41,8 @@ export const api = {
   log: (id: string, name: string) =>
     requestText(`/api/tasks/${encodeURIComponent(id)}/logs/${name.split("/").map(encodeURIComponent).join("/")}`),
   campaigns: () => request<import("./types").CampaignReport[]>("/api/campaigns"),
+  aggregate: (protocol = "single_shot") =>
+    request<import("./types").AggregateCurve>(`/api/evaluations/aggregate?protocol=${encodeURIComponent(protocol)}`),
   evaluation: (id: string, protocol = "single_shot") =>
     request<import("./types").EvaluationDetail>(
       `/api/evaluations/${encodeURIComponent(id)}?protocol=${encodeURIComponent(protocol)}`,

@@ -1,0 +1,48 @@
+{
+  "campaign_id": "20261204T154133Z-humanize",
+  "repository": "https://github.com/python-humanize/humanize",
+  "started_at": "2026-12-04T15:41:33+00:00",
+  "finished_at": "2026-12-04T15:53:46+00:00",
+  "attempts_requested": 3,
+  "target_accepted": 1,
+  "accepted": 0,
+  "rejected": 0,
+  "errors": 3,
+  "attempts": [
+    {
+      "index": 1,
+      "seed": 71,
+      "task_id": "",
+      "decision": "error",
+      "gates": {},
+      "rejection_reasons": [],
+      "duration_s": 0.0,
+      "error": "LLMError: all models in the fallback chain failed: gemini:gemini-2.5-flash: gemini:gemini-2.5-flash call failed after 4 attempts: Gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n | gemini:gemini-3-flash-preview: gemini:gemini-3-flash-preview call failed after 4 attempts: Gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n",
+      "title": ""
+    },
+    {
+      "index": 2,
+      "seed": 78,
+      "task_id": "",
+      "decision": "error",
+      "gates": {},
+      "rejection_reasons": [],
+      "duration_s": 0.0,
+      "error": "LLMError: all models in the fallback chain failed: gemini:gemini-2.5-flash: gemini:gemini-2.5-flash call failed after 4 attempts: Gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n | gemini:gemini-3-flash-preview: gemini:gemini-3-flash-preview call failed after 4 attempts: Gemini HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n",
+      "title": ""
+    },
+    {
+      "index": 3,
+      "seed": 85,
+      "task_id": "",
+      "decision": "error",
+      "gates": {},
+      "rejection_reasons": [],
+      "duration_s": 0.0,
+      "error": "GenerationError: attempt 1: model output contained invalid JSON: Expecting value: line 5 column 18 (char 78); attempt 2: model output contained invalid JSON: Expecting value: line 5 column 18 (char 78)",
+      "title": ""
+    }
+  ],
+  "stopped_reason": "attempt budget exhausted",
+  "pipeline_version": "0.1.0"
+}
