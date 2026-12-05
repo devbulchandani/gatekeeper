@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 7284,
+      "completion_tokens": 478
+    },
+    "latency_s": 3.269,
+    "attempts": 1,
+    "cached": true
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 11357,
+      "completion_tokens": 851
+    },
+    "attempts": 2,
+    "notes": "src/blinker/base.py: Implement subscriber_count method on Signal class. (edit protocol) | src/blinker/base.py review: Simplified subscriber_count to rely entirely on receivers_for(sender), which naturally handles both specific senders (including ANY) and the global ANY case while accounting for weakly referenced receivers and uniqueness correctly."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 7801,
+      "completion_tokens": 601
+    },
+    "attempts": 1,
+    "notes": "Test suite implemented strictly adhering to the tier discipline and acceptance criteria specified in the prompt."
+  },
+  "acceptance_criteria": [
+    "Calling subscriber_count() on a new Signal with no connected receivers returns 0.",
+    "Connecting normal (strong) receivers and calling subscriber_count() returns the correct total count of connected receivers.",
+    "Passing a specific sender to subscriber_count(sender=...) returns only the count of receivers connected to that specific sender or ANY.",
+    "When weakly referenced receivers are garbage collected, subscriber_count() correctly reflects the decreased count without requiring explicit disconnection.",
+    "Calling subscriber_count() with no arguments on a signal with receivers connected to various senders reproduces the total active count."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

@@ -616,7 +616,20 @@ The saboteur must not be allowed to access the host Docker socket or modify the 
 
 **Objective:** Ensure that tests evaluate the requested behavior rather than undocumented implementation details.
 
-Use a lightweight LLM judge.
+Use deterministic checks first, then a lightweight LLM judge.
+
+### Deterministic checks (run before the judge)
+
+- Every test carries exactly one tier marker and every tier has at least one test.
+- No network/subprocess imports, no reference to reference artifacts.
+- **Contradiction detection** (`core/alignment.py`): normalise `assert <call>(...) == <constant>`
+  comparisons, fill declared default arguments from the strict specification, group consecutive
+  assertions per state epoch, and reject when the same effective call is asserted to return
+  different values. An LLM judge missed exactly this defect once; the same call cannot have two
+  answers, so it must be caught deterministically.
+
+Gate 4 runs whenever Gate 1 actually executed, including when Gate 1 failed: alignment evidence
+explains whether a rejection is an implementation defect or an unsatisfiable test.
 
 Inputs:
 
@@ -1541,7 +1554,15 @@ already exists and do not re-implement or regress it.
 13. **Portfolio curve** — `core/evaluator/aggregate.py`, `GET /api/evaluations/aggregate` and the
     dashboard view at `#/curve`: mean pass rate per tier across certified tasks, with per-model
     contributing-task counts and per-task breakdown (unit-tested in `tests/test_aggregate.py`).
-14. **CI** (`.github/workflows/ci.yml`) — backend unit tests (Docker excluded) plus a frontend
+14. **Edit-protocol reference generation** — `core/generator/ref_gen.py` asks for exact find/replace
+    edits (each `find` must occur once, result must parse) with whole-file generation as fallback;
+    found because whole-file rewrites of `blinker/base.py` produced unparseable output twice.
+15. **Deterministic contradiction detector** — `core/alignment.py`: rejects hidden suites that
+    assert different results for the same effective call (defaults filled from the spec, state
+    changes respected). Unit-tested in `tests/test_alignment.py`; Gate 4 runs it before the judge.
+16. **Gate 4 on failed tasks** — the alignment audit now also runs when Gate 1 failed, so a
+    rejection explains whether the implementation or the test suite is at fault.
+17. **CI** (`.github/workflows/ci.yml`) — backend unit tests (Docker excluded) plus a frontend
     type-check and production build on every push and pull request.
 
 When changing any of the above, update this section and the corresponding tests.

@@ -79,6 +79,17 @@ Running two generation/audit flows against the same repository in parallel produ
 serialisation with two real processes. Sequential runs were never affected — this only shaped up
 under parallel load.
 
+### Reference generation: edit protocol (found by a real failure)
+
+Generating from `pallets-eco/blinker` failed twice with
+`file src/blinker/base.py does not parse: closing parenthesis '}' does not match opening parenthesis '('`
+at line 435 and then 456. The model was returning the complete ~600-line file as one JSON string and
+corrupting it while rewriting. `core/generator/ref_gen.py` now defaults to an **exact find/replace
+protocol**: the model returns small edits, each `find` must occur exactly once, edits are applied in
+order, and the result must parse before it is accepted. Whole-file generation remains as a fallback,
+and its retry prompt now shows the failing region with line numbers (decoded from the JSON) instead
+of a blind prefix of the response. Tests: `tests/test_edit.py`.
+
 A note on image builds: Docker's buildx writes activity files to `~/.docker/buildx`, outside this
 project directory, which the agent's file sandbox denies. `sandbox/docker_runner.py` therefore builds
 images with `DOCKER_BUILDKIT=0` (legacy builder), keeping build state inside the daemon.
@@ -116,18 +127,19 @@ the agent and grader container.
 | Task | Repository | Title | Decision | G1 | G2 | G3 | G4 | Failure evidence |
 |---|---|---|---|---|---|---|---|---|
 | GK-0009 | python-humanize/humanize | Add a custom conjunction option to natural_list | accepted | pass | pass 100% | pass | pass |  |
-| GK-0001 | pytest-dev/iniconfig | Add case-insensitive key lookup option via case_sensitive  | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 5 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: ga |
-| GK-0002 | pytest-dev/iniconfig | Add case-insensitive key and section lookup support to Ini | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 4 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: ga |
-| GK-0003 | pytest-dev/iniconfig | Add a keys() method to SectionWrapper and IniConfig | rejected | pass | inco | pass | inco | gate2_mutation inconclusive: no valid mutants could be generated from the changed lines; gate4_alignment inconclusive: not run: alignment audit only runs for tasks t |
-| GK-0004 | pytest-dev/iniconfig | Add case-insensitive key lookup option via case_sensitive  | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 4 passed, 2 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: ga |
-| GK-0005 | pytest-dev/iniconfig | Add a values() method to IniConfig sections and SectionWra | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 1 passed, 5 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: ga |
-| GK-0006 | pallets-eco/blinker | Add a clear method to Namespace to remove signals | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not run: ga |
-| GK-0007 | python-humanize/humanize | Add title case option to natural_list | rejected | pass | fail 50% | pass | inco | gate2_mutation failed: mutation score 50.0% is below the required 85.0% (1/2 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only runs  |
-| GK-0008 | python-humanize/humanize | Add per-unit minimum unit support to naturaldelta | rejected | fail | inco | pass | inco | gate1_reference failed: reference patch regresses existing tests: tests/test_time.py::test_precisedelta_bogus_call; gate2_mutation inconclusive: not run: gate1 did n |
-| GK-0010 | python-humanize/humanize | Add a 'compact' mode to naturaltime | rejected | pass | fail 75% | pass | inco | gate2_mutation failed: mutation score 75.0% is below the required 85.0% (9/12 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only runs |
-| GK-0011 | python-humanize/humanize | Add a padding option to intcomma | rejected | fail | inco | pass | inco | gate1_reference failed: reference patch regresses existing tests: src/humanize/number.py::humanize.number.metric, tests/test_benchmarks.py::test_metric, tests/test_n |
-| GK-0012 | python-humanize/humanize | Add per-unit minimum unit support to precisedelta | rejected | pass | fail 50% | pass | inco | gate2_mutation failed: mutation score 50.0% is below the required 85.0% (6/12 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only runs |
-| GK-0013 | python-humanize/humanize | Add a per-unit minimum unit support or custom strip featur | rejected | pass | fail 33% | pass | inco | gate2_mutation failed: mutation score 33.3% is below the required 85.0% (4/12 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only runs |
+| GK-0001 | pytest-dev/iniconfig | Add case-insensitive key lookup option via case_sensitive  | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 5 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not ru |
+| GK-0002 | pytest-dev/iniconfig | Add case-insensitive key and section lookup support to Ini | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 4 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not ru |
+| GK-0003 | pytest-dev/iniconfig | Add a keys() method to SectionWrapper and IniConfig | rejected | pass | inco | pass | inco | gate2_mutation inconclusive: no valid mutants could be generated from the changed lines; gate4_alignment inconclusive: not run: alignment audit only runs for ta |
+| GK-0004 | pytest-dev/iniconfig | Add case-insensitive key lookup option via case_sensitive  | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 4 passed, 2 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not ru |
+| GK-0005 | pytest-dev/iniconfig | Add a values() method to IniConfig sections and SectionWra | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 1 passed, 5 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not ru |
+| GK-0006 | pallets-eco/blinker | Add a clear method to Namespace to remove signals | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not ru |
+| GK-0007 | python-humanize/humanize | Add title case option to natural_list | rejected | pass | fail 50% | pass | inco | gate2_mutation failed: mutation score 50.0% is below the required 85.0% (1/2 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only  |
+| GK-0008 | python-humanize/humanize | Add per-unit minimum unit support to naturaldelta | rejected | fail | inco | pass | inco | gate1_reference failed: reference patch regresses existing tests: tests/test_time.py::test_precisedelta_bogus_call; gate2_mutation inconclusive: not run: gate1  |
+| GK-0010 | python-humanize/humanize | Add a 'compact' mode to naturaltime | rejected | pass | fail 75% | pass | inco | gate2_mutation failed: mutation score 75.0% is below the required 85.0% (9/12 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only |
+| GK-0011 | python-humanize/humanize | Add a padding option to intcomma | rejected | fail | inco | pass | inco | gate1_reference failed: reference patch regresses existing tests: src/humanize/number.py::humanize.number.metric, tests/test_benchmarks.py::test_metric, tests/t |
+| GK-0012 | python-humanize/humanize | Add per-unit minimum unit support to precisedelta | rejected | pass | fail 50% | pass | inco | gate2_mutation failed: mutation score 50.0% is below the required 85.0% (6/12 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only |
+| GK-0013 | python-humanize/humanize | Add a per-unit minimum unit support or custom strip featur | rejected | pass | fail 33% | pass | inco | gate2_mutation failed: mutation score 33.3% is below the required 85.0% (4/12 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only |
+| GK-0014 | pallets-eco/blinker | Add a method to count connected receivers on a Signal | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not ru |
 
 
 ### The certified bundle (GK-0009)
@@ -313,6 +325,35 @@ campaign exists to report. The measured acceptance rate on this model/provider c
 (~1 in 13), which is itself a finding: task generation, not auditing, is the bottleneck.
 
 ---
+
+### Deterministic alignment: the unsatisfiable test
+
+`GK-0014` (blinker) was generated successfully with the edit protocol but rejected by Gate 1 with
+`2 passed, 1 failed`. The failing assertion reveals a defect **in the test suite**, not in the
+implementation:
+
+```python
+sig.connect(receiver_any, sender=ANY, weak=False)
+sig.connect(receiver_strong, sender="s1", weak=False)
+sig.connect(receiver_weak, sender="s1", weak=True)
+assert sig.subscriber_count() == 3       # defaults to sender=ANY
+assert sig.subscriber_count(ANY) == 1    # identical effective call
+```
+
+Both calls pass exactly the same arguments (`ANY` is the declared default), so no implementation can
+satisfy both. The LLM judge **passed** this suite when asked, which is why Gate 4 now runs a
+deterministic contradiction check first (`core/alignment.py`): it normalises assertions, fills in
+declared defaults from the strict specification, respects state changes between assertions, and
+rejects the suite with the exact locations. Re-running Gate 4 on `GK-0014` now fails without any
+model call:
+
+```console
+$ python -c "from core.auditor.gate4_alignment import run_gate4; ..."
+status: failed
+ - contradictory assertions: subscriber_count(sender=ANY) is asserted to return 1 and 3 (test_subscriber_count_exact_behavior:60, test_subscriber_count_exact_behavior:61)
+```
+
+Gate 4 also runs when Gate 1 failed, so a rejection now says which side is at fault.
 
 ## Test suite
 

@@ -19,6 +19,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from core.alignment import detect_contradictions
 from core.config import Settings
 from core.llm import LLMRouter, LLMError, build_client
 from core.models import Gate4Result, TaskSpec, TierAlignmentIssue
@@ -106,6 +107,32 @@ def run_gate4(
         result.reasons = structural
         result.summary = "Hidden test module failed deterministic structural checks."
         (log_dir / "structural.json").write_text(json.dumps(structural, indent=2))
+        return result
+
+    # Deterministic contradiction check: no implementation can satisfy two different expected
+    # results for the same effective call, so this must reject before any model judgment.
+    contradictions = detect_contradictions(tests_text, task.specifications.tier3)
+    if contradictions:
+        result.status = "failed"
+        result.reasons = [f"contradictory assertions: {c.describe()}" for c in contradictions]
+        result.summary = (
+            "The hidden suite asserts different results for the same call; the task is unsatisfiable "
+            "as written and is rejected on test quality."
+        )
+        (log_dir / "contradictions.json").write_text(
+            json.dumps(
+                [
+                    {
+                        "function": c.function,
+                        "arguments": c.arguments,
+                        "expectations": list(c.expectations),
+                        "locations": list(c.locations),
+                    }
+                    for c in contradictions
+                ],
+                indent=2,
+            )
+        )
         return result
 
     if client is None:

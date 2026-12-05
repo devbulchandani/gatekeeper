@@ -34,6 +34,40 @@ class GenResult(Generic[T]):
         }
 
 
+def _repair_excerpt(previous_text: str, message: str, *, radius: int = 14) -> str:
+    """Show the model the region of its own output that failed validation.
+
+    For whole-file responses the payload is JSON with escaped newlines, so the reported line number
+    refers to the decoded file content. Decode when possible, otherwise fall back to a plain prefix.
+    """
+    numbers = sorted({int(match) for match in re.findall(r"line (\d+)", message)})[:2]
+    excerpt_parts: list[str] = []
+    try:
+        from core.llm import _extract_json
+
+        payload = _extract_json(previous_text)
+    except Exception:  # noqa: BLE001 - malformed payloads are expected here
+        payload = None
+
+    if isinstance(payload, dict) and numbers:
+        contents: list[tuple[str, str]] = []
+        for entry in payload.get("files", []) or []:
+            contents.append((str(entry.get("path", "?")), str(entry.get("content", ""))))
+        for entry in payload.get("edits", []) or []:
+            contents.append((str(entry.get("path", "?")), str(entry.get("replace", ""))))
+        for label, content in contents:
+            lines = content.splitlines()
+            for number in numbers:
+                if not 1 <= number <= len(lines):
+                    continue
+                lo, hi = max(1, number - radius), min(len(lines), number + radius)
+                block = "\n".join(f"{i:5d}| {lines[i - 1]}" for i in range(lo, hi + 1))
+                excerpt_parts.append(f"--- {label} around line {number} ---\n{block}")
+    if not excerpt_parts:
+        excerpt_parts.append(previous_text[:8000])
+    return "\n\n".join(excerpt_parts)
+
+
 def generate_structured(
     client: LLMClient,
     prompt: str,
@@ -77,8 +111,9 @@ def generate_structured(
             excerpt = ""
             if previous_text:
                 excerpt = (
-                    "\n\nYour previous response (fix the problem it contains):\n"
-                    f"{previous_text[:12000]}"
+                    "\n\nYour previous response (fix the problem it contains). "
+                    "Line numbers below are 1-based and refer to the file content:\n"
+                    f"{_repair_excerpt(previous_text, str(exc))}"
                 )
             previous_text = result.text
             current = (

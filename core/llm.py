@@ -435,7 +435,11 @@ class LLMRouter:
     def __init__(self, clients: list[LLMClient]) -> None:
         self.clients = [client for client in clients if client.available()]
         if not self.clients:
-            raise LLMError("no usable LLM client: configure GEMINI_API_KEY or OPENROUTER_API_KEY")
+            raise LLMError(
+                "no usable LLM client: GEMINI_API_KEY and OPENROUTER_API_KEY are both unset or empty. "
+                "Put a key in .env (the file is gitignored). If you recently copied .env.example over "
+                ".env, re-enter the key — copying the template blanks it."
+            )
 
     @property
     def model(self) -> str:

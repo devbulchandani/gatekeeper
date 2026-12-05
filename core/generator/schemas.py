@@ -47,6 +47,25 @@ class ReferenceDraft(BaseModel):
     notes: str = ""
 
 
+class FileEditOp(BaseModel):
+    """One exact find/replace operation on a repository file."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    path: str
+    find: str = Field(min_length=1)
+    replace: str
+
+
+class EditDraft(BaseModel):
+    """A minimal set of edits that implement the task."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    edits: list[FileEditOp] = Field(min_length=1)
+    notes: str = ""
+
+
 class TestDraft(BaseModel):
     """The clean-room test module authored without access to the reference solution."""
 

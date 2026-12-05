@@ -1,0 +1,24 @@
+diff --git a/src/blinker/base.py b/src/blinker/base.py
+index d051b94..0fe73c5 100644
+--- a/src/blinker/base.py
++++ b/src/blinker/base.py
+@@ -323,6 +323,19 @@ class Signal:
+ 
+         return make_id(sender) in self._by_sender
+ 
++    def subscriber_count(self, sender: t.Any = ANY) -> int:
++        """Return the exact count of active connected receivers for the given
++        ``sender`` or :data:`ANY`, accounting for weakly referenced receivers
++        that may have been garbage collected.
++
++        :param sender: Count receivers connected to this sender, in addition
++            to those connected to :data:`ANY` (if ``ANY``, counts all unique active
++            receivers across all senders).
++
++        .. versionadded:: 1.8
++        """
++        return sum(1 for _ in self.receivers_for(sender))
++
+     def receivers_for(
+         self, sender: t.Any
+     ) -> c.Generator[c.Callable[..., t.Any], None, None]:

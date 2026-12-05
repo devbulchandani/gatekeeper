@@ -1,12 +1,15 @@
 """Reference solution generation.
 
-The reference generator receives the starter repository and the task specification and
-returns complete replacement file contents. Generation is done **one file at a time** so a
-single large response cannot truncate a multi-file change; each file is then reviewed
-against the acceptance criteria and the combined result is turned into a unified diff.
+Two protocols, in order of preference:
 
-Before the patch is accepted as an artifact it must apply cleanly to a scratch clone and
-every changed file must parse.
+1. **edit protocol** (default) — the model returns minimal, exact find/replace operations. The
+   output is small, so large files cannot be corrupted by a truncated rewrite; every ``find`` must
+   occur exactly once and the result must parse.
+2. **whole-file protocol** (fallback) — complete replacement content for the file, used only when
+   the edit protocol cannot produce a valid change.
+
+Either way Gatekeeper builds a unified diff, verifies that it applies cleanly to a scratch clone, and
+verifies that every changed file parses before the patch is accepted as an artifact.
 """
 
 from __future__ import annotations
@@ -16,8 +19,9 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from core.edit import EditError, TextEdit, apply_text_edits
 from core.generator.base import GenerationError, GenResult, generate_structured
-from core.generator.schemas import ReferenceDraft
+from core.generator.schemas import EditDraft, ReferenceDraft
 from core.llm import LLMClient
 from core.models import TaskSpec
 from core.patch import PatchError, apply_patch, build_patch, changed_files, validate_patch
@@ -25,9 +29,40 @@ from core.repo.ingest import RepoWorkspace, fresh_copy
 
 SYSTEM = (
     "You are a senior Python engineer implementing a specified change in a real repository. "
-    "You return complete file contents, not diffs, and you preserve all existing behaviour "
-    "that the specification does not ask you to change."
+    "You make minimal, surgical changes and preserve every behaviour the specification does not "
+    "ask you to change."
 )
+
+EDIT_PROMPT = """\
+Implement the task below by returning MINIMAL exact text edits to one file.
+
+=== TASK ===
+{title}
+
+=== STRICT SPECIFICATION (the acceptance contract) ===
+{spec}
+
+=== ACCEPTANCE CRITERIA ===
+{criteria}
+
+=== FILE TO EDIT: {path} ===
+```python
+{content}
+```
+
+=== RULES ===
+- Return edits as exact find/replace pairs. `find` must be a substring that occurs EXACTLY ONCE
+  in the file above — include 2-4 lines of surrounding context so it is unambiguous.
+- Keep each `find` block small (under ~40 lines). Do not rewrite the whole file, do not reorder
+  functions, do not reformat unrelated code, and do not change comments unless required.
+- `replace` is the new text for exactly that region. Preserve indentation and line endings.
+- Add imports as their own edit if needed.
+- Do not add third-party dependencies, network access, or test files.
+- Implement every acceptance criterion that this file participates in.
+{focus_line}
+Return JSON with keys: edits (list of {{"path": "{path}", "find": "...", "replace": "..."}}),
+notes (short summary).
+"""
 
 FILE_PROMPT = """\
 Implement the following task by rewriting ONE file of the repository.
@@ -46,25 +81,23 @@ Implement the following task by rewriting ONE file of the repository.
 {content}
 ```
 
-=== OTHER FILES INVOLVED IN THE TASK (context only; do not return them) ===
-{others}
-
 === CONSTRAINTS ===
 - Return the COMPLETE new content of `{path}` (not a diff), preserving unrelated code.
 - Do not add third-party dependencies, network access, or new test files.
 - Keep imports valid and the module free of syntax errors.
 - Implement every acceptance criterion that this file participates in.
-- Write production-quality code. No comments that narrate your reasoning, restate the
-  specification, or contain meta-commentary ("wait", "let me", "note that we").
+- Write production-quality code. No comments that narrate your reasoning or restate the spec.
 {focus_line}
 Return JSON with keys: files (a list with exactly one object: {{"path": "{path}",
 "content": <complete file content>}}), notes (short implementation summary).
 """
 
-REVIEW_PROMPT = """\
+EDIT_REVIEW_PROMPT = """\
 You previously produced the implementation of `{path}` shown below. Re-read the strict
-specification and verify the file criterion by criterion, then return the corrected COMPLETE
-file content.
+specification and fix every gap criterion by criterion.
+
+You may only return MINIMAL exact find/replace edits. Each `find` must occur EXACTLY ONCE in the
+content below.
 
 === TASK ===
 {title}
@@ -80,11 +113,10 @@ file content.
 {content}
 ```
 
-Fix every gap (missing case, wrong boundary, missing error, wrong return type). If nothing
-needs fixing, return the same content unchanged.
+If nothing needs fixing, return an edit that makes a harmless documentation-only clarification.
 
-Return JSON with keys: files (a list with exactly one object for `{path}`), notes (what you
-corrected, or "no change needed").
+Return JSON with keys: edits (list of {{"path": "{path}", "find": "...", "replace": "..."}}),
+notes (what you corrected).
 """
 
 
@@ -98,6 +130,54 @@ class ReferenceResult:
     prompt: str
     notes: str = ""
     files: dict[str, str] = field(default_factory=dict)
+
+
+def _criteria_block(criteria: list[str]) -> str:
+    return "\n".join(f"- {c}" for c in criteria) or "- (none listed)"
+
+
+def _ask_for_edits(
+    client: LLMClient,
+    prompt: str,
+    path: str,
+    source: str,
+    seed: int | None,
+) -> tuple[str, GenResult[EditDraft]]:
+    """Ask for exact edits and return the edited file content."""
+
+    def validate(draft: EditDraft) -> None:
+        wrong = [edit.path for edit in draft.edits if edit.path != path]
+        if wrong:
+            raise ValueError(f"edits must target {path}; got {wrong}")
+        try:
+            updated = apply_text_edits(
+                source, [TextEdit(find=edit.find, replace=edit.replace) for edit in draft.edits]
+            )
+        except EditError as exc:
+            raise ValueError(str(exc)) from exc
+        try:
+            ast.parse(updated)
+        except SyntaxError as exc:
+            raise ValueError(
+                f"the edited file would not parse: {exc.msg} at line {exc.lineno}; "
+                "check the edited region for balanced parentheses or missing syntax"
+            ) from exc
+
+    result = generate_structured(
+        client,
+        prompt,
+        EditDraft,
+        validate=validate,
+        system=SYSTEM,
+        seed=seed,
+        temperature=0.1,
+        max_tokens=8192,
+        attempts=3,
+    )
+    updated = apply_text_edits(
+        source, [TextEdit(find=edit.find, replace=edit.replace) for edit in result.value.edits]
+    )
+    return updated, result
 
 
 def _ask_for_file(
@@ -115,7 +195,10 @@ def _ask_for_file(
         try:
             ast.parse(edit.content)
         except SyntaxError as exc:
-            raise ValueError(f"file {edit.path} does not parse: {exc.msg} at line {exc.lineno}") from exc
+            raise ValueError(
+                f"file {edit.path} does not parse: {exc.msg} at line {exc.lineno}; "
+                "the region around that line is corrupted — rewrite the complete file carefully"
+            ) from exc
 
     return generate_structured(
         client,
@@ -124,7 +207,7 @@ def _ask_for_file(
         validate=validate,
         system=SYSTEM,
         seed=seed,
-        temperature=0.15,
+        temperature=0.1,
         max_tokens=32768,
         attempts=2,
     )
@@ -142,7 +225,7 @@ def generate_reference(
     root = workspace.prepared_dir
     targets = task.target_files
     criteria = [c for c in (acceptance_criteria or []) if c.strip()]
-    criteria_block = "\n".join(f"- {c}" for c in criteria) or "- (none listed)"
+    criteria_block = _criteria_block(criteria)
 
     changes: dict[str, str] = {}
     notes: list[str] = []
@@ -150,52 +233,75 @@ def generate_reference(
     attempts = 0
     last_prompt = ""
 
+    def _merge(result) -> None:
+        nonlocal attempts
+        attempts += result.attempts
+        for key, value in result.llm.usage.items():
+            usage[key] = usage.get(key, 0) + value
+
     for path in targets:
         file_path = root / path
         if not file_path.exists():
             raise GenerationError(f"target file does not exist in the starter repository: {path}")
-        content = file_path.read_text(encoding="utf-8", errors="replace")
+        source = file_path.read_text(encoding="utf-8", errors="replace")
         others = [other for other in targets if other != path]
         focus_line = ""
         if others:
             focus_line = (
                 "- This file must interoperate with the other target files, which are being "
-                "rewritten separately: " + ", ".join(others) + "\n"
+                "modified separately: " + ", ".join(others) + "\n"
             )
-        prompt = FILE_PROMPT.format(
-            title=task.title,
-            spec=task.specifications.tier3,
-            criteria=criteria_block,
-            path=path,
-            content=content,
-            others=", ".join(others) or "(none)",
-            focus_line=focus_line,
-        )
-        result = _ask_for_file(client, prompt, path, seed)
-        new_content = result.value.files[0].content
-        notes.append(f"{path}: {result.value.notes}"[:400])
-        attempts += result.attempts
-        for key, value in result.llm.usage.items():
-            usage[key] = usage.get(key, 0) + value
-        last_prompt = prompt
 
-        if criteria:
-            review_prompt = REVIEW_PROMPT.format(
+        updated: str | None = None
+        try:
+            prompt = EDIT_PROMPT.format(
                 title=task.title,
                 spec=task.specifications.tier3,
                 criteria=criteria_block,
                 path=path,
-                content=new_content,
+                content=source,
+                focus_line=focus_line,
             )
-            reviewed = _ask_for_file(client, review_prompt, path, seed)
-            new_content = reviewed.value.files[0].content
-            notes.append(f"{path} review: {reviewed.value.notes}"[:400])
-            attempts += reviewed.attempts
-            for key, value in reviewed.llm.usage.items():
-                usage[key] = usage.get(key, 0) + value
-            last_prompt = review_prompt
+            updated, result = _ask_for_edits(client, prompt, path, source, seed)
+            _merge(result)
+            notes.append(f"{path}: {result.value.notes} (edit protocol)"[:400])
+            last_prompt = prompt
+        except GenerationError as exc:
+            notes.append(f"{path}: edit protocol failed ({exc}) — falling back to whole-file"[:500])
 
-        changes[path] = new_content
+        if updated is None:
+            prompt = FILE_PROMPT.format(
+                title=task.title,
+                spec=task.specifications.tier3,
+                criteria=criteria_block,
+                path=path,
+                content=source,
+                focus_line=focus_line,
+            )
+            result = _ask_for_file(client, prompt, path, seed)
+            updated = result.value.files[0].content
+            _merge(result)
+            notes.append(f"{path}: {result.value.notes} (whole-file fallback)"[:400])
+            last_prompt = prompt
+
+        if criteria:
+            try:
+                review_prompt = EDIT_REVIEW_PROMPT.format(
+                    title=task.title,
+                    spec=task.specifications.tier3,
+                    criteria=criteria_block,
+                    path=path,
+                    content=updated,
+                )
+                reviewed, review_result = _ask_for_edits(client, review_prompt, path, updated, seed)
+                _merge(review_result)
+                updated = reviewed
+                notes.append(f"{path} review: {review_result.value.notes}"[:400])
+                last_prompt = review_prompt
+            except GenerationError as exc:
+                notes.append(f"{path} review skipped: {exc}"[:300])
+
+        changes[path] = updated
 
     try:
         patch = build_patch(root, changes, work_dir)

@@ -1,0 +1,38 @@
+$ docker run --rm --name gk-5805489572a5 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets-eco__blinker/runs/reference:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0014/logs/.gk-out-fa560345:/gkout:rw gatekeeper-repo-pallets-eco__blinker-c3364059 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.745s
+--- stdout ---
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+_____________________ test_subscriber_count_exact_behavior _____________________
+
+    @pytest.mark.tier3
+    def test_subscriber_count_exact_behavior() -> None:
+        sig = Signal()
+    
+        def receiver_any(sender: t.Any) -> None:
+            pass
+    
+        def receiver_strong(sender: t.Any) -> None:
+            pass
+    
+        def receiver_weak(sender: t.Any) -> None:
+            pass
+    
+        assert sig.subscriber_count() == 0
+    
+        sig.connect(receiver_any, sender=ANY, weak=False)
+        sig.connect(receiver_strong, sender="s1", weak=False)
+        sig.connect(receiver_weak, sender="s1", weak=True)
+    
+>       assert sig.subscriber_count() == 3
+E       assert 1 == 3
+E        +  where 1 = subscriber_count()
+E        +    where subscriber_count = <blinker.base.Signal object at 0xffffa85f7190>.subscriber_count
+
+tests/test_gatekeeper.py:60: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_subscriber_count_exact_behavior - asser...
+1 failed, 2 passed in 0.02s
+
+--- stderr ---
+

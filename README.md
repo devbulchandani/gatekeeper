@@ -83,6 +83,7 @@ container, graded from its working-tree diff).
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env          # then set GEMINI_API_KEY and/or OPENROUTER_API_KEY
+                              # (re-copying .env.example over .env blanks your keys)
 
 # 1. ingest a repository (clone, pin, build image, record baseline)
 python cli.py ingest --repo https://github.com/pallets-eco/blinker

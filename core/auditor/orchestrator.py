@@ -138,14 +138,16 @@ def audit_task(
     )
     events.append(f"gate3 {gates.gate3_saboteur.status}")
 
-    if gates.gate1_reference.status == "passed" and gates.gate2_mutation.status == "passed":
+    if gates.gate1_reference.status in {"passed", "failed"}:
+        # Alignment evidence is cheap and explains why a rejected task failed: a contradictory
+        # hidden test is a specification/test defect, not an implementation defect.
         events.append("running gate4 (prompt/test alignment)")
         gates.gate4_alignment = run_gate4(settings, task, tests_text, log_dir)
         events.append(f"gate4 {gates.gate4_alignment.status}")
     else:
         gates.gate4_alignment.status = "inconclusive"
         gates.gate4_alignment.reasons = [
-            "not run: alignment audit only runs for tasks that already passed gates 1 and 2"
+            "not run: the reference patch violated the task policy, so there is no test suite to align"
         ]
 
     decision, rejection_reasons = certify(gates)

@@ -1,0 +1,63 @@
+$ docker run --rm --name gk-e59c593c2b8d --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets-eco__blinker/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0014/logs/.gk-out-8706c81f:/gkout:rw gatekeeper-repo-pallets-eco__blinker-c3364059 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.964s
+--- stdout ---
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____________________ test_signal_has_receiver_count_method _____________________
+
+    @pytest.mark.tier1
+    def test_signal_has_receiver_count_method() -> None:
+        sig = Signal()
+>       assert hasattr(sig, "subscriber_count")
+E       AssertionError: assert False
+E        +  where False = hasattr(<blinker.base.Signal object at 0xffff85937110>, 'subscriber_count')
+
+tests/test_gatekeeper.py:19: AssertionError
+__________________ test_subscriber_count_with_specific_sender __________________
+
+    @pytest.mark.tier2
+    def test_subscriber_count_with_specific_sender() -> None:
+        sig = Signal()
+    
+        def receiver_a(sender: t.Any) -> None:
+            pass
+    
+        def receiver_b(sender: t.Any) -> None:
+            pass
+    
+        sig.connect(receiver_a, sender="sender1")
+        sig.connect(receiver_b, sender="sender2")
+    
+>       assert sig.subscriber_count(sender="sender1") == 1
+               ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Signal' object has no attribute 'subscriber_count'
+
+tests/test_gatekeeper.py:36: AttributeError
+_____________________ test_subscriber_count_exact_behavior _____________________
+
+    @pytest.mark.tier3
+    def test_subscriber_count_exact_behavior() -> None:
+        sig = Signal()
+    
+        def receiver_any(sender: t.Any) -> None:
+            pass
+    
+        def receiver_strong(sender: t.Any) -> None:
+            pass
+    
+        def receiver_weak(sender: t.Any) -> None:
+            pass
+    
+>       assert sig.subscriber_count() == 0
+               ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Signal' object has no attribute 'subscriber_count'
+
+tests/test_gatekeeper.py:54: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_signal_has_receiver_count_method - Asse...
+FAILED tests/test_gatekeeper.py::test_subscriber_count_with_specific_sender
+FAILED tests/test_gatekeeper.py::test_subscriber_count_exact_behavior - Attri...
+3 failed in 0.02s
+
+--- stderr ---
+

@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0014",
+  "seed": 42,
+  "title": "Add a method to count connected receivers on a Signal",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets-eco/blinker",
+    "commit": "c3364059663df1ddce32799d6b1922af89a345f6",
+    "test_cmd": "pytest",
+    "slug": "pallets-eco__blinker"
+  },
+  "specifications": {
+    "tier1": "Add a method to the Signal class to easily get the count of currently connected receivers.",
+    "tier2": "Add a `subscriber_count()` method to the `Signal` class that returns the number of active, non-garbage-collected receivers currently connected to the signal. It should take an optional `sender` argument to count only receivers connected to a specific sender or `ANY`.",
+    "tier3": "Implement `subscriber_count(self, sender: t.Any = ANY) -> int` on the `Signal` class in `src/blinker/base.py`. This method should iterate over the relevant receivers for the given `sender` (taking into account weakly referenced receivers that may have been garbage collected, similar to `receivers_for`) and return the exact count of active connected receivers. When `sender` is `ANY`, it should count all active receivers across all senders (accounting for uniqueness). If no receivers are connected or all weak receivers are dead, it must return 0."
+  },
+  "target_files": [
+    "src/blinker/base.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-05T07:33:23+00:00"
+}
