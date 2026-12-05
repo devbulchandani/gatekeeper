@@ -140,8 +140,9 @@ pipx install .
 export GATEKEEPER_HOME=$HOME/.gatekeeper
 gatekeeper dashboard`}</Code>
             <p>
-              Open the dashboard, choose <strong>Get started free</strong>, and create an account. The
-              API key is shown once — copy it, then enter the dashboard.
+              Open the dashboard, choose <strong>Get started free</strong>, and create an account with an
+              email and a password (10+ characters). You are signed in immediately with an HttpOnly
+              session cookie; API keys for the CLI are created later in Settings.
             </p>
           </Section>
 
@@ -212,6 +213,10 @@ curl -s localhost:8000/api/auth/me -H "Authorization: Bearer gk_…"`}</Code>
                 [<Inline>campaign --repo URL --attempts N --target K</Inline>, "sampled generate+audit with a per-attempt report"],
                 [<Inline>inspect --task GK-XXXX</Inline>, "print stored artifacts"],
                 [<Inline>dashboard [--port 8000]</Inline>, "serve API + built dashboard"],
+                [
+                  <Inline>account list|create|set-password|create-key|delete</Inline>,
+                  "operator-side account management (no HTTP)",
+                ],
               ]}
             />
             <p>
@@ -223,9 +228,13 @@ curl -s localhost:8000/api/auth/me -H "Authorization: Bearer gk_…"`}</Code>
 
           <Section id="api" kicker="HTTP" title="API">
             <Code>{`GET  /api/health
-POST /api/auth/register          create account, key returned once
-GET  /api/auth/me                account + counts for the key
-POST /api/auth/rotate            new key, old invalidated
+POST /api/auth/signup            create account (password), starts a session
+POST /api/auth/login             email + password, starts a session
+POST /api/auth/logout            ends the session and clears the cookie
+GET  /api/auth/me                account + counts + auth method
+POST /api/auth/password          change password (revokes other sessions)
+GET|POST /api/auth/keys          list / create API keys
+DELETE /api/auth/keys/{id}       revoke one key
 GET  /api/admin/accounts         operator key only
 GET  /api/overview               counts + task summaries
 GET  /api/tasks/{id}[/audit|/tests|/patch|/logs]
@@ -315,6 +324,14 @@ datasets/         staging / accepted / rejected / evaluations / campaigns (+ use
                 [
                   "Blank page after signing in",
                   "The browser cached an older dashboard bundle. Reload once (the server now sends no-store for HTML). If it persists, open DevTools → Console and use “Sign in again” on the error screen.",
+                ],
+                [
+                  "“this account has no password yet”",
+                  "The account predates password login. On the server run `gatekeeper account set-password --email you@example.com` (or sign in with one of its API keys and set it in Settings).",
+                ],
+                [
+                  "“session expired — sign in again”",
+                  "Sessions last 30 days; changing the password revokes all other sessions. Sign in again.",
                 ],
                 [
                   "“no usable LLM client”",

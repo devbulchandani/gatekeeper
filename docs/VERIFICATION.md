@@ -367,11 +367,50 @@ Audit scratch files (`pytest` JSON reports) are now created under `.work/tmp` in
 bundles, so `datasets/` only ever contains final evidence and a running audit cannot race with tools
 that scan it.
 
+## Accounts, sessions and per-owner data
+
+Authentication is password-based with server-side sessions; API keys are separate, revocable
+credentials for the CLI. Passwords are hashed with `hashlib.scrypt`; session tokens and API keys are
+stored only as SHA-256 digests.
+
+```console
+$ curl -s -c jar.txt -X POST localhost:8000/api/auth/signup -H 'Content-Type: application/json' \
+       -d '{"email":"ada@example.com","password":"a strong password","name":"Ada"}'
+{"account":{"owner":"ada","has_password":true,...}}
+$ curl -s -b jar.txt localhost:8000/api/auth/me
+{"account":{"email":"ada@example.com",...},"counts":{...},"method":"session"}
+$ curl -s -X POST localhost:8000/api/auth/login -H 'Content-Type: application/json' \
+       -d '{"email":"ada@example.com","password":"wrong"}'
+{"detail":"invalid email or password"}          # 401
+$ curl -s -b jar.txt -X POST localhost:8000/api/auth/keys -H 'Content-Type: application/json' -d '{"label":"laptop"}'
+{"api_key":"gk_…","record":{"id":"…","prefix":"gk_…","label":"laptop"}}
+```
+
+Verified behaviours (unit: `tests/test_auth.py`; HTTP: `tests/test_api.py`):
+
+| Behaviour | Evidence |
+|---|---|
+| Password never stored | `auth.json` contains only `scrypt$n$r$p$salt$digest`; short passwords rejected |
+| Session cookie | `Set-Cookie: gk_session=…; HttpOnly; SameSite=lax; Path=/; Max-Age=2592000` |
+| Session lifecycle | logout deletes the server-side session; `/api/auth/me` then returns 401 |
+| Expiry | a session with a past `expires_at` no longer resolves (unit test) |
+| Password change | current password required; other sessions revoked, current one kept |
+| Login throttle | the 11th failed attempt for one email returns 429 |
+| API keys | created from a session, work as bearer, listed, revocable; revoked key → 401 |
+| Key precedence | an explicit bearer key wins over the cookie; invalid credentials always 401 |
+| Anonymous mode | missing credential + `GATEKEEPER_ALLOW_ANONYMOUS=1` → guest; invalid key still 401 |
+| Owner isolation | a new account sees `0` tasks while `demo` sees the shared 16 bundles |
+| Legacy migration | old single-key records load as a one-key account with no password; `gatekeeper account set-password` upgrades them |
+
+The whole browser flow was re-run over CDP in real Chrome: sign-in with password → dashboard →
+**Account & security** → create key (shown once) → change password → sign out → sign in with the new
+password, with no console errors.
+
 ## Test suite
 
 ```console
 $ python -m pytest tests -m "not docker"
-121 passed, 2 deselected in 2.48s
+132 passed, 2 deselected in 4.08s
 $ python -m pytest tests -m docker -q
 ..                                                                       [100%]
 ```
@@ -431,7 +470,8 @@ blocks Chrome's own sandbox init). Screenshots of every view are stored under `d
 | View | Screenshot | What it shows |
 |---|---|---|
 | Landing | `docs/assets/landing.png` | public page: hero, certified-bundle mock, four gates, install |
-| Account | `docs/assets/login.png` | create account / existing key, key-shown-once panel |
+| Sign in | `docs/assets/login.png` | sign in / create account / API-key tabs |
+| Settings | `docs/assets/account.png` | profile, password change, API keys with revoke |
 | Task Factory | `docs/assets/factory.png` | sidebar shell, 16 bundles, gate chips, mutation scores |
 | Auditor Inspector | `docs/assets/inspector.png` | GK-0009: four gate panels, 11 mutants with `killed_by`, saboteur checks, logs |
 | Specificity Curve | `docs/assets/specificity.png` | protocol switch, per-model curve, per-run steps/latency/tokens |

@@ -66,14 +66,12 @@ export function Shell({
   account,
   counts,
   onSignOut,
-  onRotate,
   children,
 }: {
   route: Route;
   account: Account;
   counts: Record<string, number> | null;
   onSignOut: () => void;
-  onRotate: () => void;
   children: ReactNode;
 }) {
   return (
@@ -88,7 +86,10 @@ export function Shell({
             </div>
           </div>
 
-          <div className="mx-5 mt-4 flex flex-col items-center rounded-3xl bg-white/10 px-4 py-5 text-center">
+          <a
+            href={hrefFor({ name: "account" })}
+            className="mx-5 mt-4 flex flex-col items-center rounded-3xl bg-white/10 px-4 py-5 text-center transition hover:bg-white/15"
+          >
             <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-brand-gold/70 bg-white/15 text-lg font-semibold text-white">
               {initials(account.name || account.email)}
             </div>
@@ -97,7 +98,7 @@ export function Shell({
             <div className="mt-2 rounded-pill bg-brand-gold/20 px-2.5 py-0.5 font-mono text-[10px] text-brand-gold">
               {account.owner}
             </div>
-          </div>
+          </a>
 
           <nav className="mt-6 space-y-1 px-3">
             {NAV.map((item) => {
@@ -150,12 +151,12 @@ export function Shell({
           <div className="mt-auto px-3 pb-4">
             <MapMark />
             <div className="flex items-center gap-2 px-2">
-              <button
-                onClick={onRotate}
-                className="flex-1 rounded-pill border border-white/20 px-3 py-1.5 text-[11px] text-white/70 transition hover:border-white/40 hover:text-white"
+              <a
+                href={hrefFor({ name: "account" })}
+                className="flex-1 rounded-pill border border-white/20 px-3 py-1.5 text-center text-[11px] text-white/70 transition hover:border-white/40 hover:text-white"
               >
-                Rotate key
-              </button>
+                Settings
+              </a>
               <button
                 onClick={onSignOut}
                 className="flex-1 rounded-pill border border-white/20 px-3 py-1.5 text-[11px] text-white/70 transition hover:border-white/40 hover:text-white"

@@ -4,6 +4,7 @@ export type Route =
   | { name: "landing" }
   | { name: "login" }
   | { name: "docs" }
+  | { name: "account" }
   | { name: "factory" }
   | { name: "portfolio" }
   | { name: "campaigns" }
@@ -16,6 +17,7 @@ export function parseRoute(hash: string): Route {
   if (parts.length === 0) return { name: "landing" };
   if (parts[0] === "login") return { name: "login" };
   if (parts[0] === "docs") return { name: "docs" };
+  if (parts[0] === "account") return { name: "account" };
   if (parts[0] === "factory") return { name: "factory" };
   if (parts[0] === "curve") return { name: "portfolio" };
   if (parts[0] === "campaigns") return { name: "campaigns" };
@@ -34,6 +36,8 @@ export function hrefFor(route: Route): string {
       return "#/login";
     case "docs":
       return "#/docs";
+    case "account":
+      return "#/account";
     case "factory":
       return "#/factory";
     case "portfolio":
@@ -61,7 +65,14 @@ export function useRoute(): Route {
   return route;
 }
 
-export const APP_ROUTES: Route["name"][] = ["factory", "portfolio", "campaigns", "inspector", "specificity"];
+export const APP_ROUTES: Route["name"][] = [
+  "factory",
+  "portfolio",
+  "campaigns",
+  "inspector",
+  "specificity",
+  "account",
+];
 
 export function isAppRoute(route: Route): boolean {
   return APP_ROUTES.includes(route.name);

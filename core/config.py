@@ -78,6 +78,7 @@ class Settings:
     users_root: Path = field(default_factory=lambda: Path.cwd() / "datasets" / "users")
     admin_key: str = field(repr=False, default="")
     allow_anonymous: bool = False
+    cookie_secure: bool = False
 
     # -- convenience paths ---------------------------------------------------
     @property
@@ -144,6 +145,7 @@ class Settings:
             users_root=Path(_env("GATEKEEPER_USERS_ROOT") or datasets_dir / "users"),
             admin_key=_env("GATEKEEPER_ADMIN_KEY"),
             allow_anonymous=_env("GATEKEEPER_ALLOW_ANONYMOUS").lower() in {"1", "true", "yes"},
+            cookie_secure=_env("GATEKEEPER_COOKIE_SECURE").lower() in {"1", "true", "yes"},
         )
 
 

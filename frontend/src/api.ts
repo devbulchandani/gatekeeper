@@ -9,12 +9,22 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const headers: Record<string, string> = { Accept: "application/json" };
+function authHeaders(): Record<string, string> {
+  // Explicit API keys win over the session cookie on the server; the cookie is sent automatically.
   const key = keyStore.get();
-  if (key) headers.Authorization = `Bearer ${key}`;
+  return key ? { Authorization: `Bearer ${key}` } : {};
+}
+
+function handleUnauthorized(path: string, status: number) {
+  if (status !== 401) return;
+  if (path.startsWith("/api/auth/")) return;
+  window.dispatchEvent(new CustomEvent("gk:unauthorized"));
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers: Record<string, string> = { Accept: "application/json", ...authHeaders() };
   if (init?.body) headers["Content-Type"] = "application/json";
-  const response = await fetch(path, { headers, ...init });
+  const response = await fetch(path, { ...init, headers, credentials: "same-origin" });
   if (!response.ok) {
     let detail = response.statusText;
     try {
@@ -23,29 +33,51 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       /* keep statusText */
     }
+    handleUnauthorized(path, response.status);
     throw new ApiError(response.status, detail);
   }
   return (await response.json()) as T;
 }
 
 async function requestText(path: string): Promise<string> {
-  const headers: Record<string, string> = { Accept: "text/plain" };
-  const key = keyStore.get();
-  if (key) headers.Authorization = `Bearer ${key}`;
-  const response = await fetch(path, { headers });
-  if (!response.ok) throw new ApiError(response.status, response.statusText);
+  const response = await fetch(path, {
+    headers: { Accept: "text/plain", ...authHeaders() },
+    credentials: "same-origin",
+  });
+  if (!response.ok) {
+    handleUnauthorized(path, response.status);
+    throw new ApiError(response.status, response.statusText);
+  }
   return response.text();
 }
 
 export const api = {
   health: () => request<{ status: string }>("/api/health"),
-  register: (email: string, name: string) =>
-    request<{ account: import("./types").Account; api_key: string }>("/api/auth/register", {
+  signup: (email: string, password: string, name: string) =>
+    request<{ account: import("./types").Account }>("/api/auth/signup", {
       method: "POST",
-      body: JSON.stringify({ email, name }),
+      body: JSON.stringify({ email, password, name }),
     }),
+  login: (email: string, password: string) =>
+    request<{ account: import("./types").Account }>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+  logout: () => request<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
   me: () => request<import("./types").Me>("/api/auth/me"),
-  rotateKey: () => request<{ api_key: string }>("/api/auth/rotate", { method: "POST" }),
+  changePassword: (newPassword: string, currentPassword?: string) =>
+    request<{ ok: boolean }>("/api/auth/password", {
+      method: "POST",
+      body: JSON.stringify({ new_password: newPassword, current_password: currentPassword ?? null }),
+    }),
+  listKeys: () => request<import("./types").ApiKeyRecord[]>("/api/auth/keys"),
+  createKey: (label: string) =>
+    request<{ api_key: string; record: import("./types").ApiKeyRecord }>("/api/auth/keys", {
+      method: "POST",
+      body: JSON.stringify({ label }),
+    }),
+  revokeKey: (id: string) =>
+    request<{ ok: boolean }>(`/api/auth/keys/${encodeURIComponent(id)}`, { method: "DELETE" }),
   overview: () => request<import("./types").Overview>("/api/overview"),
   task: (id: string) => request<import("./types").TaskDetail>(`/api/tasks/${encodeURIComponent(id)}`),
   audit: (id: string) => request<import("./types").Audit>(`/api/tasks/${encodeURIComponent(id)}/audit`),

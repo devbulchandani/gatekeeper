@@ -16,7 +16,7 @@ import os
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
@@ -24,7 +24,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from core.auditor.orchestrator import AuditError, audit_task
-from core.auth import Account, AuthError, AuthStore
+from core.auth import (
+    COOKIE_NAME,
+    SESSION_TTL_DAYS,
+    Account,
+    AuthError,
+    AuthStore,
+)
 from core.config import Settings, get_settings
 from core.evaluator.runner import evaluate_task
 from core.generator.pipeline import PipelineError, generate_task
@@ -66,31 +72,43 @@ def auth_store_dep(settings: Settings = Depends(settings_dep)) -> AuthStore:
 
 
 def current_account(
+    request: Request,
     settings: Settings = Depends(settings_dep),
     auth: AuthStore = Depends(auth_store_dep),
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+    session_cookie: str | None = Cookie(default=None, alias=COOKIE_NAME),
 ) -> Account:
-    """Resolve the bearer key to an account; anonymous access only if explicitly allowed."""
+    """Resolve credentials: explicit bearer key, then session cookie, then opt-in anonymous guest."""
     token = credentials.credentials if credentials else None
     if token:
         # A presented-but-invalid key is always rejected, even on an anonymous demo instance:
         # silently downgrading it to the guest account would make revocation look broken.
-        account = auth.authenticate(token)
+        account = auth.authenticate_key(token)
         if account is None:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="invalid or revoked API key",
                 headers={"WWW-Authenticate": "Bearer"},
             )
+        request.state.auth_method = "api_key"
         return account
+    if session_cookie:
+        account = auth.resolve_session(session_cookie)
+        if account is not None:
+            request.state.auth_method = "session"
+            return account
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="session expired — sign in again",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     if settings.allow_anonymous:
+        request.state.auth_method = "anonymous"
         return Account(
             id="anonymous",
             email="anonymous@local",
             name="Guest",
             owner="demo",
-            key_hash="",
-            key_prefix="",
             created_at="",
         )
     raise HTTPException(
@@ -208,35 +226,180 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "gatekeeper"}
 
 
-class RegisterRequest(BaseModel):
+class SignupRequest(BaseModel):
     email: str = Field(min_length=3, max_length=200)
+    password: str = Field(min_length=1, max_length=200)
     name: str = Field(default="", max_length=80)
 
 
-@app.post("/api/auth/register", status_code=201)
-def register(request: RegisterRequest, auth: AuthStore = Depends(auth_store_dep)) -> dict[str, Any]:
+class LoginRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=200)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class PasswordRequest(BaseModel):
+    new_password: str = Field(min_length=1, max_length=200)
+    current_password: str | None = None
+
+
+class ApiKeyRequest(BaseModel):
+    label: str = Field(default="cli", max_length=40)
+
+
+class LoginLimiter:
+    """Bounded in-process throttle for password attempts (per IP + email)."""
+
+    WINDOW_SECONDS = 900
+    MAX_FAILURES = 10
+
+    def __init__(self) -> None:
+        self.failures: dict[str, list[float]] = {}
+
+    def _key(self, request: Request, email: str) -> str:
+        host = request.client.host if request.client else "unknown"
+        return f"{host}|{email.strip().lower()}"
+
+    def check(self, request: Request, email: str) -> None:
+        import time
+
+        key = self._key(request, email)
+        cutoff = time.monotonic() - self.WINDOW_SECONDS
+        recent = [stamp for stamp in self.failures.get(key, []) if stamp > cutoff]
+        self.failures[key] = recent
+        if len(recent) >= self.MAX_FAILURES:
+            raise HTTPException(
+                status_code=429,
+                detail="too many failed sign-in attempts — try again later",
+                headers={"Retry-After": str(self.WINDOW_SECONDS)},
+            )
+
+    def record_failure(self, request: Request, email: str) -> None:
+        import time
+
+        self.failures.setdefault(self._key(request, email), []).append(time.monotonic())
+
+    def reset(self, request: Request, email: str) -> None:
+        self.failures.pop(self._key(request, email), None)
+
+
+login_limiter = LoginLimiter()
+
+
+def _set_session_cookie(response: Response, token: str, settings: Settings) -> None:
+    response.set_cookie(
+        key=COOKIE_NAME,
+        value=token,
+        max_age=SESSION_TTL_DAYS * 24 * 3600,
+        httponly=True,
+        samesite="lax",
+        secure=settings.cookie_secure,
+        path="/",
+    )
+
+
+@app.post("/api/auth/signup", status_code=201)
+@app.post("/api/auth/register", status_code=201, include_in_schema=False)
+def signup(
+    request: SignupRequest,
+    response: Response,
+    settings: Settings = Depends(settings_dep),
+    auth: AuthStore = Depends(auth_store_dep),
+) -> dict[str, Any]:
     try:
-        account, key = auth.register(request.email, request.name)
+        account = auth.register(request.email, request.password, request.name)
     except AuthError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return {"account": account.public(), "api_key": key}
+    token = auth.create_session(account)
+    _set_session_cookie(response, token, settings)
+    return {"account": account.public()}
+
+
+@app.post("/api/auth/login")
+def login(
+    request: LoginRequest,
+    response: Response,
+    http_request: Request,
+    settings: Settings = Depends(settings_dep),
+    auth: AuthStore = Depends(auth_store_dep),
+) -> dict[str, Any]:
+    login_limiter.check(http_request, request.email)
+    try:
+        account = auth.check_password(request.email, request.password)
+    except AuthError as exc:
+        login_limiter.record_failure(http_request, request.email)
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    login_limiter.reset(http_request, request.email)
+    token = auth.create_session(account)
+    _set_session_cookie(response, token, settings)
+    return {"account": account.public()}
+
+
+@app.post("/api/auth/logout")
+def logout(
+    response: Response,
+    auth: AuthStore = Depends(auth_store_dep),
+    session_cookie: str | None = Cookie(default=None, alias=COOKIE_NAME),
+) -> dict[str, bool]:
+    auth.delete_session(session_cookie)
+    response.delete_cookie(COOKIE_NAME, path="/")
+    return {"ok": True}
 
 
 @app.get("/api/auth/me")
-def me(account: Account = Depends(current_account), store: TaskStore = Depends(store_dep)) -> dict[str, Any]:
-    counts = store.counts()
-    return {"account": account.public(), "counts": counts, "owner": store.owner}
+def me(
+    request: Request,
+    account: Account = Depends(current_account),
+    store: TaskStore = Depends(store_dep),
+) -> dict[str, Any]:
+    method = getattr(request.state, "auth_method", "unknown")
+    return {"account": account.public(), "counts": store.counts(), "owner": store.owner, "method": method}
 
 
-@app.post("/api/auth/rotate")
-def rotate_key(
-    account: Account = Depends(current_account), auth: AuthStore = Depends(auth_store_dep)
-) -> dict[str, str]:
+@app.post("/api/auth/password")
+def change_password(
+    request: PasswordRequest,
+    account: Account = Depends(current_account),
+    auth: AuthStore = Depends(auth_store_dep),
+    session_cookie: str | None = Cookie(default=None, alias=COOKIE_NAME),
+) -> dict[str, bool]:
+    if account.is_admin:
+        raise HTTPException(status_code=400, detail="the operator account is configured by environment")
     try:
-        key = auth.rotate(account)
+        auth.set_password(account.id, request.new_password, request.current_password)
     except AuthError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return {"api_key": key}
+    auth.delete_account_sessions(account.id, keep_token=session_cookie)
+    return {"ok": True}
+
+
+@app.get("/api/auth/keys")
+def list_keys(account: Account = Depends(current_account), auth: AuthStore = Depends(auth_store_dep)) -> list[dict[str, Any]]:
+    if account.is_admin:
+        return []
+    fresh = auth.get(account.id)
+    return [record.public() for record in (fresh.keys if fresh else [])]
+
+
+@app.post("/api/auth/keys", status_code=201)
+def create_key(
+    request: ApiKeyRequest,
+    account: Account = Depends(current_account),
+    auth: AuthStore = Depends(auth_store_dep),
+) -> dict[str, Any]:
+    if account.is_admin:
+        raise HTTPException(status_code=400, detail="the operator key comes from the environment")
+    record, key = auth.create_api_key(account.id, request.label)
+    return {"api_key": key, "record": record.public()}
+
+
+@app.delete("/api/auth/keys/{key_id}")
+def delete_key(
+    key_id: str, account: Account = Depends(current_account), auth: AuthStore = Depends(auth_store_dep)
+) -> dict[str, bool]:
+    if account.is_admin:
+        raise HTTPException(status_code=400, detail="the operator key comes from the environment")
+    auth.revoke_api_key(account.id, key_id)
+    return {"ok": True}
 
 
 @app.get("/api/admin/accounts")

@@ -22,6 +22,10 @@ survive are certified.
 |---|---|
 | ![Portfolio](docs/assets/portfolio.png) | ![Campaigns](docs/assets/campaigns.png) |
 
+| Sign in | Account & security |
+|---|---|
+| ![Sign in](docs/assets/login.png) | ![Settings](docs/assets/account.png) |
+
 Full documentation ships with the app at **`#/docs`** (and is linked from the landing page, the
 account screen and the sidebar):
 
@@ -118,24 +122,38 @@ The wheel ships the CLI and API. The dashboard is a static build: use the Docker
 once with `cd frontend && pnpm install && pnpm run build` (the backend serves `frontend/dist`, or the
 directory named by `GATEKEEPER_WEB_DIST`).
 
-### Accounts and API keys
+### Accounts, sessions and API keys
 
-Every account owns an API key and its own namespace under `datasets/users/<owner>/`; the shared
-example data stays at the top of `datasets/` under the owner name `demo`.
+Every account has a password, an HttpOnly session cookie and any number of API keys. Data is scoped
+per account under `datasets/users/<owner>/`; the shared example bundles stay at the top of
+`datasets/` under the owner name `demo`.
 
-1. Open the dashboard → **Get started free** → enter an email.
-2. The key is shown **once** and stored only as a SHA-256 hash; rotate it any time in the sidebar.
-3. The dashboard sends `Authorization: Bearer <key>`; no cookies, no server-side sessions.
-4. `GATEKEEPER_ADMIN_KEY` authenticates as the operator (owner `demo`; lists accounts).
-5. `GATEKEEPER_ALLOW_ANONYMOUS=1` resolves a *missing* key to the shared demo data (handy locally,
-   off by default). A presented-but-invalid or rotated key is always rejected.
+1. **Sign up** with an email and a password (10+ characters). You are signed in immediately.
+2. **Sessions** are opaque tokens stored hashed with a 30-day expiry, delivered in an
+   `HttpOnly, SameSite=Lax` cookie — no token is readable from JavaScript. Logout deletes the
+   server-side session; changing the password revokes every other session.
+3. **API keys** are created in **Settings → API keys**, shown once, labelled and revocable
+   individually. Use them as `Authorization: Bearer <key>` for the CLI and scripts.
+4. **Login throttle**: 10 failed attempts per IP+email per 15 minutes → `429`.
+5. `GATEKEEPER_ADMIN_KEY` authenticates as the operator (owner `demo`; lists accounts).
+6. `GATEKEEPER_ALLOW_ANONYMOUS=1` resolves a *missing* credential to the shared demo data (local
+   demo only, off by default). A presented-but-invalid key is always rejected.
+
+Passwords are hashed with `hashlib.scrypt` (per-account salt); keys with SHA-256. Accounts created
+before password login can be upgraded on the server:
+
+```bash
+gatekeeper account set-password --email you@example.com
+gatekeeper account list
+```
 
 ```console
-$ curl -s -X POST localhost:8000/api/auth/register -H 'Content-Type: application/json' \
-       -d '{"email":"ada@example.com","name":"Ada"}'
-{"account":{"owner":"ada", ...}, "api_key":"gk_…"}
-$ curl -s localhost:8000/api/auth/me -H "Authorization: Bearer gk_…"
-{"account":{"email":"ada@example.com", ...}, "counts":{"accepted":0,"rejected":0,"staging":0}}
+$ curl -s -c jar.txt -X POST localhost:8000/api/auth/signup \
+       -H 'Content-Type: application/json' \
+       -d '{"email":"ada@example.com","password":"a strong password","name":"Ada"}'
+{"account":{"owner":"ada", ...}}
+$ curl -s -b jar.txt localhost:8000/api/auth/me
+{"account":{"email":"ada@example.com", ...}, "counts":{...}, "method":"session"}
 ```
 
 ### CLI reference
@@ -148,6 +166,7 @@ $ curl -s localhost:8000/api/auth/me -H "Authorization: Bearer gk_…"
 | `evaluate --task GK-XXXX --models a,b [--protocol agent]` | tier1/2/3 model runs |
 | `campaign --repo URL --attempts N --target K` | repeated generate+audit with a per-attempt report |
 | `dashboard [--port 8000]` | serve API + built dashboard |
+| `account list\|create\|set-password\|create-key\|delete` | operator-side account management |
 | `inspect --task GK-XXXX` | print stored artifacts |
 
 Exit codes: `0` success/accepted, `1` rejected (the run itself succeeded), `2` operational error.
@@ -204,7 +223,8 @@ accepts a filesystem path.
 | `LLM_JUDGE_MODEL` | Gate 4 judge (defaults to `LLM_MODEL`) |
 | `GEMINI_API_KEY`, `OPENROUTER_API_KEY` | provider credentials (never committed) |
 | `GATEKEEPER_ADMIN_KEY` | operator key; authenticates as owner `demo` |
-| `GATEKEEPER_ALLOW_ANONYMOUS` | `1` lets a missing key see the shared demo data |
+| `GATEKEEPER_ALLOW_ANONYMOUS` | `1` lets a missing credential see the shared demo data |
+| `GATEKEEPER_COOKIE_SECURE` | `1` adds the `Secure` flag to the session cookie (HTTPS deployments) |
 | `GATEKEEPER_HOME` | data root for a pip install (datasets, var, `.work`) |
 | `GATEKEEPER_WEB_DIST` | where the built dashboard lives |
 | `MUTATION_THRESHOLD` | Gate 2 pass threshold (default `85`) |

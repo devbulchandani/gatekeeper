@@ -199,41 +199,148 @@ def test_auth_required_when_anonymous_disabled(strict_client) -> None:
     assert "WWW-Authenticate" in response.headers
 
 
-def test_register_returns_key_and_me_works(strict_client) -> None:
-    registered = strict_client.post("/api/auth/register", json={"email": "ada@example.com", "name": "Ada"})
-    assert registered.status_code == 201
-    payload = registered.json()
-    key = payload["api_key"]
-    assert key.startswith("gk_")
-    assert payload["account"]["owner"] == "ada"
+def test_invalid_key_is_rejected_even_with_anonymous_enabled(client) -> None:
+    response = client.get("/api/overview", headers={"Authorization": "Bearer gk_revoked"})
+    assert response.status_code == 401
 
-    me = strict_client.get("/api/auth/me", headers={"Authorization": f"Bearer {key}"})
+
+def test_signup_sets_httponly_session_cookie(strict_client) -> None:
+    response = strict_client.post(
+        "/api/auth/signup",
+        json={"email": "ada@example.com", "password": "a strong password", "name": "Ada"},
+    )
+    assert response.status_code == 201
+    assert response.json()["account"]["owner"] == "ada"
+    assert response.json()["account"]["has_password"] is True
+    cookie = response.headers.get("set-cookie", "")
+    assert "gk_session=" in cookie
+    assert "HttpOnly" in cookie
+    assert "SameSite=lax" in cookie
+
+    me = strict_client.get("/api/auth/me")
     assert me.status_code == 200
     body = me.json()
     assert body["account"]["email"] == "ada@example.com"
-    assert body["owner"] == "ada"
+    assert body["method"] == "session"
     assert body["counts"] == {"accepted": 0, "rejected": 0, "staging": 0}
 
 
-def test_duplicate_registration_is_rejected(strict_client) -> None:
-    strict_client.post("/api/auth/register", json={"email": "ada@example.com"})
-    again = strict_client.post("/api/auth/register", json={"email": "ada@example.com"})
-    assert again.status_code == 400
+def test_signup_rejects_weak_password_and_duplicates(strict_client) -> None:
+    weak = strict_client.post("/api/auth/signup", json={"email": "a@example.com", "password": "short"})
+    assert weak.status_code == 400
+    strict_client.post("/api/auth/signup", json={"email": "a@example.com", "password": "a strong password"})
+    duplicate = strict_client.post(
+        "/api/auth/signup", json={"email": "a@example.com", "password": "another strong pass"}
+    )
+    assert duplicate.status_code == 400
+
+
+def test_login_and_wrong_password(strict_client) -> None:
+    strict_client.post(
+        "/api/auth/signup",
+        json={"email": "ada@example.com", "password": "a strong password"},
+    )
+    strict_client.post("/api/auth/logout")
+    bad = strict_client.post(
+        "/api/auth/login", json={"email": "ada@example.com", "password": "wrong password"}
+    )
+    assert bad.status_code == 401
+    assert "invalid email or password" in bad.json()["detail"]
+    good = strict_client.post(
+        "/api/auth/login", json={"email": "ada@example.com", "password": "a strong password"}
+    )
+    assert good.status_code == 200
+    assert strict_client.get("/api/auth/me").status_code == 200
+
+
+def test_login_is_rate_limited(strict_client) -> None:
+    strict_client.post(
+        "/api/auth/signup",
+        json={"email": "limit@example.com", "password": "a strong password"},
+    )
+    strict_client.post("/api/auth/logout")
+    statuses = []
+    for _ in range(11):
+        statuses.append(
+            strict_client.post(
+                "/api/auth/login", json={"email": "limit@example.com", "password": "wrong password"}
+            ).status_code
+        )
+    assert statuses[-1] == 429
+
+
+def test_logout_ends_the_session(strict_client) -> None:
+    strict_client.post(
+        "/api/auth/signup", json={"email": "ada@example.com", "password": "a strong password"}
+    )
+    assert strict_client.get("/api/auth/me").status_code == 200
+    strict_client.post("/api/auth/logout")
+    assert strict_client.get("/api/auth/me").status_code == 401
+
+
+def test_api_keys_created_from_session_and_revocable(strict_client) -> None:
+    strict_client.post(
+        "/api/auth/signup", json={"email": "ada@example.com", "password": "a strong password"}
+    )
+    created = strict_client.post("/api/auth/keys", json={"label": "ci"})
+    assert created.status_code == 201
+    key = created.json()["api_key"]
+    record_id = created.json()["record"]["id"]
+    assert key.startswith("gk_")
+
+    listed = strict_client.get("/api/auth/keys").json()
+    assert [entry["label"] for entry in listed] == ["ci"]
+
+    as_key = strict_client.get("/api/auth/me", headers={"Authorization": f"Bearer {key}"})
+    assert as_key.status_code == 200
+    assert as_key.json()["method"] == "api_key"
+
+    assert strict_client.delete(f"/api/auth/keys/{record_id}").status_code == 200
+    revoked = strict_client.get("/api/auth/me", headers={"Authorization": f"Bearer {key}"})
+    assert revoked.status_code == 401
+
+
+def test_password_change_requires_current_and_revokes_other_sessions(strict_client) -> None:
+    strict_client.post(
+        "/api/auth/signup", json={"email": "ada@example.com", "password": "a strong password"}
+    )
+    other = TestClient(strict_client.app)
+    other.post("/api/auth/login", json={"email": "ada@example.com", "password": "a strong password"})
+    assert other.get("/api/auth/me").status_code == 200
+
+    wrong = strict_client.post(
+        "/api/auth/password",
+        json={"current_password": "nope", "new_password": "the next password"},
+    )
+    assert wrong.status_code == 400
+
+    changed = strict_client.post(
+        "/api/auth/password",
+        json={"current_password": "a strong password", "new_password": "the next password"},
+    )
+    assert changed.status_code == 200
+    assert strict_client.get("/api/auth/me").status_code == 200  # current session kept
+    assert other.get("/api/auth/me").status_code == 401  # other sessions revoked
+
+    strict_client.post("/api/auth/logout")
+    old = strict_client.post(
+        "/api/auth/login", json={"email": "ada@example.com", "password": "a strong password"}
+    )
+    assert old.status_code == 401
+    new = strict_client.post(
+        "/api/auth/login", json={"email": "ada@example.com", "password": "the next password"}
+    )
+    assert new.status_code == 200
 
 
 def test_admin_key_lists_accounts(strict_client) -> None:
-    strict_client.post("/api/auth/register", json={"email": "ada@example.com"})
-    response = strict_client.get("/api/admin/accounts", headers={"Authorization": "Bearer test-admin-key"})
+    strict_client.post(
+        "/api/auth/signup", json={"email": "ada@example.com", "password": "a strong password"}
+    )
+    # A fresh client has no session cookie, so the bearer operator key is what authenticates.
+    operator = TestClient(strict_client.app)
+    response = operator.get("/api/admin/accounts", headers={"Authorization": "Bearer test-admin-key"})
     assert response.status_code == 200
     assert [entry["email"] for entry in response.json()] == ["ada@example.com"]
-    denied = strict_client.get("/api/admin/accounts", headers={"Authorization": "Bearer gk_invalid"})
+    denied = operator.get("/api/admin/accounts", headers={"Authorization": "Bearer gk_invalid"})
     assert denied.status_code == 401
-
-
-def test_rotate_invalidates_old_key(strict_client) -> None:
-    key = strict_client.post("/api/auth/register", json={"email": "ada@example.com"}).json()["api_key"]
-    rotated = strict_client.post("/api/auth/rotate", headers={"Authorization": f"Bearer {key}"})
-    assert rotated.status_code == 200
-    new_key = rotated.json()["api_key"]
-    assert strict_client.get("/api/auth/me", headers={"Authorization": f"Bearer {key}"}).status_code == 401
-    assert strict_client.get("/api/auth/me", headers={"Authorization": f"Bearer {new_key}"}).status_code == 200

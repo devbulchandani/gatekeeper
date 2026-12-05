@@ -167,6 +167,77 @@ def cmd_campaign(args: argparse.Namespace) -> int:
     return 0 if report.accepted >= report.target_accepted else 1
 
 
+def cmd_account(args: argparse.Namespace) -> int:
+    """Operator-side account management (runs on the server, no HTTP)."""
+    import getpass
+
+    from core.auth import AuthError, AuthStore
+
+    settings = get_settings()
+    settings.ensure_dirs()
+    auth = AuthStore(settings)
+
+    if args.action == "list":
+        accounts = auth.list_accounts()
+        if not accounts:
+            print("no accounts yet")
+            return 0
+        print(f"{'EMAIL':38s} {'OWNER':16s} {'PASSWORD':9s} KEYS")
+        for account in accounts:
+            print(
+                f"{account.email:38s} {account.owner:16s} "
+                f"{'set' if account.has_password else 'none':9s} {len(account.keys)}"
+            )
+        return 0
+
+    if args.action == "create":
+        password = args.password or getpass.getpass("Password: ")
+        try:
+            account = auth.register(args.email, password, args.name or "")
+        except AuthError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        print(f"created {account.email} (owner {account.owner})")
+        return 0
+
+    if args.action == "set-password":
+        account = auth.get_by_email(args.email)
+        if account is None:
+            print(f"error: no account for {args.email}", file=sys.stderr)
+            return 2
+        password = args.password or getpass.getpass("New password: ")
+        try:
+            auth.set_password(account.id, password)
+        except AuthError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        print(f"password updated for {account.email}; other sessions were revoked")
+        return 0
+
+    if args.action == "create-key":
+        account = auth.get_by_email(args.email)
+        if account is None:
+            print(f"error: no account for {args.email}", file=sys.stderr)
+            return 2
+        record, key = auth.create_api_key(account.id, args.label or "cli")
+        print(f"key {record.id} ({record.label}) for {account.email}:")
+        print(key)
+        print("copy it now — it is not stored in plaintext")
+        return 0
+
+    if args.action == "delete":
+        account = auth.get_by_email(args.email)
+        if account is None:
+            print(f"error: no account for {args.email}", file=sys.stderr)
+            return 2
+        auth.delete(account.id)
+        print(f"deleted {account.email} (its data directory is left in place)")
+        return 0
+
+    print(f"unknown action {args.action}", file=sys.stderr)
+    return 2
+
+
 def cmd_dashboard(args: argparse.Namespace) -> int:
     """Serve the API and the built dashboard."""
     import uvicorn
@@ -253,6 +324,14 @@ def build_parser() -> argparse.ArgumentParser:
     campaign.add_argument("--stop-on-error", action="store_true",
                           help="stop the campaign on an operational error instead of continuing")
     campaign.set_defaults(func=cmd_campaign)
+
+    account = sub.add_parser("account", help="operator-side account management")
+    account.add_argument("action", choices=["list", "create", "set-password", "create-key", "delete"])
+    account.add_argument("--email", default="")
+    account.add_argument("--password", default="")
+    account.add_argument("--name", default="")
+    account.add_argument("--label", default="cli")
+    account.set_defaults(func=cmd_account)
 
     dashboard = sub.add_parser("dashboard", help="serve the API and dashboard (requires frontend/dist)")
     dashboard.add_argument("--host", default="127.0.0.1")

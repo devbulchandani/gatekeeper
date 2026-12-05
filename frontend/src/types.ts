@@ -256,13 +256,22 @@ export interface Account {
   email: string;
   name: string;
   owner: string;
-  key_prefix: string;
   created_at: string;
   is_admin: boolean;
+  has_password: boolean;
+  key_count: number;
+}
+
+export interface ApiKeyRecord {
+  id: string;
+  prefix: string;
+  label: string;
+  created_at: string;
 }
 
 export interface Me {
   account: Account;
   counts: Record<string, number>;
   owner: string;
+  method: string;
 }

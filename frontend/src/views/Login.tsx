@@ -2,7 +2,9 @@ import { useState } from "react";
 import { hrefFor } from "../router";
 import type { useSession } from "../session";
 
-type Mode = "create" | "key";
+type Mode = "login" | "signup" | "key";
+
+const PASSWORD_HINT = "At least 10 characters.";
 
 export function Login({
   session,
@@ -11,73 +13,70 @@ export function Login({
   session: ReturnType<typeof useSession>;
   onDone: () => void;
 }) {
-  const [mode, setMode] = useState<Mode>("create");
+  const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [key, setKey] = useState("");
-  const [issuedKey, setIssuedKey] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
 
-  const submitCreate = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    const result = await session.register(email.trim(), name.trim());
-    setBusy(false);
+  const finish = (result: { ok: true } | { error: string }) => {
     if ("error" in result) {
       setError(result.error);
-      return;
+      return false;
     }
-    setIssuedKey(result.key);
-    const ok = await session.signIn(result.key);
-    if (!ok) setError("account created, but the key could not be verified");
+    onDone();
+    return true;
   };
 
-  const submitKey = async (event: React.FormEvent) => {
+  const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    setBusy(true);
     setError("");
-    const ok = await session.signIn(key);
-    setBusy(false);
-    if (ok) onDone();
-    else setError("That key was not accepted.");
-  };
-
-  const copyKey = async () => {
+    setBusy(true);
     try {
-      await navigator.clipboard.writeText(issuedKey);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setError("copy failed — select the key manually");
+      if (mode === "login") {
+        finish(await session.signIn(email, password));
+      } else if (mode === "signup") {
+        if (password !== confirm) {
+          setError("Passwords do not match.");
+          return;
+        }
+        finish(await session.signUp(email, password, name));
+      } else {
+        finish(await session.signInWithKey(key));
+      }
+    } finally {
+      setBusy(false);
     }
   };
+
+  const input =
+    "mt-1 w-full rounded-2xl border border-ink-600 bg-ink-700 px-4 py-2.5 text-sm text-paper outline-none transition focus:border-brand-sage";
 
   return (
     <div className="min-h-screen bg-brand-mint">
-      <div className="mx-auto grid min-h-screen max-w-[1180px] items-center gap-8 px-6 py-10 lg:grid-cols-[1fr_460px]">
+      <div className="mx-auto grid min-h-screen max-w-[1180px] items-center gap-8 px-6 py-10 lg:grid-cols-[1fr_470px]">
         <div className="hidden lg:block">
           <a href={hrefFor({ name: "landing" })} className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-brand-gold text-sm font-bold text-white">
-              GK
-            </span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-brand-gold text-sm font-bold text-white">GK</span>
             <span className="text-[13px] font-semibold tracking-[0.18em] text-paper">GATEKEEPER</span>
           </a>
           <h1 className="mt-8 max-w-md font-display text-[40px] leading-[1.08] text-brand-sage">
-            Your workspace, your evidence.
+            Sign in to your evidence.
           </h1>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted">
-            Every account gets its own namespace: tasks, audits, evaluations and campaigns are stored
-            under your owner directory and served only to your API key.
+            Accounts use a password and an HttpOnly session cookie. API keys are separate credentials
+            for the CLI and your scripts — create as many as you need, revoke any of them instantly.
           </p>
           <div className="mt-8 rounded-[28px] bg-brand-sage px-6 py-6 text-white shadow-sidebar">
-            <div className="text-[10px] font-semibold uppercase tracking-micro text-white/50">Why a key</div>
+            <div className="text-[10px] font-semibold uppercase tracking-micro text-white/50">How sessions work</div>
             <ul className="mt-3 space-y-2 text-xs text-white/80">
-              <li>· Keys are stored as SHA-256 hashes — the plaintext is shown once.</li>
-              <li>· Rotating a key invalidates the previous one immediately.</li>
-              <li>· The dashboard sends it as a bearer token; no cookies, no sessions.</li>
+              <li>· Passwords are hashed with scrypt; the plaintext is never stored.</li>
+              <li>· The session cookie is HttpOnly and SameSite=Lax — no token in JavaScript.</li>
+              <li>· Changing your password signs out every other session.</li>
+              <li>· API keys are shown once and stored only as SHA-256 hashes.</li>
             </ul>
           </div>
         </div>
@@ -86,8 +85,9 @@ export function Login({
           <div className="flex rounded-pill border border-ink-600 bg-ink-700 p-1 text-xs">
             {(
               [
-                ["create", "Create account"],
-                ["key", "I have a key"],
+                ["login", "Sign in"],
+                ["signup", "Create account"],
+                ["key", "API key"],
               ] as [Mode, string][]
             ).map(([value, label]) => (
               <button
@@ -105,66 +105,74 @@ export function Login({
             ))}
           </div>
 
-          {issuedKey ? (
-            <div className="mt-6">
-              <div className="rounded-2xl border border-brand-gold/40 bg-brand-gold/10 px-4 py-3">
-                <div className="micro-label text-[#9a7420]">Your API key — shown once</div>
-                <div className="mt-2 break-all rounded-xl bg-ink-800 px-3 py-2 font-mono text-[11px] text-paper">
-                  {issuedKey}
+          <form onSubmit={submit} className="mt-6 space-y-4">
+            {mode !== "key" ? (
+              <>
+                <div>
+                  <label className="micro-label" htmlFor="email">
+                    Email
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="you@example.com"
+                    className={input}
+                  />
                 </div>
-                <button onClick={copyKey} className="btn-ghost mt-3 w-full py-2 text-xs">
-                  {copied ? "Copied" : "Copy key"}
-                </button>
-              </div>
-              <p className="mt-3 text-[11px] leading-relaxed text-muted">
-                Store it somewhere safe. The dashboard already signed in with it; if you lose it, sign in
-                with the old key and use “Rotate key” in the sidebar.
-              </p>
-              <button onClick={onDone} className="btn-gold mt-4 w-full py-2.5">
-                Enter dashboard
-              </button>
-            </div>
-          ) : mode === "create" ? (
-            <form onSubmit={submitCreate} className="mt-6 space-y-4">
-              <div>
-                <label className="micro-label" htmlFor="email">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@example.com"
-                  className="mt-1 w-full rounded-2xl border border-ink-600 bg-ink-700 px-4 py-2.5 text-sm text-paper outline-none transition focus:border-brand-sage"
-                />
-              </div>
-              <div>
-                <label className="micro-label" htmlFor="name">
-                  Display name
-                </label>
-                <input
-                  id="name"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder="Ada Lovelace"
-                  className="mt-1 w-full rounded-2xl border border-ink-600 bg-ink-700 px-4 py-2.5 text-sm text-paper outline-none transition focus:border-brand-sage"
-                />
-              </div>
-              {error ? <div className="rounded-2xl bg-signal-fail/10 px-3 py-2 text-xs text-signal-fail">{error}</div> : null}
-              <button type="submit" disabled={busy} className="btn-gold w-full py-2.5 disabled:opacity-60">
-                {busy ? "Creating…" : "Create account"}
-              </button>
-              <p className="text-center text-[11px] text-muted">
-                Your owner namespace is derived from the email, e.g. <span className="font-mono">ada</span>.{" "}
-                <a className="underline hover:text-paper" href={hrefFor({ name: "docs" })}>
-                  Read the docs
-                </a>
-              </p>
-            </form>
-          ) : (
-            <form onSubmit={submitKey} className="mt-6 space-y-4">
+                {mode === "signup" ? (
+                  <div>
+                    <label className="micro-label" htmlFor="name">
+                      Display name
+                    </label>
+                    <input
+                      id="name"
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      placeholder="Ada Lovelace"
+                      className={input}
+                    />
+                  </div>
+                ) : null}
+                <div>
+                  <label className="micro-label" htmlFor="password">
+                    Password
+                  </label>
+                  <input
+                    id="password"
+                    type="password"
+                    required
+                    minLength={mode === "signup" ? 10 : 1}
+                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder={mode === "signup" ? PASSWORD_HINT : "••••••••••"}
+                    className={input}
+                  />
+                </div>
+                {mode === "signup" ? (
+                  <div>
+                    <label className="micro-label" htmlFor="confirm">
+                      Confirm password
+                    </label>
+                    <input
+                      id="confirm"
+                      type="password"
+                      required
+                      minLength={10}
+                      autoComplete="new-password"
+                      value={confirm}
+                      onChange={(event) => setConfirm(event.target.value)}
+                      placeholder="Repeat the password"
+                      className={input}
+                    />
+                  </div>
+                ) : null}
+              </>
+            ) : (
               <div>
                 <label className="micro-label" htmlFor="key">
                   API key
@@ -175,18 +183,47 @@ export function Login({
                   value={key}
                   onChange={(event) => setKey(event.target.value)}
                   placeholder="gk_…"
-                  className="mt-1 w-full rounded-2xl border border-ink-600 bg-ink-700 px-4 py-2.5 font-mono text-sm text-paper outline-none transition focus:border-brand-sage"
+                  className={`${input} font-mono`}
                 />
+                <p className="mt-2 text-[11px] text-muted">
+                  Use a key created in Settings. The browser stores it locally and sends it as a bearer
+                  token.
+                </p>
               </div>
-              {error ? <div className="rounded-2xl bg-signal-fail/10 px-3 py-2 text-xs text-signal-fail">{error}</div> : null}
-              <button type="submit" disabled={busy} className="btn-gold w-full py-2.5 disabled:opacity-60">
-                {busy ? "Checking…" : "Open dashboard"}
-              </button>
-              <a className="block text-center text-[11px] text-muted underline hover:text-paper" href={hrefFor({ name: "docs" })}>
+            )}
+
+            {error ? (
+              <div className="rounded-2xl bg-signal-fail/10 px-3 py-2 text-xs text-signal-fail">{error}</div>
+            ) : null}
+
+            <button type="submit" disabled={busy} className="btn-gold w-full py-2.5 disabled:opacity-60">
+              {busy
+                ? "Working…"
+                : mode === "login"
+                  ? "Sign in"
+                  : mode === "signup"
+                    ? "Create account"
+                    : "Continue with key"}
+            </button>
+
+            <p className="text-center text-[11px] text-muted">
+              {mode === "login" ? (
+                <>
+                  No account yet?{" "}
+                  <button type="button" className="underline hover:text-paper" onClick={() => setMode("signup")}>
+                    Create one
+                  </button>
+                </>
+              ) : mode === "signup" ? (
+                "Your owner namespace is derived from the email, e.g. ada."
+              ) : (
+                "Keys can be created from Settings after signing in."
+              )}{" "}
+              <a className="underline hover:text-paper" href={hrefFor({ name: "docs" })}>
                 Read the docs
               </a>
-            </form>
-          )}
+            </p>
+          </form>
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { api } from "./api";
 import { Shell } from "./components/Shell";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -10,6 +10,7 @@ import { Landing } from "./views/Landing";
 import { Login } from "./views/Login";
 import { Campaigns } from "./views/Campaigns";
 import { Docs } from "./views/Docs";
+import { AccountPage } from "./views/Account";
 import { Portfolio } from "./views/Portfolio";
 import { Specificity } from "./views/Specificity";
 import { TaskFactory } from "./views/TaskFactory";
@@ -28,8 +29,6 @@ function Splash() {
 function Routed() {
   const route = useRoute();
   const session = useSession();
-  const [rotateNotice, setRotateNotice] = useState("");
-
   const overview = useAsync(api.overview, [route.name, session.account?.owner]);
 
   useEffect(() => {
@@ -37,16 +36,6 @@ function Routed() {
     if (overview.data) session.refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [overview.data?.counts.accepted, overview.data?.counts.rejected]);
-
-  const handleRotate = async () => {
-    try {
-      const { api_key } = await api.rotateKey();
-      session.setKey(api_key);
-      setRotateNotice(api_key);
-    } catch {
-      setRotateNotice("rotation failed");
-    }
-  };
 
   if (route.name === "landing") {
     return <Landing authenticated={Boolean(session.account)} onOpenApp={() => navigate({ name: "factory" })} />;
@@ -86,6 +75,14 @@ function Routed() {
         return <Portfolio />;
       case "campaigns":
         return <Campaigns />;
+      case "account":
+        return (
+          <AccountPage
+            account={session.account as NonNullable<typeof session.account>}
+            method={session.method}
+            onSessionChanged={session.refresh}
+          />
+        );
       default:
         return null;
     }
@@ -97,16 +94,9 @@ function Routed() {
       account={session.account}
       counts={session.counts}
       onSignOut={() => {
-        session.signOut();
-        navigate({ name: "landing" });
+        void session.signOut().then(() => navigate({ name: "landing" }));
       }}
-      onRotate={handleRotate}
     >
-      {rotateNotice ? (
-        <div className="mb-4 rounded-2xl border border-brand-gold/40 bg-brand-gold/10 px-4 py-2 text-[11px] text-[#8a6720]">
-          New key (shown once): <span className="font-mono">{rotateNotice}</span>
-        </div>
-      ) : null}
       {renderContent()}
       <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-ink-600 pt-4 text-[10px] text-muted">
         <span>Evidence over claims — every figure is read from stored execution artifacts.</span>

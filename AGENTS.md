@@ -1175,19 +1175,29 @@ Do not expose arbitrary filesystem access through API parameters.
 
 ## Authentication and tenancy
 
-- `POST /api/auth/register` creates an account and returns the API key **once**.
-- Only `sha256(key)` plus a short prefix is stored (`var/auth.json`, mode 600).
-- `Authorization: Bearer <key>` authenticates every request; `rotate` invalidates the old key.
+- **Passwords**: `hashlib.scrypt` with a per-account salt (`scrypt$n$r$p$salt$digest`), minimum 10
+  characters. Plaintext is never stored or logged.
+- **Sessions**: opaque `sess_…` tokens stored as SHA-256 digests with a 30-day expiry, delivered in an
+  `HttpOnly, SameSite=Lax` cookie (add `Secure` with `GATEKEEPER_COOKIE_SECURE=1`). Logout deletes the
+  server-side session; changing the password revokes every other session.
+- **API keys**: any number per account, each with an id/label, stored as SHA-256 digests, shown once.
+  Created/listed/revoked through `/api/auth/keys` or **Settings**. Sent as `Authorization: Bearer`.
+- **Credential precedence**: explicit bearer key → session cookie → opt-in anonymous guest. A
+  presented-but-invalid credential is always 401, never downgraded.
+- **Throttle**: 10 failed password attempts per IP+email per 15 minutes → 429 (`LoginLimiter`).
+- `GATEKEEPER_ADMIN_KEY` authenticates as the operator (owner `demo`, `is_admin`); its credentials come
+  from the environment and cannot be changed through the API.
+- **Operator CLI**: `gatekeeper account list|create|set-password|create-key|delete` manages accounts
+  locally (used to migrate pre-password accounts).
 - Data is owner-scoped: `TaskStore(settings, owner)` maps `demo` to `datasets/` and every other owner
   to `datasets/users/<owner>/` (`staging`, `accepted`, `rejected`, `evaluations`, `campaigns`).
-- `GATEKEEPER_ADMIN_KEY` authenticates as the operator (owner `demo`, `is_admin`).
-- `GATEKEEPER_ALLOW_ANONYMOUS=1` maps a *missing* key to the guest/demo account. A presented but
-  invalid or rotated key is always rejected with 401 — never silently downgraded.
 - Owner slugs are filesystem-safe (dots dropped, `..` cannot escape the users root).
 
 ## Frontend views
 
-The public site has a **landing page**, a **documentation page** (`#/docs`: quickstart, install,
+The authenticated app also has an **Account & security** view (`#/account`): profile, password change
+(revokes other sessions) and API-key management (create once, list, revoke). The public site has a
+**landing page**, a **documentation page** (`#/docs`: quickstart, install,
 accounts, CLI, API, gates, specificity, architecture, security, troubleshooting) and an **account
 screen** (create account → key shown once, or
 sign in with an existing key). The authenticated app is a sage/gold sidebar shell with the views
@@ -1603,9 +1613,10 @@ already exists and do not re-implement or regress it.
     re-runs the gates; the refusal message names the stored decision and both commands to use.
 17. **Gate 4 on failed tasks** — the alignment audit now also runs when Gate 1 failed, so a
     rejection explains whether the implementation or the test suite is at fault.
-18. **Accounts and tenancy** — `core/auth.py` plus owner-scoped `TaskStore`; landing page, login
-    screen, API-key auth (hashed keys, rotation, admin key, opt-in anonymous demo mode). Tests:
-    `tests/test_auth.py`, auth cases in `tests/test_api.py`.
+18. **Accounts and tenancy** — `core/auth.py`: scrypt passwords, hashed 30-day sessions in an
+    HttpOnly cookie, multiple revocable API keys, login throttling, legacy-account migration, the
+    `gatekeeper account` operator CLI, plus owner-scoped `TaskStore`. Tests: `tests/test_auth.py`,
+    auth cases in `tests/test_api.py`.
 19. **Product theme and shell** — light sage/mint/gold palette, serif display headings, floating
     sidebar with account card, evidence counters and nav; public landing page and account screen.
     Screenshots in `docs/assets/`.
