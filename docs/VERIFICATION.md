@@ -370,8 +370,8 @@ that scan it.
 ## Test suite
 
 ```console
-$ python -m pytest tests -m "not docker" -q
-55 passed, 2 deselected in 0.83s
+$ python -m pytest tests -m "not docker"
+121 passed, 2 deselected in 2.48s
 $ python -m pytest tests -m docker -q
 ..                                                                       [100%]
 ```
@@ -426,14 +426,17 @@ $ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/api/evaluations
 ```
 
 Visual QA was performed with headless Chrome (`--no-sandbox` was required because the host sandbox
-blocks Chrome's own sandbox init). Screenshots of all four views are stored under `docs/assets/`:
+blocks Chrome's own sandbox init). Screenshots of every view are stored under `docs/assets/`:
 
 | View | Screenshot | What it shows |
 |---|---|---|
-| Task Factory | `docs/assets/dashboard.png` | 1 certified / 8 rejected, gate chips, mutation scores, rejection links |
-| Auditor Inspector | `docs/assets/inspector.png` | GK-0009: four gate panels, 11 mutants with `killed_by`, saboteur checks, log explorer |
-| Specificity Curve | `docs/assets/specificity.png` | protocol switch, per-model curve, per-run steps/latency/tokens, diagnosis |
-| Campaigns | `docs/assets/campaigns.png` | both real campaign runs, attempt seeds, gate chips, recorded errors |
+| Landing | `docs/assets/landing.png` | public page: hero, certified-bundle mock, four gates, install |
+| Account | `docs/assets/login.png` | create account / existing key, key-shown-once panel |
+| Task Factory | `docs/assets/factory.png` | sidebar shell, 16 bundles, gate chips, mutation scores |
+| Auditor Inspector | `docs/assets/inspector.png` | GK-0009: four gate panels, 11 mutants with `killed_by`, saboteur checks, logs |
+| Specificity Curve | `docs/assets/specificity.png` | protocol switch, per-model curve, per-run steps/latency/tokens |
+| Portfolio | `docs/assets/portfolio.png` | cross-task means with contributing-task counts |
+| Campaigns | `docs/assets/campaigns.png` | every attempt, seeds, gate chips, recorded errors |
 
 The curve is flat by design of the data (one easy certified task, both models at 100 %), and the
 campaign view shows errors rather than hiding them.

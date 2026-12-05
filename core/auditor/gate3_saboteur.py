@@ -21,6 +21,7 @@ from core.testing import TEST_FILE_REL, install_test_file
 from sandbox.docker_runner import DockerRunner, Mount
 
 SABOTEUR_CONTAINER_PATH = "/opt/gatekeeper/saboteur.py"
+SABOTEUR_HOST_PATH = Path(__file__).resolve().parent.parent.parent / "sandbox" / "saboteur.py"
 
 
 def _run_saboteur(
@@ -38,8 +39,7 @@ def _run_saboteur(
     mounts = [
         Mount(host=workspace.resolve(), container="/workspace", mode="rw"),
         Mount(host=out_dir.resolve(), container="/gkout", mode="rw"),
-        Mount(host=(ws.settings.root / "sandbox" / "saboteur.py").resolve(),
-              container=SABOTEUR_CONTAINER_PATH, mode="ro"),
+        Mount(host=SABOTEUR_HOST_PATH, container=SABOTEUR_CONTAINER_PATH, mode="ro"),
     ]
     if hidden_tests_dir is not None:
         mounts.append(Mount(host=hidden_tests_dir.resolve(), container="/grader/hidden_tests", mode="ro"))

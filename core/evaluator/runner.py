@@ -198,15 +198,17 @@ def evaluate_task(
     tiers: list[str] | None = None,
     max_tokens: int = 8192,
     protocol: str = "single_shot",
+    owner: str = "demo",
 ) -> EvaluationReport:
     settings.ensure_dirs()
     if protocol not in {"single_shot", "agent"}:
         raise ValueError(f"unknown evaluation protocol {protocol!r}")
-    store = TaskStore(settings)
+    store = TaskStore(settings, owner)
+    store.ensure_dirs()
     bundle = store.find_bundle(task_id)
     if bundle is None:
         raise FileNotFoundError(f"task {task_id} not found")
-    if bundle.path.parent != settings.accepted_dir:
+    if bundle.path.parent != store.accepted_dir:
         raise ValueError(
             f"task {task_id} is not certified (expected datasets/accepted/{task_id}); "
             "run `cli.py audit --task ...` and certify it first"
@@ -229,7 +231,7 @@ def evaluate_task(
     if ws.record.repository.commit != task.repository.commit:
         raise ValueError("repository commit drifted; cannot evaluate against the certified commit")
 
-    artifacts_root = settings.evaluations_dir / task_id / protocol
+    artifacts_root = store.evaluations_dir / task_id / protocol
     artifacts_root.mkdir(parents=True, exist_ok=True)
     report = EvaluationReport(
         task_id=task_id,
@@ -338,7 +340,7 @@ def evaluate_task(
 
     diagnosis = diagnose(report)
     report.notes.extend(diagnosis.get("notes", []))
-    (settings.evaluations_dir / report_filename(task_id, protocol)).write_text(
+    (store.evaluations_dir / report_filename(task_id, protocol)).write_text(
         report.model_dump_json(indent=2)
     )
     (artifacts_root / "diagnostics.json").write_text(json.dumps(diagnosis, indent=2))

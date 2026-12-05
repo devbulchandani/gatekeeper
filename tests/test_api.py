@@ -7,7 +7,8 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.main import app, settings_dep, store_dep
+from backend.main import app, auth_store_dep, settings_dep, store_dep
+from core.auth import AuthStore
 from core.campaign import CampaignReport
 from core.config import Settings
 from core.models import (
@@ -25,7 +26,7 @@ from core.models import (
 from core.store import TaskStore
 
 
-def _settings(tmp_path) -> Settings:
+def _settings(tmp_path, *, allow_anonymous: bool = True) -> Settings:
     base = Settings.from_env()
     return Settings(
         **{
@@ -33,6 +34,12 @@ def _settings(tmp_path) -> Settings:
             "datasets_dir": tmp_path / "datasets",
             "work_dir": tmp_path / "work",
             "cache_dir": tmp_path / "cache",
+            "users_root": tmp_path / "datasets" / "users",
+            "auth_file": tmp_path / "var" / "auth.json",
+            "admin_key": "test-admin-key",
+            "allow_anonymous": allow_anonymous,
+            "gemini_api_key": "",
+            "openrouter_api_key": "",
         }
     )
 
@@ -69,7 +76,7 @@ def _seed_task(settings: Settings, task_id: str = "GK-0001") -> None:
 
 @pytest.fixture()
 def client(tmp_path):
-    settings = _settings(tmp_path)
+    settings = _settings(tmp_path, allow_anonymous=True)
     settings.ensure_dirs()
     _seed_task(settings)
     campaigns = settings.datasets_dir / "campaigns"
@@ -86,8 +93,22 @@ def client(tmp_path):
     )
     (campaigns / f"{report.campaign_id}.json").write_text(report.model_dump_json(indent=2))
 
+    auth = AuthStore(settings)
     app.dependency_overrides[settings_dep] = lambda: settings
-    app.dependency_overrides[store_dep] = lambda: TaskStore(settings)
+    app.dependency_overrides[auth_store_dep] = lambda: auth
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture()
+def strict_client(tmp_path):
+    """No anonymous access: every request must present a key."""
+    settings = _settings(tmp_path, allow_anonymous=False)
+    settings.ensure_dirs()
+    auth = AuthStore(settings)
+    app.dependency_overrides[settings_dep] = lambda: settings
+    app.dependency_overrides[auth_store_dep] = lambda: auth
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
@@ -165,3 +186,54 @@ def test_campaigns_endpoint(client) -> None:
 
 def test_generate_requires_repo(client) -> None:
     assert client.post("/api/tasks/generate", json={"repo": ""}).status_code == 422
+
+
+def test_invalid_key_is_rejected_even_with_anonymous_enabled(client) -> None:
+    response = client.get("/api/overview", headers={"Authorization": "Bearer gk_revoked"})
+    assert response.status_code == 401
+
+
+def test_auth_required_when_anonymous_disabled(strict_client) -> None:
+    response = strict_client.get("/api/overview")
+    assert response.status_code == 401
+    assert "WWW-Authenticate" in response.headers
+
+
+def test_register_returns_key_and_me_works(strict_client) -> None:
+    registered = strict_client.post("/api/auth/register", json={"email": "ada@example.com", "name": "Ada"})
+    assert registered.status_code == 201
+    payload = registered.json()
+    key = payload["api_key"]
+    assert key.startswith("gk_")
+    assert payload["account"]["owner"] == "ada"
+
+    me = strict_client.get("/api/auth/me", headers={"Authorization": f"Bearer {key}"})
+    assert me.status_code == 200
+    body = me.json()
+    assert body["account"]["email"] == "ada@example.com"
+    assert body["owner"] == "ada"
+    assert body["counts"] == {"accepted": 0, "rejected": 0, "staging": 0}
+
+
+def test_duplicate_registration_is_rejected(strict_client) -> None:
+    strict_client.post("/api/auth/register", json={"email": "ada@example.com"})
+    again = strict_client.post("/api/auth/register", json={"email": "ada@example.com"})
+    assert again.status_code == 400
+
+
+def test_admin_key_lists_accounts(strict_client) -> None:
+    strict_client.post("/api/auth/register", json={"email": "ada@example.com"})
+    response = strict_client.get("/api/admin/accounts", headers={"Authorization": "Bearer test-admin-key"})
+    assert response.status_code == 200
+    assert [entry["email"] for entry in response.json()] == ["ada@example.com"]
+    denied = strict_client.get("/api/admin/accounts", headers={"Authorization": "Bearer gk_invalid"})
+    assert denied.status_code == 401
+
+
+def test_rotate_invalidates_old_key(strict_client) -> None:
+    key = strict_client.post("/api/auth/register", json={"email": "ada@example.com"}).json()["api_key"]
+    rotated = strict_client.post("/api/auth/rotate", headers={"Authorization": f"Bearer {key}"})
+    assert rotated.status_code == 200
+    new_key = rotated.json()["api_key"]
+    assert strict_client.get("/api/auth/me", headers={"Authorization": f"Bearer {key}"}).status_code == 401
+    assert strict_client.get("/api/auth/me", headers={"Authorization": f"Bearer {new_key}"}).status_code == 200

@@ -1,0 +1,26 @@
+# Gatekeeper, self-hosted.
+#
+# The factory executes repository code in sibling containers, so it needs access to a Docker
+# daemon. Mounting the host socket gives this container control over your Docker daemon: run it
+# on a machine you own, never on a shared host, and keep the port bound to localhost.
+services:
+  gatekeeper:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      GATEKEEPER_HOME: /data
+      GATEKEEPER_ALLOW_ANONYMOUS: "${GATEKEEPER_ALLOW_ANONYMOUS:-1}"
+      GATEKEEPER_ADMIN_KEY: "${GATEKEEPER_ADMIN_KEY:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      LLM_MODEL: "${LLM_MODEL:-gemini-2.5-flash}"
+      LLM_REF_MODEL: "${LLM_REF_MODEL:-gemini-2.5-flash}"
+      SANDBOX_IMAGE: "${SANDBOX_IMAGE:-gatekeeper-python-base}"
+    volumes:
+      - gatekeeper-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+volumes:
+  gatekeeper-data:

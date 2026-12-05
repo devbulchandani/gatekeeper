@@ -250,3 +250,19 @@ export interface AggregateCurve {
   models: AggregateModelCurve[];
   notes: string[];
 }
+
+export interface Account {
+  id: string;
+  email: string;
+  name: string;
+  owner: string;
+  key_prefix: string;
+  created_at: string;
+  is_admin: boolean;
+}
+
+export interface Me {
+  account: Account;
+  counts: Record<string, number>;
+  owner: string;
+}

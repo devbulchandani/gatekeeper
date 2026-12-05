@@ -1,19 +1,19 @@
 import type { ReactNode } from "react";
 
 const STATUS_STYLES: Record<string, { label: string; className: string }> = {
-  passed: { label: "PASSED", className: "border-signal-pass/40 bg-signal-pass/10 text-signal-pass" },
-  accepted: { label: "ACCEPTED", className: "border-signal-pass/40 bg-signal-pass/10 text-signal-pass" },
-  failed: { label: "FAILED", className: "border-signal-fail/40 bg-signal-fail/10 text-signal-fail" },
-  rejected: { label: "REJECTED", className: "border-signal-fail/40 bg-signal-fail/10 text-signal-fail" },
-  inconclusive: { label: "INCONCLUSIVE", className: "border-signal-warn/40 bg-signal-warn/10 text-signal-warn" },
-  staging: { label: "STAGING", className: "border-signal-warn/40 bg-signal-warn/10 text-signal-warn" },
-  not_run: { label: "NOT RUN", className: "border-ink-500 bg-ink-700 text-muted" },
-  killed: { label: "KILLED", className: "border-signal-pass/40 bg-signal-pass/10 text-signal-pass" },
-  survived: { label: "SURVIVED", className: "border-signal-fail/40 bg-signal-fail/10 text-signal-fail" },
-  excluded: { label: "EXCLUDED", className: "border-ink-500 bg-ink-700 text-muted" },
-  error: { label: "ERROR", className: "border-signal-warn/40 bg-signal-warn/10 text-signal-warn" },
-  ok: { label: "OK", className: "border-signal-pass/40 bg-signal-pass/10 text-signal-pass" },
-  blocked: { label: "BLOCKED", className: "border-signal-pass/40 bg-signal-pass/10 text-signal-pass" },
+  passed: { label: "PASSED", className: "border-signal-pass/25 bg-signal-pass/10 text-signal-pass" },
+  accepted: { label: "ACCEPTED", className: "border-signal-pass/25 bg-signal-pass/10 text-signal-pass" },
+  failed: { label: "FAILED", className: "border-signal-fail/25 bg-signal-fail/10 text-signal-fail" },
+  rejected: { label: "REJECTED", className: "border-signal-fail/25 bg-signal-fail/10 text-signal-fail" },
+  inconclusive: { label: "INCONCLUSIVE", className: "border-signal-warn/30 bg-signal-warn/10 text-signal-warn" },
+  staging: { label: "STAGING", className: "border-signal-warn/30 bg-signal-warn/10 text-signal-warn" },
+  not_run: { label: "NOT RUN", className: "border-ink-600 bg-ink-700 text-muted" },
+  killed: { label: "KILLED", className: "border-signal-pass/25 bg-signal-pass/10 text-signal-pass" },
+  survived: { label: "SURVIVED", className: "border-signal-fail/25 bg-signal-fail/10 text-signal-fail" },
+  excluded: { label: "EXCLUDED", className: "border-ink-600 bg-ink-700 text-muted" },
+  error: { label: "ERROR", className: "border-signal-warn/30 bg-signal-warn/10 text-signal-warn" },
+  ok: { label: "OK", className: "border-signal-pass/25 bg-signal-pass/10 text-signal-pass" },
+  blocked: { label: "BLOCKED", className: "border-signal-pass/25 bg-signal-pass/10 text-signal-pass" },
 };
 
 export function StatusChip({
@@ -31,7 +31,7 @@ export function StatusChip({
   };
   return (
     <span
-      className={`inline-flex items-center border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-micro ${style.className} ${className}`}
+      className={`inline-flex items-center rounded-pill border px-2 py-0.5 font-mono text-[10px] uppercase tracking-micro ${style.className} ${className}`}
     >
       {label ?? style.label}
     </span>
@@ -53,14 +53,14 @@ export function Panel({
 }) {
   return (
     <section className={`panel ${className}`}>
-      <header className="flex items-start justify-between gap-4 border-b border-ink-600 px-4 py-3">
+      <header className="flex items-start justify-between gap-4 border-b border-ink-600 px-5 py-4">
         <div>
           {kicker ? <div className="micro-label">{kicker}</div> : null}
-          <div className="mt-0.5 text-sm font-medium text-paper">{title}</div>
+          <div className="mt-0.5 text-sm font-semibold text-paper">{title}</div>
         </div>
         {right}
       </header>
-      <div className="px-4 py-4">{children}</div>
+      <div className="px-5 py-4">{children}</div>
     </section>
   );
 }
@@ -108,7 +108,7 @@ export function EmptyState({
       <div className="mt-2 text-sm text-paper">{title}</div>
       {children ? <div className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-muted">{children}</div> : null}
       {command ? (
-        <pre className="mx-auto mt-4 inline-block border border-ink-600 bg-ink-900 px-3 py-2 text-left font-mono text-xs text-signal-pass">
+        <pre className="mx-auto mt-4 inline-block max-w-full overflow-x-auto rounded-2xl bg-brand-sage px-4 py-3 text-left font-mono text-[11px] leading-relaxed text-white/90">
           {command}
         </pre>
       ) : null}
@@ -118,7 +118,7 @@ export function EmptyState({
 
 export function ErrorBanner({ error }: { error: { status?: number; message: string } }) {
   return (
-    <div className="border border-signal-fail/40 bg-signal-fail/10 px-4 py-3 text-sm text-signal-fail">
+    <div className="rounded-2xl border border-signal-fail/25 bg-signal-fail/10 px-4 py-3 text-sm text-signal-fail">
       <span className="micro-label mr-2 text-signal-fail/80">
         {error.status ? `HTTP ${error.status}` : "ERROR"}
       </span>
@@ -130,7 +130,7 @@ export function ErrorBanner({ error }: { error: { status?: number; message: stri
 export function CodeBlock({ text, maxHeight = "24rem" }: { text: string; maxHeight?: string }) {
   return (
     <pre
-      className="scroll overflow-auto border border-ink-600 bg-ink-950 p-3 font-mono text-[11px] leading-relaxed text-paper/90"
+      className="scroll overflow-auto rounded-2xl border border-ink-600 bg-ink-700 p-3 font-mono text-[11px] leading-relaxed text-paper/90"
       style={{ maxHeight }}
     >
       {text}

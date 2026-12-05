@@ -63,7 +63,7 @@ def test_seed_stride_is_deterministic(monkeypatch, tmp_path) -> None:
         return SimpleNamespace(task=SimpleNamespace(task_id=f"GK-{len(seeds):04d}", title="t"))
 
     monkeypatch.setattr(campaign, "generate_task", fake_generate)
-    monkeypatch.setattr(campaign, "audit_task", lambda *a, **k: _rejected("GK-0001"))
+    monkeypatch.setattr(campaign, "audit_task", lambda *a, **k: _rejected(a[1] if len(a) > 1 else "GK-0001"))
 
     run_campaign(settings, "https://example.com/repo", attempts=3, target=1, base_seed=100)
     assert seeds == [100, 107, 114]
@@ -77,7 +77,7 @@ def test_campaign_stops_at_target(monkeypatch, tmp_path) -> None:
         calls["n"] += 1
         return SimpleNamespace(task=SimpleNamespace(task_id=f"GK-{calls['n']:04d}", title="t"))
 
-    def fake_audit(_settings, task_id):
+    def fake_audit(_settings, task_id, **_kwargs):
         return _accepted(task_id) if calls["n"] >= 2 else _rejected(task_id)
 
     monkeypatch.setattr(campaign, "generate_task", fake_generate)

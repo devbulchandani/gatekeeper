@@ -56,13 +56,56 @@ class TaskBundle:
 
 
 class TaskStore:
-    def __init__(self, settings: Settings) -> None:
+    """Task bundles for one owner.
+
+    ``owner="demo"`` is the shared example store at the top of ``datasets/``; every other owner gets
+    ``datasets/users/<owner>/{staging,accepted,rejected,evaluations,campaigns}``.
+    """
+
+    def __init__(self, settings: Settings, owner: str = "demo") -> None:
         self.settings = settings
+        self.owner = (owner or "demo").strip() or "demo"
+        if self.owner == "demo":
+            self.root = Path(settings.datasets_dir)
+        else:
+            slug = re.sub(r"[^a-z0-9._-]+", "-", self.owner.lower()).strip("-") or "user"
+            self.root = Path(settings.users_root) / slug
+
+    # -- locations -----------------------------------------------------------
+    @property
+    def staging_dir(self) -> Path:
+        return self.root / "staging"
+
+    @property
+    def accepted_dir(self) -> Path:
+        return self.root / "accepted"
+
+    @property
+    def rejected_dir(self) -> Path:
+        return self.root / "rejected"
+
+    @property
+    def evaluations_dir(self) -> Path:
+        return self.root / "evaluations"
+
+    @property
+    def campaigns_dir(self) -> Path:
+        return self.root / "campaigns"
+
+    def ensure_dirs(self) -> None:
+        for path in (
+            self.staging_dir,
+            self.accepted_dir,
+            self.rejected_dir,
+            self.evaluations_dir,
+            self.campaigns_dir,
+        ):
+            path.mkdir(parents=True, exist_ok=True)
 
     # -- discovery -----------------------------------------------------------
     def all_bundles(self) -> list[TaskBundle]:
         bundles: list[TaskBundle] = []
-        for base in (self.settings.accepted_dir, self.settings.rejected_dir, self.settings.staging_dir):
+        for base in (self.accepted_dir, self.rejected_dir, self.staging_dir):
             if not base.exists():
                 continue
             for child in sorted(base.iterdir()):
@@ -79,7 +122,7 @@ class TaskStore:
 
     def find_bundle(self, task_id: str) -> TaskBundle | None:
         self._validate_id(task_id)
-        for base in (self.settings.accepted_dir, self.settings.rejected_dir, self.settings.staging_dir):
+        for base in (self.accepted_dir, self.rejected_dir, self.staging_dir):
             candidate = base / task_id
             task_file = candidate / "task.json"
             if task_file.exists():
@@ -88,27 +131,27 @@ class TaskStore:
 
     def next_task_id(self) -> str:
         used: set[int] = set()
-        for base in (self.settings.accepted_dir, self.settings.rejected_dir, self.settings.staging_dir):
+        for base in (self.accepted_dir, self.rejected_dir, self.staging_dir):
             if not base.exists():
                 continue
             for child in base.iterdir():
                 match = TASK_ID_RE.match(child.name)
                 if match:
                     used.add(int(match.group(1)))
-        self.settings.staging_dir.mkdir(parents=True, exist_ok=True)
+        self.staging_dir.mkdir(parents=True, exist_ok=True)
         number = 1
         while True:
             candidate = f"GK-{number:04d}"
             occupied = any(
                 (base / candidate).exists()
-                for base in (self.settings.staging_dir, self.settings.accepted_dir, self.settings.rejected_dir)
+                for base in (self.staging_dir, self.accepted_dir, self.rejected_dir)
             )
             if occupied:
                 number += 1
                 continue
             # Reserve the id atomically so two concurrent generators cannot claim it.
             try:
-                os.mkdir(self.settings.staging_dir / candidate)
+                os.mkdir(self.staging_dir / candidate)
             except FileExistsError:
                 number += 1
                 continue
@@ -121,14 +164,14 @@ class TaskStore:
             return sum(1 for c in path.iterdir() if c.is_dir() and TASK_ID_RE.match(c.name))
 
         return {
-            "accepted": _count(self.settings.accepted_dir),
-            "rejected": _count(self.settings.rejected_dir),
-            "staging": _count(self.settings.staging_dir),
+            "accepted": _count(self.accepted_dir),
+            "rejected": _count(self.rejected_dir),
+            "staging": _count(self.staging_dir),
         }
 
     # -- writes --------------------------------------------------------------
     def save_staged(self, task: TaskSpec, patch_text: str, tests_text: str, metadata: GenerationMeta) -> TaskBundle:
-        path = self.settings.staging_dir / task.task_id
+        path = self.staging_dir / task.task_id
         if path.exists():
             shutil.rmtree(path)
         (path / "reference").mkdir(parents=True)
@@ -147,8 +190,8 @@ class TaskStore:
 
     def move_to_staging(self, bundle: TaskBundle) -> TaskBundle:
         """Move an already audited bundle back to staging so it can be re-audited."""
-        staging = self.settings.staging_dir / bundle.task_id
-        self.settings.staging_dir.mkdir(parents=True, exist_ok=True)
+        staging = self.staging_dir / bundle.task_id
+        self.staging_dir.mkdir(parents=True, exist_ok=True)
         if staging.exists():
             shutil.rmtree(staging)
         shutil.move(str(bundle.path), str(staging))
@@ -157,7 +200,7 @@ class TaskStore:
     def promote(self, bundle: TaskBundle, decision: str) -> TaskBundle:
         if decision not in {"accepted", "rejected"}:
             raise StoreError(f"invalid decision {decision!r}")
-        destination_root = self.settings.accepted_dir if decision == "accepted" else self.settings.rejected_dir
+        destination_root = self.accepted_dir if decision == "accepted" else self.rejected_dir
         destination_root.mkdir(parents=True, exist_ok=True)
         destination = destination_root / bundle.task_id
         if destination.exists():

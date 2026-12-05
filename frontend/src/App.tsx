@@ -1,83 +1,113 @@
-import { hrefFor, navigate, useRoute } from "./router";
-import { useAsync } from "./hooks";
+import { useEffect, useState } from "react";
 import { api } from "./api";
-import { TaskFactory } from "./views/TaskFactory";
+import { Shell } from "./components/Shell";
+import { useAsync } from "./hooks";
+import { hrefFor, isAppRoute, navigate, useRoute } from "./router";
+import { useSession } from "./session";
 import { Inspector } from "./views/Inspector";
-import { Specificity } from "./views/Specificity";
+import { Landing } from "./views/Landing";
+import { Login } from "./views/Login";
 import { Campaigns } from "./views/Campaigns";
 import { Portfolio } from "./views/Portfolio";
+import { Specificity } from "./views/Specificity";
+import { TaskFactory } from "./views/TaskFactory";
 
-function Header({ counts }: { counts?: Record<string, number> }) {
+function Splash() {
   return (
-    <header className="sticky top-0 z-20 border-b border-ink-600 bg-ink-900/95 backdrop-blur">
-      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-6 px-6 py-3">
-        <a href={hrefFor({ name: "factory" })} className="group flex items-baseline gap-3">
-          <span className="font-mono text-sm font-semibold tracking-[0.22em] text-paper group-hover:text-signal-pass">
-            GATEKEEPER
-          </span>
-          <span className="hidden text-xs text-muted sm:inline">Self-validating coding task factory</span>
-        </a>
-        <nav className="flex items-center gap-4 text-xs">
-          <a href={hrefFor({ name: "factory" })} className="text-muted hover:text-paper">
-            Factory
-          </a>
-          <a href={hrefFor({ name: "portfolio" })} className="text-muted hover:text-paper">
-            Curve
-          </a>
-          <a href={hrefFor({ name: "campaigns" })} className="text-muted hover:text-paper">
-            Campaigns
-          </a>
-          {counts ? (
-            <div className="flex items-center gap-3 border border-ink-600 bg-ink-800 px-3 py-1 font-mono text-[11px]">
-              <span className="text-signal-pass">{counts.accepted ?? 0} accepted</span>
-              <span className="text-ink-500">/</span>
-              <span className="text-signal-fail">{counts.rejected ?? 0} rejected</span>
-              <span className="text-ink-500">/</span>
-              <span className="text-signal-warn">{counts.staging ?? 0} staging</span>
-            </div>
-          ) : null}
-        </nav>
+    <div className="flex min-h-screen items-center justify-center bg-brand-mint">
+      <div className="flex items-center gap-3 rounded-pill border border-ink-600 bg-ink-800 px-5 py-2.5 text-xs text-muted shadow-card">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-brand-gold" />
+        checking credentials…
       </div>
-    </header>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="mt-16 border-t border-ink-600">
-      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 px-6 py-4 text-[11px] text-muted">
-        <span>
-          Evidence over claims — every figure on this dashboard is read from{" "}
-          <span className="font-mono">datasets/</span> artifacts produced by real executions.
-        </span>
-        <span className="font-mono">pipeline v0.1.0</span>
-      </div>
-    </footer>
+    </div>
   );
 }
 
 export default function App() {
   const route = useRoute();
-  const overview = useAsync(api.overview, [route.name]);
+  const session = useSession();
+  const [rotateNotice, setRotateNotice] = useState("");
 
-  return (
-    <div className="flex min-h-screen flex-col">
-      <Header counts={overview.data?.counts} />
-      <main className="mx-auto w-full max-w-[1400px] flex-1 px-6 py-8">
-        {route.name === "factory" ? (
+  const overview = useAsync(api.overview, [route.name, session.account?.owner]);
+
+  useEffect(() => {
+    // Keep the session counts in sync with the last overview fetch.
+    if (overview.data) session.refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [overview.data?.counts.accepted, overview.data?.counts.rejected]);
+
+  const handleRotate = async () => {
+    try {
+      const { api_key } = await api.rotateKey();
+      session.setKey(api_key);
+      setRotateNotice(api_key);
+    } catch {
+      setRotateNotice("rotation failed");
+    }
+  };
+
+  if (route.name === "landing") {
+    return <Landing authenticated={Boolean(session.account)} onOpenApp={() => navigate({ name: "factory" })} />;
+  }
+
+  if (route.name === "login") {
+    return <Login session={session} onDone={() => navigate({ name: "factory" })} />;
+  }
+
+  if (session.loading) return <Splash />;
+
+  if (!session.account || !isAppRoute(route)) {
+    return <Login session={session} onDone={() => navigate({ name: "factory" })} />;
+  }
+
+  // Plain function (not a hook): hooks must run before the early returns above.
+  const renderContent = () => {
+    switch (route.name) {
+      case "factory":
+        return (
           <TaskFactory
             data={overview.data}
             loading={overview.loading}
             error={overview.error}
             onOpen={(taskId) => navigate({ name: "inspector", taskId })}
           />
-        ) : null}
-        {route.name === "inspector" ? <Inspector taskId={route.taskId} /> : null}
-        {route.name === "specificity" ? <Specificity taskId={route.taskId} /> : null}
-        {route.name === "campaigns" ? <Campaigns /> : null}
-        {route.name === "portfolio" ? <Portfolio /> : null}
-      </main>
-      <Footer />
-    </div>
+        );
+      case "inspector":
+        return <Inspector taskId={route.taskId} />;
+      case "specificity":
+        return <Specificity taskId={route.taskId} />;
+      case "portfolio":
+        return <Portfolio />;
+      case "campaigns":
+        return <Campaigns />;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <Shell
+      route={route}
+      account={session.account}
+      counts={session.counts}
+      onSignOut={() => {
+        session.signOut();
+        navigate({ name: "landing" });
+      }}
+      onRotate={handleRotate}
+    >
+      {rotateNotice ? (
+        <div className="mb-4 rounded-2xl border border-brand-gold/40 bg-brand-gold/10 px-4 py-2 text-[11px] text-[#8a6720]">
+          New key (shown once): <span className="font-mono">{rotateNotice}</span>
+        </div>
+      ) : null}
+      {renderContent()}
+      <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-ink-600 pt-4 text-[10px] text-muted">
+        <span>Evidence over claims — every figure is read from stored execution artifacts.</span>
+        <a className="hover:text-paper" href={hrefFor({ name: "landing" })}>
+          About Gatekeeper
+        </a>
+      </footer>
+    </Shell>
   );
 }

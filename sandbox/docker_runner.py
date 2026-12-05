@@ -144,7 +144,7 @@ class DockerRunner:
         if not force and self.image_exists(tag):
             return CommandResult(argv=["docker", "image", "inspect", tag], exit_code=0,
                                  stdout=f"image {tag} already present")
-        dockerfile = self.settings.root / "sandbox" / "Dockerfile.base"
+        dockerfile = Path(__file__).resolve().parent / "Dockerfile.base"
         if not dockerfile.exists():
             raise FileNotFoundError(f"missing sandbox Dockerfile: {dockerfile}")
         result = self.docker(

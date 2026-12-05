@@ -53,11 +53,13 @@ class AggregateCurve(BaseModel):
     notes: list[str] = Field(default_factory=list)
 
 
-def load_reports(settings: Settings, protocol: str = "single_shot") -> list[tuple[str, EvaluationReport]]:
-    store = TaskStore(settings)
+def load_reports(
+    settings: Settings, protocol: str = "single_shot", owner: str = "demo"
+) -> list[tuple[str, EvaluationReport]]:
+    store = TaskStore(settings, owner)
     found: list[tuple[str, EvaluationReport]] = []
     for bundle in store.all_bundles():
-        path = Path(settings.evaluations_dir) / report_filename(bundle.task.task_id, protocol)
+        path = store.evaluations_dir / report_filename(bundle.task.task_id, protocol)
         if not path.exists():
             continue
         try:
@@ -67,8 +69,10 @@ def load_reports(settings: Settings, protocol: str = "single_shot") -> list[tupl
     return sorted(found, key=lambda item: item[0])
 
 
-def aggregate_evaluations(settings: Settings, protocol: str = "single_shot") -> AggregateCurve:
-    reports = load_reports(settings, protocol)
+def aggregate_evaluations(
+    settings: Settings, protocol: str = "single_shot", owner: str = "demo"
+) -> AggregateCurve:
+    reports = load_reports(settings, protocol, owner)
     curve = AggregateCurve(protocol=protocol, task_count=len(reports), task_ids=[tid for tid, _ in reports])
     if not reports:
         curve.notes.append(

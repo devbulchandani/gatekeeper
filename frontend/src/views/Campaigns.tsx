@@ -3,6 +3,7 @@ import { api } from "../api";
 import { useAsync } from "../hooks";
 import { hrefFor } from "../router";
 import type { CampaignReport } from "../types";
+import { PageHeader } from "../components/Shell";
 import { EmptyState, ErrorBanner, Metric, StatusChip } from "../components/Ui";
 
 const GATE_KEYS = ["gate1_reference", "gate2_mutation", "gate3_saboteur", "gate4_alignment"];
@@ -125,18 +126,12 @@ export function Campaigns() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="micro-label">View 4</div>
-          <h1 className="mt-1 text-xl font-semibold text-paper">Certification Campaigns</h1>
-          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted">
-            Throughput, measured: every attempt the factory made, its seed, its decision and the reason
-            it stopped. Operational failures are recorded as errors — they are never counted as
-            rejections or as certifications.
-          </p>
-        </div>
-        <span className="num text-[11px] text-muted">datasets/campaigns/</span>
-      </div>
+      <PageHeader
+        kicker="Throughput"
+        title="Certification Campaigns"
+        description="Every attempt the factory made, its seed, its decision and the reason it stopped. Operational failures are recorded as errors — they are never counted as rejections or certifications."
+        actions={<span className="num text-[11px] text-muted">datasets/campaigns/</span>}
+      />
 
       {state.error ? <ErrorBanner error={state.error} /> : null}
 

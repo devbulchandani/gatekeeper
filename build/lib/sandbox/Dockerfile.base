@@ -1,0 +1,28 @@
+# Base image for every sandbox execution.
+#
+# Built once per machine (`python cli.py ingest ...` triggers it automatically).
+# It contains only the interpreter plus the test tooling Gatekeeper needs, so that
+# per-repository dependency layers stay small and cacheable.
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1 \
+    HOME=/tmp \
+    XDG_CACHE_HOME=/tmp/.cache
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install \
+        "pytest>=8,<9" \
+        "pytest-json-report>=1.5,<2" \
+        "pytest-timeout>=2.3,<3"
+
+# Non-root execution identity. Repository code never runs as root.
+RUN groupadd -g 1000 gk && useradd -m -u 1000 -g gk gk
+
+WORKDIR /workspace
+USER 1000:1000

@@ -1,0 +1,11 @@
+.git
+.venv
+.work
+.cache
+var
+datasets
+frontend/node_modules
+frontend/dist
+__pycache__
+*.pyc
+.pytest_cache

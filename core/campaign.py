@@ -71,13 +71,18 @@ def run_campaign(
     target: int = 1,
     base_seed: int | None = None,
     stop_on_error: bool = False,
+    owner: str = "demo",
 ) -> CampaignReport:
     if attempts < 1:
         raise ValueError("attempts must be >= 1")
     if target < 1 or target > attempts:
         raise ValueError("target must be between 1 and attempts")
 
+    from core.store import TaskStore
+
     settings.ensure_dirs()
+    store = TaskStore(settings, owner)
+    store.ensure_dirs()
     base_seed = settings.seed if base_seed is None else base_seed
     report = CampaignReport(
         campaign_id=campaign_id_for(repo_url),
@@ -92,10 +97,10 @@ def run_campaign(
         started = time.monotonic()
         attempt = CampaignAttempt(index=index + 1, seed=seed)
         try:
-            generated = generate_task(settings, repo_url, seed=seed)
+            generated = generate_task(settings, repo_url, seed=seed, owner=owner)
             attempt.task_id = generated.task.task_id
             attempt.title = generated.task.title
-            audit = audit_task(settings, attempt.task_id)
+            audit = audit_task(settings, attempt.task_id, owner=owner)
             attempt.decision = audit.decision
             attempt.gates = {
                 name: gate["status"] for name, gate in audit.gates.model_dump().items()
@@ -134,14 +139,16 @@ def run_campaign(
     if not report.stopped_reason:
         report.stopped_reason = "attempt budget exhausted"
 
-    out_dir = settings.datasets_dir / "campaigns"
+    out_dir = store.campaigns_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"{report.campaign_id}.json").write_text(report.model_dump_json(indent=2))
     return report
 
 
-def load_campaigns(settings: Settings) -> list[CampaignReport]:
-    out_dir = settings.datasets_dir / "campaigns"
+def load_campaigns(settings: Settings, owner: str = "demo") -> list[CampaignReport]:
+    from core.store import TaskStore
+
+    out_dir = TaskStore(settings, owner).campaigns_dir
     if not out_dir.exists():
         return []
     reports: list[CampaignReport] = []
@@ -153,8 +160,10 @@ def load_campaigns(settings: Settings) -> list[CampaignReport]:
     return reports
 
 
-def campaign_path(settings: Settings, campaign_id: str) -> Path:
-    return settings.datasets_dir / "campaigns" / f"{campaign_id}.json"
+def campaign_path(settings: Settings, campaign_id: str, owner: str = "demo") -> Path:
+    from core.store import TaskStore
+
+    return TaskStore(settings, owner).campaigns_dir / f"{campaign_id}.json"
 
 
 def read_campaign_json(path: Path) -> dict:

@@ -59,13 +59,14 @@ def audit_task(
     mutation_threshold: float | None = None,
     max_mutants: int | None = None,
     reaudit: bool = False,
+    owner: str = "demo",
 ) -> AuditReport:
     settings.ensure_dirs()
-    store = TaskStore(settings)
+    store = TaskStore(settings, owner)
     bundle = store.find_bundle(task_id)
     if bundle is None:
         raise AuditError(f"task {task_id} not found in datasets/")
-    if bundle.path.parent != settings.staging_dir:
+    if bundle.path.parent != store.staging_dir:
         if not reaudit:
             audit = store.read_audit(bundle)
             decision = audit.decision if audit else "unknown"

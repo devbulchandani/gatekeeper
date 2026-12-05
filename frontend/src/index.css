@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
@@ -14,40 +14,51 @@ body,
 
 body {
   margin: 0;
-  background-color: #0b0f14;
-  color: #e6edf3;
+  background-color: #edf3f0;
+  color: #22312e;
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
-  background-image:
-    repeating-linear-gradient(0deg, rgba(230, 237, 243, 0.022) 0px, rgba(230, 237, 243, 0.022) 1px, transparent 1px, transparent 4px),
-    repeating-linear-gradient(90deg, rgba(230, 237, 243, 0.014) 0px, rgba(230, 237, 243, 0.014) 1px, transparent 1px, transparent 64px);
+  background-image: radial-gradient(circle at 12% -10%, rgba(217, 164, 65, 0.16), transparent 38%),
+    radial-gradient(circle at 88% 0%, rgba(60, 90, 85, 0.12), transparent 42%);
+  background-repeat: no-repeat;
 }
 
 ::selection {
-  background: rgba(53, 208, 127, 0.25);
+  background: rgba(217, 164, 65, 0.28);
 }
 
 *:focus-visible {
-  outline: 1px solid #35d07f;
+  outline: 2px solid #d9a441;
   outline-offset: 2px;
 }
 
 @layer components {
   .panel {
-    @apply border border-ink-600 bg-ink-800/80;
+    @apply rounded-card border border-ink-600 bg-ink-800 shadow-card;
   }
   .micro-label {
-    @apply text-[10px] uppercase tracking-micro text-muted;
+    @apply text-[10px] font-semibold uppercase tracking-micro text-muted;
   }
   .num {
     @apply font-mono tabular-nums;
   }
   .link-line {
-    @apply text-paper underline decoration-ink-500 underline-offset-4 hover:decoration-signal-pass;
+    @apply text-paper underline decoration-ink-500 underline-offset-4 hover:decoration-brand-gold;
+  }
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-pill border border-ink-600 bg-ink-700 px-3 py-1 text-xs text-paper;
+  }
+  .pill-active {
+    @apply border-brand-sage bg-brand-sage text-white;
+  }
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-pill bg-brand-gold px-4 py-2 text-sm font-semibold text-white shadow-card transition hover:bg-[#c4922f] active:translate-y-px;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-pill border border-ink-600 bg-ink-800 px-4 py-2 text-sm text-paper transition hover:border-brand-sage hover:text-brand-sage;
   }
 }
 
-/* Thin, quiet scrollbars for log panes */
 pre::-webkit-scrollbar,
 .scroll::-webkit-scrollbar {
   width: 10px;
@@ -55,6 +66,6 @@ pre::-webkit-scrollbar,
 }
 pre::-webkit-scrollbar-thumb,
 .scroll::-webkit-scrollbar-thumb {
-  background: #1f2a37;
+  background: #c2d3cc;
   border-radius: 10px;
 }

@@ -1,6 +1,7 @@
 import { Fragment, useState } from "react";
 import type { Overview, TaskSummary } from "../types";
 import { EmptyState, ErrorBanner, Metric, Panel, StatusChip } from "../components/Ui";
+import { PageHeader } from "../components/Shell";
 
 const GATES: { key: string; label: string }[] = [
   { key: "gate1_reference", label: "G1" },
@@ -63,40 +64,30 @@ export function TaskFactory({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="micro-label">View 1</div>
-          <h1 className="mt-1 text-xl font-semibold text-paper">Task Factory</h1>
-          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted">
-            Each task is generated from a real repository, then attacked by four gates. Only tasks
-            that survive certification appear as accepted; every rejection keeps its evidence.
-          </p>
-        </div>
-        <a
-          href="#/"
-          onClick={(event) => {
-            event.preventDefault();
-            window.location.reload();
-          }}
-          className="border border-ink-600 px-3 py-1.5 text-xs text-muted hover:border-ink-500 hover:text-paper"
-        >
-          Refresh
-        </a>
-      </div>
+      <PageHeader
+        kicker="Workspace"
+        title="Task Factory"
+        description="Each task is generated from a real repository, then attacked by four gates. Only tasks that survive certification appear as accepted; every rejection keeps its evidence."
+        actions={
+          <button onClick={() => window.location.reload()} className="btn-ghost text-xs">
+            Refresh evidence
+          </button>
+        }
+      />
 
       {error ? <ErrorBanner error={error} /> : null}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <div className="panel px-4 py-3">
+        <div className="panel px-5 py-4">
           <Metric label="Certified" value={counts.accepted ?? 0} tone="pass" sub="all four gates passed" />
         </div>
-        <div className="panel px-4 py-3">
+        <div className="panel px-5 py-4">
           <Metric label="Rejected" value={counts.rejected ?? 0} tone="fail" sub="evidence preserved" />
         </div>
-        <div className="panel px-4 py-3">
+        <div className="panel px-5 py-4">
           <Metric label="Staging" value={counts.staging ?? 0} tone="warn" sub="awaiting audit" />
         </div>
-        <div className="panel px-4 py-3">
+        <div className="panel px-5 py-4">
           <Metric
             label="Total"
             value={(counts.accepted ?? 0) + (counts.rejected ?? 0) + (counts.staging ?? 0)}
@@ -129,7 +120,7 @@ export function TaskFactory({
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-ink-600">
+                <tr className="border-b border-ink-600 bg-ink-700/60">
                   {["Task", "Repository", "Gates", "Mutation", "Status"].map((label) => (
                     <th key={label} className="micro-label px-2 py-2 font-normal">
                       {label}

@@ -14,10 +14,11 @@ import { useAsync } from "../hooks";
 import { hrefFor } from "../router";
 import type { AggregateCurve } from "../types";
 import { EmptyState, ErrorBanner, Metric, Panel, StatusChip } from "../components/Ui";
+import { PageHeader } from "../components/Shell";
 
 const TIERS = ["tier1", "tier2", "tier3"] as const;
 const LABELS: Record<string, string> = { tier1: "T1 · vague", tier2: "T2 · standard", tier3: "T3 · strict" };
-const COLOURS = ["#35d07f", "#f0b429", "#7aa2f7", "#c792ea", "#fb7185"];
+const COLOURS = ["#2F8F6B", "#D9A441", "#3C5A55", "#7A6FB0", "#C4574B"];
 const PROTOCOLS = [
   { id: "single_shot", label: "single-shot" },
   { id: "agent", label: "agent" },
@@ -40,31 +41,27 @@ export function Portfolio() {
   }, [state.data]);
 
   const header = (
-    <div className="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <div className="micro-label">Portfolio</div>
-        <h1 className="mt-1 text-xl font-semibold text-paper">Specificity Across Certified Tasks</h1>
-        <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted">
-          Mean task pass rate per tier, averaged over every certified task that has a graded
-          evaluation for that model. Each point states how many tasks contributed — a point built
-          from one task is not evidence of a model-wide trend.
-        </p>
-      </div>
-      <div className="flex border border-ink-600">
-        {PROTOCOLS.map((option) => (
-          <button
-            key={option.id}
-            onClick={() => setProtocol(option.id)}
-            aria-pressed={protocol === option.id}
-            className={`px-3 py-1.5 font-mono text-[11px] ${
-              protocol === option.id ? "bg-ink-700 text-signal-pass" : "text-muted hover:bg-ink-700/50 hover:text-paper"
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-    </div>
+    <PageHeader
+      kicker="Across tasks"
+      title="Specificity Across Certified Tasks"
+      description="Mean task pass rate per tier, averaged over every certified task that has a graded evaluation for that model. Each point states how many tasks contributed — a point built from one task is not evidence of a model-wide trend."
+      actions={
+        <div className="flex rounded-pill border border-ink-600 bg-ink-800 p-1">
+          {PROTOCOLS.map((option) => (
+            <button
+              key={option.id}
+              onClick={() => setProtocol(option.id)}
+              aria-pressed={protocol === option.id}
+              className={`rounded-pill px-3 py-1.5 font-mono text-[11px] ${
+                protocol === option.id ? "bg-brand-sage text-white" : "text-muted hover:text-paper"
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      }
+    />
   );
 
   if (state.error) {
@@ -128,28 +125,28 @@ export function Portfolio() {
         <div className="h-[360px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData} margin={{ top: 12, right: 24, bottom: 8, left: -8 }}>
-              <CartesianGrid stroke="#1f2a37" strokeDasharray="2 4" vertical={false} />
+              <CartesianGrid stroke="#DCE7E2" strokeDasharray="2 4" vertical={false} />
               <XAxis
                 dataKey="tier"
-                stroke="#8b9bb0"
-                tick={{ fill: "#8b9bb0", fontSize: 11, fontFamily: "ui-monospace" }}
+                stroke="#6E807B"
+                tick={{ fill: "#6E807B", fontSize: 11, fontFamily: "ui-monospace" }}
                 tickLine={false}
-                axisLine={{ stroke: "#1f2a37" }}
+                axisLine={{ stroke: "#DCE7E2" }}
               />
               <YAxis
                 domain={[0, 100]}
-                stroke="#8b9bb0"
-                tick={{ fill: "#8b9bb0", fontSize: 11, fontFamily: "ui-monospace" }}
+                stroke="#6E807B"
+                tick={{ fill: "#6E807B", fontSize: 11, fontFamily: "ui-monospace" }}
                 tickLine={false}
-                axisLine={{ stroke: "#1f2a37" }}
+                axisLine={{ stroke: "#DCE7E2" }}
                 unit="%"
               />
               <Tooltip
-                contentStyle={{ background: "#111821", border: "1px solid #1f2a37", fontSize: 12, fontFamily: "ui-monospace" }}
-                labelStyle={{ color: "#e6edf3" }}
+                contentStyle={{ background: "#FFFFFF", border: "1px solid #DCE7E2", fontSize: 12, fontFamily: "ui-monospace" }}
+                labelStyle={{ color: "#22312E" }}
                 formatter={(value: number | string) => [`${value}%`, ""]}
               />
-              <Legend wrapperStyle={{ fontSize: 11, fontFamily: "ui-monospace", color: "#8b9bb0" }} />
+              <Legend wrapperStyle={{ fontSize: 11, fontFamily: "ui-monospace", color: "#6E807B" }} />
               {curve.models.map((model, index) => (
                 <Line
                   key={model.model}
@@ -158,7 +155,7 @@ export function Portfolio() {
                   name={model.model}
                   stroke={COLOURS[index % COLOURS.length]}
                   strokeWidth={2.5}
-                  dot={{ r: 3, fill: "#0b0f14", stroke: COLOURS[index % COLOURS.length], strokeWidth: 2 }}
+                  dot={{ r: 3, fill: "#FFFFFF", stroke: COLOURS[index % COLOURS.length], strokeWidth: 2 }}
                   connectNulls={false}
                   isAnimationActive={false}
                 />

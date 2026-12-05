@@ -13,6 +13,17 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+def _default_root() -> Path:
+    """Where Gatekeeper keeps its data: ``GATEKEEPER_HOME``, else the current checkout."""
+    env = os.environ.get("GATEKEEPER_HOME", "").strip()
+    if env:
+        return Path(env).expanduser().resolve()
+    cwd = Path.cwd()
+    if (cwd / "pyproject.toml").exists() or (cwd / "AGENTS.md").exists():
+        return cwd
+    return Path(__file__).resolve().parent.parent
+
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -63,6 +74,10 @@ class Settings:
     eval_model: str
     gemini_api_key: str = field(repr=False, default="")
     openrouter_api_key: str = field(repr=False, default="")
+    auth_file: Path = field(default_factory=lambda: Path.cwd() / "var" / "auth.json")
+    users_root: Path = field(default_factory=lambda: Path.cwd() / "datasets" / "users")
+    admin_key: str = field(repr=False, default="")
+    allow_anonymous: bool = False
 
     # -- convenience paths ---------------------------------------------------
     @property
@@ -81,6 +96,10 @@ class Settings:
     def evaluations_dir(self) -> Path:
         return self.datasets_dir / "evaluations"
 
+    @property
+    def campaigns_dir(self) -> Path:
+        return self.datasets_dir / "campaigns"
+
     def ensure_dirs(self) -> None:
         for path in (
             self.datasets_dir,
@@ -88,6 +107,9 @@ class Settings:
             self.accepted_dir,
             self.rejected_dir,
             self.evaluations_dir,
+            self.campaigns_dir,
+            self.users_root,
+            self.auth_file.parent,
             self.work_dir,
             self.cache_dir,
         ):
@@ -95,11 +117,12 @@ class Settings:
 
     @classmethod
     def from_env(cls, root: Path | None = None) -> "Settings":
-        root = (root or PROJECT_ROOT).resolve()
+        root = (root or _default_root()).resolve()
         load_dotenv(root / ".env", override=False)
+        datasets_dir = Path(_env("GATEKEEPER_DATASETS_DIR") or root / "datasets")
         return cls(
             root=root,
-            datasets_dir=Path(_env("GATEKEEPER_DATASETS_DIR") or root / "datasets"),
+            datasets_dir=datasets_dir,
             work_dir=Path(_env("GATEKEEPER_WORK_DIR") or root / ".work"),
             cache_dir=Path(_env("GATEKEEPER_CACHE_DIR") or root / ".cache"),
             sandbox_image=_env("SANDBOX_IMAGE", "gatekeeper-python-base"),
@@ -117,6 +140,10 @@ class Settings:
             eval_model=_env("EVAL_MODEL"),
             gemini_api_key=_env("GEMINI_API_KEY"),
             openrouter_api_key=_env("OPENROUTER_API_KEY"),
+            auth_file=Path(_env("GATEKEEPER_AUTH_FILE") or root / "var" / "auth.json"),
+            users_root=Path(_env("GATEKEEPER_USERS_ROOT") or datasets_dir / "users"),
+            admin_key=_env("GATEKEEPER_ADMIN_KEY"),
+            allow_anonymous=_env("GATEKEEPER_ALLOW_ANONYMOUS").lower() in {"1", "true", "yes"},
         )
 
 

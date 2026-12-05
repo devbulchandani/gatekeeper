@@ -69,6 +69,7 @@ def generate_task(
     seed: int | None = None,
     refresh_repo: bool = False,
     mode: str = "llm",
+    owner: str = "demo",
 ) -> GeneratedBundle:
     settings.ensure_dirs()
     if mode != "llm":
@@ -76,7 +77,7 @@ def generate_task(
 
     seed = settings.seed if seed is None else seed
     workspace = _open_workspace(settings, repo_url, refresh_repo)
-    store = TaskStore(settings)
+    store = TaskStore(settings, owner)
     client = build_client(settings, settings.llm_model or None, use_cache=True)
     if not client.available():
         raise PipelineError(
@@ -84,14 +85,14 @@ def generate_task(
         )
 
     task_id = store.next_task_id()
-    work_dir = workspace.root / "generation" / task_id
+    work_dir = workspace.root / "generation" / f"{store.owner}-{task_id}"
     work_dir.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
     try:
         return _generate_llm(settings, client, workspace, store, task_id, seed, work_dir, started)
     except Exception:
         # Never leave an empty reserved bundle behind when generation fails.
-        reserved = settings.staging_dir / task_id
+        reserved = store.staging_dir / task_id
         if reserved.exists() and not (reserved / "task.json").exists():
             shutil.rmtree(reserved, ignore_errors=True)
         raise

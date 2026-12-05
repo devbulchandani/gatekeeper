@@ -65,7 +65,9 @@ def cmd_generate(args: argparse.Namespace) -> int:
     settings = get_settings()
     settings.ensure_dirs()
     try:
-        bundle = generate_task(settings, args.repo, seed=args.seed, refresh_repo=args.refresh_repo)
+        bundle = generate_task(
+            settings, args.repo, seed=args.seed, refresh_repo=args.refresh_repo, owner=args.owner
+        )
     except Exception as exc:  # noqa: BLE001 - surface generation failures as exit code 2
         print(f"generate failed: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
@@ -85,7 +87,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
     settings = get_settings()
     settings.ensure_dirs()
     try:
-        report = audit_task(settings, args.task, reaudit=args.reaudit)
+        report = audit_task(settings, args.task, reaudit=args.reaudit, owner=args.owner)
     except Exception as exc:  # noqa: BLE001
         print(f"audit failed: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
@@ -116,6 +118,7 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
             tiers=[t.strip() for t in args.tiers.split(",") if t.strip()],
             max_tokens=args.max_tokens,
             protocol=args.protocol,
+            owner=args.owner,
         )
     except Exception as exc:  # noqa: BLE001
         print(f"evaluate failed: {type(exc).__name__}: {exc}", file=sys.stderr)
@@ -141,6 +144,7 @@ def cmd_campaign(args: argparse.Namespace) -> int:
             settings,
             args.repo,
             attempts=args.attempts,
+            owner=args.owner,
             target=args.target,
             base_seed=args.seed,
             stop_on_error=args.stop_on_error,
@@ -163,11 +167,26 @@ def cmd_campaign(args: argparse.Namespace) -> int:
     return 0 if report.accepted >= report.target_accepted else 1
 
 
+def cmd_dashboard(args: argparse.Namespace) -> int:
+    """Serve the API and the built dashboard."""
+    import uvicorn
+
+    from backend.main import _FRONTEND_DIST as dist
+    if not dist.exists():
+        print(
+            "frontend/dist is missing — build it first:\n  cd frontend && pnpm install && pnpm run build",
+            file=sys.stderr,
+        )
+    print(f"Gatekeeper dashboard: http://{args.host}:{args.port}")
+    uvicorn.run("backend.main:app", host=args.host, port=args.port, log_level=args.log_level)
+    return 0
+
+
 def cmd_inspect(args: argparse.Namespace) -> int:
     from core.store import TaskStore
 
     settings = get_settings()
-    store = TaskStore(settings)
+    store = TaskStore(settings, args.owner)
     bundle = store.find_bundle(args.task)
     if bundle is None:
         print(f"task {args.task} not found in datasets/", file=sys.stderr)
@@ -205,10 +224,12 @@ def build_parser() -> argparse.ArgumentParser:
     generate.add_argument("--repo", required=True)
     generate.add_argument("--seed", type=int, default=None)
     generate.add_argument("--refresh-repo", action="store_true", help="re-ingest the repository first")
+    generate.add_argument("--owner", default="demo", help="data owner (demo = shared datasets root)")
     generate.set_defaults(func=cmd_generate)
 
     audit = sub.add_parser("audit", help="run the four gates for a staged task")
     audit.add_argument("--task", required=True)
+    audit.add_argument("--owner", default="demo", help="data owner (demo = shared datasets root)")
     audit.add_argument("--reaudit", action="store_true",
                        help="move an already audited bundle back to staging and run the gates again")
     audit.set_defaults(func=cmd_audit)
@@ -218,6 +239,7 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--models", required=True, help="comma separated model ids")
     evaluate.add_argument("--tiers", default="tier1,tier2,tier3")
     evaluate.add_argument("--max-tokens", type=int, default=8192)
+    evaluate.add_argument("--owner", default="demo", help="data owner (demo = shared datasets root)")
     evaluate.add_argument("--protocol", choices=["single_shot", "agent"], default="single_shot",
                           help="single-shot patch generation, or a tool-use agent inside the sandbox")
     evaluate.set_defaults(func=cmd_evaluate)
@@ -227,13 +249,21 @@ def build_parser() -> argparse.ArgumentParser:
     campaign.add_argument("--attempts", type=int, default=4)
     campaign.add_argument("--target", type=int, default=1)
     campaign.add_argument("--seed", type=int, default=None)
+    campaign.add_argument("--owner", default="demo", help="data owner (demo = shared datasets root)")
     campaign.add_argument("--stop-on-error", action="store_true",
                           help="stop the campaign on an operational error instead of continuing")
     campaign.set_defaults(func=cmd_campaign)
 
+    dashboard = sub.add_parser("dashboard", help="serve the API and dashboard (requires frontend/dist)")
+    dashboard.add_argument("--host", default="127.0.0.1")
+    dashboard.add_argument("--port", type=int, default=8000)
+    dashboard.add_argument("--log-level", default="info")
+    dashboard.set_defaults(func=cmd_dashboard)
+
     inspect = sub.add_parser("inspect", help="print stored task artifacts")
     inspect.add_argument("--task", required=True)
     inspect.add_argument("--json", action="store_true")
+    inspect.add_argument("--owner", default="demo", help="data owner (demo = shared datasets root)")
     inspect.set_defaults(func=cmd_inspect)
 
     return parser

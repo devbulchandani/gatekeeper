@@ -103,6 +103,9 @@ gatekeeper/
 ├── core/
 │   ├── llm.py
 │   ├── models.py
+│   ├── auth.py              # accounts, API keys, owner namespaces
+│   ├── edit.py              # exact find/replace edit protocol
+│   ├── alignment.py         # deterministic contradiction detector
 │   │
 │   ├── repo/
 │   │   ├── ingest.py
@@ -138,7 +141,8 @@ gatekeeper/
 │   ├── rejected/
 │   ├── staging/
 │   ├── evaluations/          # <task>/<protocol>/... + <task>[.agent].json
-│   └── campaigns/            # one JSON report per certification campaign
+│   ├── campaigns/            # one JSON report per certification campaign
+│   └── users/                # per-owner namespaces (datasets/users/<owner>/...)
 │
 ├── tests/
 │   ├── test_models.py
@@ -148,8 +152,12 @@ gatekeeper/
 │
 └── frontend/
     ├── package.json
-    ├── src/
+    ├── src/                 # landing, auth, sidebar shell, five views
     └── ...
+
+Dockerfile                   # multi-stage build: dashboard then API
+docker-compose.yml           # self-hosted stack (mounts the Docker socket)
+pyproject.toml               # installable package: `gatekeeper` console script
 ```
 
 ## Directory responsibilities
@@ -164,6 +172,8 @@ gatekeeper/
 - `datasets/rejected/`: Rejected task bundles with complete failure evidence.
 - `datasets/evaluations/`: Model evaluation results, separated per protocol.
 - `datasets/campaigns/`: Multi-seed certification campaign reports (every attempt and decision).
+- `datasets/users/<owner>/`: per-account namespaces; `demo` at the datasets root is the shared store.
+- `core/auth.py`: account records, key hashing, owner derivation.
 - `frontend/`: Evidence-first dashboard.
 
 Do not store important task data only in memory or inside the frontend.
@@ -867,7 +877,7 @@ Two protocols are supported and stored separately so they can be compared:
   output is fed back. The resulting working-tree diff becomes `candidate.patch`. The hidden
   tests and the reference patch are never mounted in this container.
 
-Reports live at `datasets/evaluations/GK-XXXX.json` (single-shot) and
+Reports live at `datasets[ /users/<owner>]/evaluations/GK-XXXX.json` (single-shot) and
 `datasets/evaluations/GK-XXXX.agent.json` (agent), with per-run artifacts under
 `datasets/evaluations/GK-XXXX/<protocol>/<model>/<tier>/` (prompt, response, candidate patch,
 grading, transcript). Provider failures are recorded in `execution_errors` and excluded from
@@ -1115,10 +1125,17 @@ described in section 8.
 python cli.py campaign --repo <repository-url> --attempts 5 --target 1
 ```
 
-Samples `attempts` generation seeds (`seed + 7*i`), generates and audits each candidate, and
+All data commands accept `--owner <name>` (default `demo`, the shared store). Samples `attempts`
+generation seeds (`seed + 7*i`), generates and audits each candidate, and
 stops once `target` tasks are certified. Writes `datasets/campaigns/<id>.json` listing every
 attempt, gate status and rejection reason. Exit code 0 only when the target is met. This makes
 throughput a measured property of the factory instead of a lucky draw.
+
+```bash
+python cli.py dashboard [--host 127.0.0.1] [--port 8000]
+```
+
+Serves the FastAPI app plus the built dashboard (`frontend/dist`, or `GATEKEEPER_WEB_DIST`).
 
 ```bash
 python cli.py inspect --task GK-0001
@@ -1156,7 +1173,24 @@ Use appropriate validation and error responses.
 
 Do not expose arbitrary filesystem access through API parameters.
 
+## Authentication and tenancy
+
+- `POST /api/auth/register` creates an account and returns the API key **once**.
+- Only `sha256(key)` plus a short prefix is stored (`var/auth.json`, mode 600).
+- `Authorization: Bearer <key>` authenticates every request; `rotate` invalidates the old key.
+- Data is owner-scoped: `TaskStore(settings, owner)` maps `demo` to `datasets/` and every other owner
+  to `datasets/users/<owner>/` (`staging`, `accepted`, `rejected`, `evaluations`, `campaigns`).
+- `GATEKEEPER_ADMIN_KEY` authenticates as the operator (owner `demo`, `is_admin`).
+- `GATEKEEPER_ALLOW_ANONYMOUS=1` maps a *missing* key to the guest/demo account. A presented but
+  invalid or rotated key is always rejected with 401 — never silently downgraded.
+- Owner slugs are filesystem-safe (dots dropped, `..` cannot escape the users root).
+
 ## Frontend views
+
+The public site has a **landing page** and an **account screen** (create account → key shown once, or
+sign in with an existing key). The authenticated app is a sage/gold sidebar shell with the views
+below. Theme tokens live in `frontend/tailwind.config.js`; semantic names (`ink`, `paper`, `muted`,
+`signal`, `brand`) are remapped rather than hardcoded per component.
 
 ### View 1 — Task Factory
 
@@ -1567,7 +1601,16 @@ already exists and do not re-implement or regress it.
     re-runs the gates; the refusal message names the stored decision and both commands to use.
 17. **Gate 4 on failed tasks** — the alignment audit now also runs when Gate 1 failed, so a
     rejection explains whether the implementation or the test suite is at fault.
-18. **CI** (`.github/workflows/ci.yml`) — backend unit tests (Docker excluded) plus a frontend
+18. **Accounts and tenancy** — `core/auth.py` plus owner-scoped `TaskStore`; landing page, login
+    screen, API-key auth (hashed keys, rotation, admin key, opt-in anonymous demo mode). Tests:
+    `tests/test_auth.py`, auth cases in `tests/test_api.py`.
+19. **Product theme and shell** — light sage/mint/gold palette, serif display headings, floating
+    sidebar with account card, evidence counters and nav; public landing page and account screen.
+    Screenshots in `docs/assets/`.
+20. **Installable package and self-hosting** — `pyproject.toml` (`gatekeeper` console script, package
+    data for `sandbox/Dockerfile.base`), `GATEKEEPER_HOME` data root, `cli.py dashboard`, multi-stage
+    `Dockerfile`, `docker-compose.yml` (mounts the Docker socket; documented as a trust boundary).
+21. **CI** (`.github/workflows/ci.yml`) — backend unit tests (Docker excluded) plus a frontend
     type-check and production build on every push and pull request.
 
 When changing any of the above, update this section and the corresponding tests.

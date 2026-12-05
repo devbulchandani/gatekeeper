@@ -346,13 +346,13 @@ function PrivilegedArtifacts({ taskId }: { taskId: string }) {
       </p>
       <div className="flex gap-2">
         <button
-          className="border border-ink-600 px-3 py-1.5 text-xs text-muted hover:border-ink-500 hover:text-paper"
+          className="btn-ghost text-xs"
           onClick={() => load("tests")}
         >
           Load hidden tests
         </button>
         <button
-          className="border border-ink-600 px-3 py-1.5 text-xs text-muted hover:border-ink-500 hover:text-paper"
+          className="btn-ghost text-xs"
           onClick={() => load("patch")}
         >
           Load reference patch
@@ -426,7 +426,7 @@ export function Inspector({ taskId }: { taskId: string }) {
               <StatusChip status={status} />
               <span className="text-[10px] uppercase tracking-micro text-signal-warn/80">{task.generator_mode}</span>
             </div>
-            <h1 className="mt-2 max-w-3xl text-xl font-semibold leading-snug text-paper">{task.title}</h1>
+            <h1 className="mt-2 max-w-3xl font-display text-[26px] leading-snug text-paper">{task.title}</h1>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
               <a className="link-line" href={task.repository.url} target="_blank" rel="noreferrer">
                 {task.repository.url.replace(/^https?:\/\/(www\.)?github\.com\//, "")}
@@ -458,7 +458,7 @@ export function Inspector({ taskId }: { taskId: string }) {
           <span className="font-mono">audit.json</span> yet.
         </EmptyState>
       ) : (
-        <div className="panel flex flex-wrap items-center justify-between gap-4 px-4 py-3">
+        <div className="panel flex flex-wrap items-center justify-between gap-4 px-5 py-4">
           <div className="flex items-center gap-4">
             <StatusChip status={audit.decision} />
             <span className="num text-[11px] text-muted">
@@ -477,7 +477,7 @@ export function Inspector({ taskId }: { taskId: string }) {
 
       <div className="grid gap-3 lg:grid-cols-3">
         {specs.map(([label, text]) => (
-          <div key={label} className="panel px-4 py-3">
+          <div key={label} className="panel px-5 py-4">
             <div className="micro-label">{label}</div>
             <p className="scroll mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap text-xs leading-relaxed text-paper/90">
               {text}
@@ -486,7 +486,7 @@ export function Inspector({ taskId }: { taskId: string }) {
         ))}
       </div>
 
-      <div className="panel px-4 py-3">
+      <div className="panel px-5 py-4">
         <div className="micro-label mb-2">Target files · generation metadata</div>
         <div className="flex flex-wrap gap-2 font-mono text-[11px] text-paper/90">
           {task.target_files.map((file) => (
