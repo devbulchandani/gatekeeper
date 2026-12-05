@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specification across all tiers. Tier 1 tests correctly target basic case-insensitive lookups and section wrapper item access. Tier 2 tests appropriately verify default behavior and IniConfig.get integration. Tier 3 tests correctly cover duplicate key error conditions and source mapping/lineof querying under case-insensitivity without violating any tier boundaries or testing undocumented private internals."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1638,
+    "completion_tokens": 112
+  }
+}

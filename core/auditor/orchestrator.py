@@ -58,6 +58,7 @@ def audit_task(
     *,
     mutation_threshold: float | None = None,
     max_mutants: int | None = None,
+    reaudit: bool = False,
 ) -> AuditReport:
     settings.ensure_dirs()
     store = TaskStore(settings)
@@ -65,9 +66,15 @@ def audit_task(
     if bundle is None:
         raise AuditError(f"task {task_id} not found in datasets/")
     if bundle.path.parent != settings.staging_dir:
-        raise AuditError(
-            f"task {task_id} is already certified at {bundle.path}; only staged tasks can be audited"
-        )
+        if not reaudit:
+            audit = store.read_audit(bundle)
+            decision = audit.decision if audit else "unknown"
+            raise AuditError(
+                f"task {task_id} has already been audited (decision: {decision}, bundle: {bundle.path}). "
+                f"Re-run the gates with `cli.py audit --task {task_id} --reaudit`, or inspect the stored "
+                f"evidence with `cli.py inspect --task {task_id}`."
+            )
+        bundle = store.move_to_staging(bundle)
     task = bundle.task
 
     patch_text = bundle.patch_path.read_text() if bundle.patch_path.exists() else ""

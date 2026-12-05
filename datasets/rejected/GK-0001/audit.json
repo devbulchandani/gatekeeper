@@ -3,8 +3,7 @@
   "decision": "rejected",
   "rejection_reasons": [
     "gate1_reference failed: reference solution does not pass the hidden tests: 5 passed, 1 failed, 0 errors, 0 skipped (exit 1)",
-    "gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified",
-    "gate4_alignment inconclusive: not run: alignment audit only runs for tasks that already passed gates 1 and 2"
+    "gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified"
   ],
   "gates": {
     "gate1_reference": {
@@ -94,7 +93,7 @@
           "run",
           "--rm",
           "--name",
-          "gk-5453de4d9903",
+          "gk-27747cbb671a",
           "--init",
           "--network",
           "none",
@@ -132,7 +131,7 @@
           "-v",
           "/Users/devbulchandani/gatekeeper/.work/repos/pytest-dev__iniconfig/runs/do-nothing:/workspace:rw",
           "-v",
-          "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0001/logs/.gk-out-8a1eadcf:/gkout:rw",
+          "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0001/logs/.gk-out-c1269a85:/gkout:rw",
           "gatekeeper-repo-pytest-dev__iniconfig-9ca67e30",
           "python",
           "-m",
@@ -153,8 +152,8 @@
           "failed": 5,
           "collected": 6
         },
-        "duration_s": 1.252,
-        "stdout_tail": "FF.FFF                                                                   [100%]\n=================================== FAILURES ===================================\n______________________ test_case_insensitive_basic_lookup ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_basic_lo0')\n\n    @pytest.mark.tier1\n    def test_case_insensitive_basic_lookup(tmp_path):\n        p = tmp_path / \"test.ini\"\n        p.write_text(\"[sec]\\nKeyName = value\")\n>       config = IniConfig.parse(p, case_sensitive=False)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'\n\ntests/test_gatekeeper.py:8: TypeError\n________________ test_case_insensitive_section_wrapper_getitem _________________\n\ntmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_section_0')\n\n    @pytest.mark.tier1\n    def test_case_insensitive_section_wrapper_getitem(tmp_path):\n        p = tmp_path / \"test.ini\"\n        p.write_text(\"[sec]\\nMyKey = 123\")\n>       config = IniConfig.parse(p, case_sensitive=False)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'\n\ntests/test_gatekeeper.py:17: TypeError\n_____________________ test_case_insensitive_iniconfig_get ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_iniconfi0')\n\n    @pytest.mark.tier2\n    def test_case_insensitive_iniconfig_get(tmp_path):\n        p = tmp_path / \"test.ini\"\n        p.write_text(\"[sec]\\nFooBar = baz\")\n>       config = IniConfig.parse(p, case_sensitive=False)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'\n\ntests/test_gatekeeper.py:32: TypeError\n____________ test_case_insensitive_duplicate_key_raises_parse_error ____________\n\ntmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_duplicat0')\n\n    @pytest.mark.tier3\n    def test_case_insensitive_duplicate_key_raises_parse_error(tmp_path):\n        p = tmp_path / \"test.ini\"\n        p.write_text(\"[sec]\\nKey = 1\\nkey = 2\")\n        with pytest.raises(ParseError):\n>           IniConfig.parse(p, case_sensitive=False)\nE           TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'\n\ntests/test_gatekeeper.py:40: TypeError\n___________________ test_case_insensitive_lineof_and_sources ___________________\n\ntmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_lineof_a0')\n\n    @pytest.mark.tier3\n    def test_case_insensitive_lineof_and_sources(tmp_path):\n        p = tmp_path / \"test.ini\"\n        p.write_text(\"[sec]\\nMyKey = 10\")\n>       config = IniConfig.parse(p, case_sensitive=False)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'\n\ntests/test_gatekeeper.py:46: TypeError\n=========================== short test summary info ============================\nFAILED tests/test_gatekeeper.py::test_case_insensitive_basic_lookup - TypeErr...\nFAILED tests/test_gatekeeper.py::test_case_insensitive_section_wrapper_getitem\nFAILED tests/test_gatekeeper.py::test_case_insensitive_iniconfig_get - TypeEr...\nFAILED tests/test_gatekeeper.py::test_case_insensitive_duplicate_key_raises_parse_error\nFAILED tests/test_gatekeeper.py::test_case_insensitive_lineof_and_sources - T...\n5 failed, 1 passed in 0.39s\n",
+        "duration_s": 1.465,
+        "stdout_tail": "FF.FFF                                                                   [100%]\n=================================== FAILURES ===================================\n______________________ test_case_insensitive_basic_lookup ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_basic_lo0')\n\n    @pytest.mark.tier1\n    def test_case_insensitive_basic_lookup(tmp_path):\n        p = tmp_path / \"test.ini\"\n        p.write_text(\"[sec]\\nKeyName = value\")\n>       config = IniConfig.parse(p, case_sensitive=False)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'\n\ntests/test_gatekeeper.py:8: TypeError\n________________ test_case_insensitive_section_wrapper_getitem _________________\n\ntmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_section_0')\n\n    @pytest.mark.tier1\n    def test_case_insensitive_section_wrapper_getitem(tmp_path):\n        p = tmp_path / \"test.ini\"\n        p.write_text(\"[sec]\\nMyKey = 123\")\n>       config = IniConfig.parse(p, case_sensitive=False)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'\n\ntests/test_gatekeeper.py:17: TypeError\n_____________________ test_case_insensitive_iniconfig_get ______________________\n\ntmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_iniconfi0')\n\n    @pytest.mark.tier2\n    def test_case_insensitive_iniconfig_get(tmp_path):\n        p = tmp_path / \"test.ini\"\n        p.write_text(\"[sec]\\nFooBar = baz\")\n>       config = IniConfig.parse(p, case_sensitive=False)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'\n\ntests/test_gatekeeper.py:32: TypeError\n____________ test_case_insensitive_duplicate_key_raises_parse_error ____________\n\ntmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_duplicat0')\n\n    @pytest.mark.tier3\n    def test_case_insensitive_duplicate_key_raises_parse_error(tmp_path):\n        p = tmp_path / \"test.ini\"\n        p.write_text(\"[sec]\\nKey = 1\\nkey = 2\")\n        with pytest.raises(ParseError):\n>           IniConfig.parse(p, case_sensitive=False)\nE           TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'\n\ntests/test_gatekeeper.py:40: TypeError\n___________________ test_case_insensitive_lineof_and_sources ___________________\n\ntmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_lineof_a0')\n\n    @pytest.mark.tier3\n    def test_case_insensitive_lineof_and_sources(tmp_path):\n        p = tmp_path / \"test.ini\"\n        p.write_text(\"[sec]\\nMyKey = 10\")\n>       config = IniConfig.parse(p, case_sensitive=False)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       TypeError: IniConfig.parse() got an unexpected keyword argument 'case_sensitive'\n\ntests/test_gatekeeper.py:46: TypeError\n=========================== short test summary info ============================\nFAILED tests/test_gatekeeper.py::test_case_insensitive_basic_lookup - TypeErr...\nFAILED tests/test_gatekeeper.py::test_case_insensitive_section_wrapper_getitem\nFAILED tests/test_gatekeeper.py::test_case_insensitive_iniconfig_get - TypeEr...\nFAILED tests/test_gatekeeper.py::test_case_insensitive_duplicate_key_raises_parse_error\nFAILED tests/test_gatekeeper.py::test_case_insensitive_lineof_and_sources - T...\n5 failed, 1 passed in 0.47s\n",
         "stderr_tail": "",
         "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0001/logs/gate1-do-nothing.log",
         "marker_filter": "",
@@ -175,7 +174,7 @@
           "run",
           "--rm",
           "--name",
-          "gk-1d13527da7d9",
+          "gk-18d03dcbd954",
           "--init",
           "--network",
           "none",
@@ -213,7 +212,7 @@
           "-v",
           "/Users/devbulchandani/gatekeeper/.work/repos/pytest-dev__iniconfig/runs/reference:/workspace:rw",
           "-v",
-          "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0001/logs/.gk-out-9c0ae8c6:/gkout:rw",
+          "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0001/logs/.gk-out-80319c8d:/gkout:rw",
           "gatekeeper-repo-pytest-dev__iniconfig-9ca67e30",
           "python",
           "-m",
@@ -234,8 +233,8 @@
           "failed": 1,
           "collected": 6
         },
-        "duration_s": 1.037,
-        "stdout_tail": ".....F                                                                   [100%]\n=================================== FAILURES ===================================\n___________________ test_case_insensitive_lineof_and_sources ___________________\n\ntmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_lineof_a0')\n\n    @pytest.mark.tier3\n    def test_case_insensitive_lineof_and_sources(tmp_path):\n        p = tmp_path / \"test.ini\"\n        p.write_text(\"[sec]\\nMyKey = 10\")\n        config = IniConfig.parse(p, case_sensitive=False)\n        assert config.lineof(\"sec\", \"mykey\") == 2\n>       assert config.lineof(\"sec\", \"MYKEY\") == 2\nE       AssertionError: assert None == 2\nE        +  where None = lineof('sec', 'MYKEY')\nE        +    where lineof = <iniconfig.IniConfig object at 0xffff808cc050>.lineof\n\ntests/test_gatekeeper.py:48: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_gatekeeper.py::test_case_insensitive_lineof_and_sources - A...\n1 failed, 5 passed in 0.38s\n",
+        "duration_s": 1.18,
+        "stdout_tail": ".....F                                                                   [100%]\n=================================== FAILURES ===================================\n___________________ test_case_insensitive_lineof_and_sources ___________________\n\ntmp_path = PosixPath('/tmp/pytest-of-gk/pytest-0/test_case_insensitive_lineof_a0')\n\n    @pytest.mark.tier3\n    def test_case_insensitive_lineof_and_sources(tmp_path):\n        p = tmp_path / \"test.ini\"\n        p.write_text(\"[sec]\\nMyKey = 10\")\n        config = IniConfig.parse(p, case_sensitive=False)\n        assert config.lineof(\"sec\", \"mykey\") == 2\n>       assert config.lineof(\"sec\", \"MYKEY\") == 2\nE       AssertionError: assert None == 2\nE        +  where None = lineof('sec', 'MYKEY')\nE        +    where lineof = <iniconfig.IniConfig object at 0xffff8fc30b50>.lineof\n\ntests/test_gatekeeper.py:48: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_gatekeeper.py::test_case_insensitive_lineof_and_sources - A...\n1 failed, 5 passed in 0.40s\n",
         "stderr_tail": "",
         "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0001/logs/gate1-reference-new.log",
         "marker_filter": "",
@@ -252,7 +251,7 @@
           "run",
           "--rm",
           "--name",
-          "gk-215a99e3142b",
+          "gk-616040668375",
           "--init",
           "--network",
           "none",
@@ -290,7 +289,7 @@
           "-v",
           "/Users/devbulchandani/gatekeeper/.work/repos/pytest-dev__iniconfig/runs/reference:/workspace:rw",
           "-v",
-          "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0001/logs/.gk-out-9eee8b25:/gkout:rw",
+          "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0001/logs/.gk-out-6f365177:/gkout:rw",
           "gatekeeper-repo-pytest-dev__iniconfig-9ca67e30",
           "python",
           "-m",
@@ -310,8 +309,8 @@
           "passed": 96,
           "collected": 96
         },
-        "duration_s": 2.797,
-        "stdout_tail": "........................................................................ [ 75%]\n........................                                                 [100%]\n96 passed in 2.10s\n",
+        "duration_s": 3.21,
+        "stdout_tail": "........................................................................ [ 75%]\n........................                                                 [100%]\n96 passed in 2.44s\n",
         "stderr_tail": "",
         "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0001/logs/gate1-reference-existing.log",
         "marker_filter": "",
@@ -455,20 +454,27 @@
       "reasons": []
     },
     "gate4_alignment": {
-      "status": "inconclusive",
+      "status": "passed",
       "flagged_assertions": [],
       "issues": [],
-      "summary": "",
-      "judge_model": "",
-      "tier_coverage": {},
-      "raw_response": {},
-      "reasons": [
-        "not run: alignment audit only runs for tasks that already passed gates 1 and 2"
-      ]
+      "summary": "The hidden test suite is fully aligned with the task specification across all tiers. Tier 1 tests correctly target basic case-insensitive lookups and section wrapper item access. Tier 2 tests appropriately verify default behavior and IniConfig.get integration. Tier 3 tests correctly cover duplicate key error conditions and source mapping/lineof querying under case-insensitivity without violating any tier boundaries or testing undocumented private internals.",
+      "judge_model": "gemini:gemini-2.5-flash",
+      "tier_coverage": {
+        "tier1": 2,
+        "tier2": 2,
+        "tier3": 2
+      },
+      "raw_response": {
+        "passed": true,
+        "flagged_assertions": [],
+        "issues": [],
+        "summary": "The hidden test suite is fully aligned with the task specification across all tiers. Tier 1 tests correctly target basic case-insensitive lookups and section wrapper item access. Tier 2 tests appropriately verify default behavior and IniConfig.get integration. Tier 3 tests correctly cover duplicate key error conditions and source mapping/lineof querying under case-insensitivity without violating any tier boundaries or testing undocumented private internals."
+      },
+      "reasons": []
     }
   },
-  "created_at": "2026-12-04T12:24:48+00:00",
-  "duration_s": 5.7,
+  "created_at": "2026-12-05T09:17:27+00:00",
+  "duration_s": 8.8,
   "pipeline_version": "0.1.0",
   "run_log": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0001/logs/audit.log"
 }

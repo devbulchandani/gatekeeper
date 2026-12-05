@@ -1,0 +1,75 @@
+$ docker run --rm --name gk-ae0d7bfdcbf8 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets-eco__blinker/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0016/logs/.gk-out-c29fe10a:/gkout:rw gatekeeper-repo-pallets-eco__blinker-c3364059 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.813s
+--- stdout ---
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_signal_can_retrieve_receivers_for_specific_sender ____________
+
+    @pytest.mark.tier1
+    def test_signal_can_retrieve_receivers_for_specific_sender() -> None:
+        sig = Signal()
+    
+        def receiver_a(sender: t.Any) -> None:
+            pass
+    
+        def receiver_any(sender: t.Any) -> None:
+            pass
+    
+        sig.connect(receiver_a, sender="foo")
+        sig.connect(receiver_any, sender=Signal.ANY)
+    
+>       receivers = sig.receivers_for_sender("foo")
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Signal' object has no attribute 'receivers_for_sender'
+
+tests/test_gatekeeper.py:29: AttributeError
+__________ test_receivers_for_sender_excludes_any_and_checks_weakref ___________
+
+    @pytest.mark.tier2
+    def test_receivers_for_sender_excludes_any_and_checks_weakref() -> None:
+        sig = Signal()
+    
+        def receiver_strong(sender: t.Any) -> None:
+            pass
+    
+        def make_weak_receiver() -> t.Callable[..., t.Any]:
+            def weak_receiver(sender: t.Any) -> None:
+                pass
+            return weak_receiver
+    
+        sig.connect(receiver_strong, sender="bar", weak=False)
+    
+        wr = make_weak_receiver()
+        sig.connect(wr, sender="bar", weak=True)
+    
+        # Before collection, both should be present
+>       active = sig.receivers_for_sender("bar")
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Signal' object has no attribute 'receivers_for_sender'
+
+tests/test_gatekeeper.py:52: AttributeError
+_____________ test_receivers_for_sender_signature_and_any_handling _____________
+
+    @pytest.mark.tier3
+    def test_receivers_for_sender_signature_and_any_handling() -> None:
+        sig = Signal()
+    
+        def receiver_one(sender: t.Any) -> None:
+            pass
+    
+        sig.connect(receiver_one, sender="baz", weak=False)
+    
+        # Test explicit type signature and return type
+>       res: list[t.Callable[..., t.Any]] = sig.receivers_for_sender("baz")
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Signal' object has no attribute 'receivers_for_sender'
+
+tests/test_gatekeeper.py:78: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_signal_can_retrieve_receivers_for_specific_sender
+FAILED tests/test_gatekeeper.py::test_receivers_for_sender_excludes_any_and_checks_weakref
+FAILED tests/test_gatekeeper.py::test_receivers_for_sender_signature_and_any_handling
+3 failed in 0.02s
+
+--- stderr ---
+

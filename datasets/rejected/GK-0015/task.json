@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0015",
+  "seed": 49,
+  "title": "Add a method to check if a specific receiver is connected to a Signal",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets-eco/blinker",
+    "commit": "c3364059663df1ddce32799d6b1922af89a345f6",
+    "test_cmd": "pytest",
+    "slug": "pallets-eco__blinker"
+  },
+  "specifications": {
+    "tier1": "Add a convenient way to check whether a specific receiver function is connected to a signal, optionally filtered by sender.",
+    "tier2": "Implement a `has_receiver` method on the `Signal` class that accepts a receiver callable and an optional sender. It should return a boolean indicating whether that receiver is connected for the given sender (or any sender if `ANY` is provided), taking weak references into account correctly.",
+    "tier3": "Add the method `has_receiver(self, receiver: c.Callable[..., t.Any], sender: t.Any = ANY) -> bool` to the `Signal` class in `src/blinker/base.py`. This method must compute the identifier of the receiver via `make_id(receiver)` and check its presence in the signal's connected receivers mapping and sender/receiver bookkeeping structures. If a sender is specified (other than `ANY`), it must verify that the receiver is specifically connected for that sender. If `sender` is `ANY`, it should return `True` if the receiver is connected to any sender. If the receiver is weakly referenced and has been garbage collected, `has_receiver` must return `False` and clean up appropriately via `receivers_for` or similar lookup mechanics."
+  },
+  "target_files": [
+    "src/blinker/base.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-05T09:14:20+00:00"
+}

@@ -1,0 +1,76 @@
+$ docker run --rm --name gk-793dcab877b7 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets-eco__blinker/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/datasets/staging/GK-0015/logs/.gk-out-c6fedda4:/gkout:rw gatekeeper-repo-pallets-eco__blinker-c3364059 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.895s
+--- stdout ---
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_______________________ test_has_receiver_connected_any ________________________
+
+    @pytest.mark.tier1
+    def test_has_receiver_connected_any() -> None:
+        sig = Signal()
+    
+        def receiver(sender: t.Any) -> None:
+            pass
+    
+        sig.connect(receiver)
+>       assert sig.has_receiver(receiver)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: 'Signal' object has no attribute 'has_receiver'
+
+tests/test_gatekeeper.py:24: AttributeError
+_______________________ test_has_receiver_not_connected ________________________
+
+    @pytest.mark.tier1
+    def test_has_receiver_not_connected() -> None:
+        sig = Signal()
+    
+        def receiver(sender: t.Any) -> None:
+            pass
+    
+>       assert not sig.has_receiver(receiver)
+                   ^^^^^^^^^^^^^^^^
+E       AttributeError: 'Signal' object has no attribute 'has_receiver'
+
+tests/test_gatekeeper.py:34: AttributeError
+______________________ test_has_receiver_specific_sender _______________________
+
+    @pytest.mark.tier2
+    def test_has_receiver_specific_sender() -> None:
+        sig = Signal()
+    
+        def receiver(sender: t.Any) -> None:
+            pass
+    
+        sig.connect(receiver, sender="sender1")
+>       assert sig.has_receiver(receiver, sender="sender1")
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: 'Signal' object has no attribute 'has_receiver'
+
+tests/test_gatekeeper.py:45: AttributeError
+___________________ test_has_receiver_garbage_collected_weak ___________________
+
+    @pytest.mark.tier3
+    def test_has_receiver_garbage_collected_weak() -> None:
+        sig = Signal()
+        canary = []
+    
+        class TempReceiver:
+            def __call__(self, sender: t.Any) -> None:
+                canary.append(sender)
+    
+        rcv = TempReceiver()
+        sig.connect(rcv, weak=True)
+>       assert sig.has_receiver(rcv)
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: 'Signal' object has no attribute 'has_receiver'
+
+tests/test_gatekeeper.py:61: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_has_receiver_connected_any - AttributeE...
+FAILED tests/test_gatekeeper.py::test_has_receiver_not_connected - AttributeE...
+FAILED tests/test_gatekeeper.py::test_has_receiver_specific_sender - Attribut...
+FAILED tests/test_gatekeeper.py::test_has_receiver_garbage_collected_weak - A...
+4 failed in 0.02s
+
+--- stderr ---
+

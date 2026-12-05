@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import tempfile
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -340,8 +341,11 @@ class DockerRunner:
         extra_env: dict[str, str] | None = None,
     ) -> TestRun:
         """Execute pytest inside the sandbox and parse the JSON report."""
-        out_dir = Path(log_dir) / f".gk-out-{uuid.uuid4().hex[:8]}"
-        out_dir.mkdir(parents=True, exist_ok=True)
+        # Report scratch space lives in the work dir, not in the task bundle: bundle logs must only
+        # contain final evidence, and a running audit must not race with tooling that scans datasets/.
+        tmp_root = self.settings.work_dir / "tmp"
+        tmp_root.mkdir(parents=True, exist_ok=True)
+        out_dir = Path(tempfile.mkdtemp(prefix="gk-out-", dir=tmp_root))
         report_path = out_dir / "report.json"
         log_dir.mkdir(parents=True, exist_ok=True)
 

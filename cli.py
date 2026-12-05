@@ -85,7 +85,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
     settings = get_settings()
     settings.ensure_dirs()
     try:
-        report = audit_task(settings, args.task)
+        report = audit_task(settings, args.task, reaudit=args.reaudit)
     except Exception as exc:  # noqa: BLE001
         print(f"audit failed: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
@@ -209,6 +209,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     audit = sub.add_parser("audit", help="run the four gates for a staged task")
     audit.add_argument("--task", required=True)
+    audit.add_argument("--reaudit", action="store_true",
+                       help="move an already audited bundle back to staging and run the gates again")
     audit.set_defaults(func=cmd_audit)
 
     evaluate = sub.add_parser("evaluate", help="run coding models against all three tiers")

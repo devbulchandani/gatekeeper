@@ -1096,10 +1096,13 @@ python cli.py generate --repo <repository-url> --seed 42
 Generates a task, reference patch, and clean-room test suite.
 
 ```bash
-python cli.py audit --task GK-0001
+python cli.py audit --task GK-0001 [--reaudit]
 ```
 
-Runs all four gates and stores the acceptance or rejection decision.
+Runs all four gates and stores the acceptance or rejection decision. Without `--reaudit` an
+already-audited bundle is refused with its stored decision; `--reaudit` moves it back to staging and
+runs the gates again (useful after a generator fix, and it refreshes Gate 4 evidence for tasks
+audited under older policy).
 
 ```bash
 python cli.py evaluate --task GK-0001 --models <model1,model2> [--protocol single_shot|agent]
@@ -1560,9 +1563,11 @@ already exists and do not re-implement or regress it.
 15. **Deterministic contradiction detector** — `core/alignment.py`: rejects hidden suites that
     assert different results for the same effective call (defaults filled from the spec, state
     changes respected). Unit-tested in `tests/test_alignment.py`; Gate 4 runs it before the judge.
-16. **Gate 4 on failed tasks** — the alignment audit now also runs when Gate 1 failed, so a
+16. **Re-audit** — `cli.py audit --task X --reaudit` moves an audited bundle back to staging and
+    re-runs the gates; the refusal message names the stored decision and both commands to use.
+17. **Gate 4 on failed tasks** — the alignment audit now also runs when Gate 1 failed, so a
     rejection explains whether the implementation or the test suite is at fault.
-17. **CI** (`.github/workflows/ci.yml`) — backend unit tests (Docker excluded) plus a frontend
+18. **CI** (`.github/workflows/ci.yml`) — backend unit tests (Docker excluded) plus a frontend
     type-check and production build on every push and pull request.
 
 When changing any of the above, update this section and the corresponding tests.

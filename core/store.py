@@ -145,6 +145,15 @@ class TaskStore:
         target.write_text(audit.model_dump_json(indent=2))
         return target
 
+    def move_to_staging(self, bundle: TaskBundle) -> TaskBundle:
+        """Move an already audited bundle back to staging so it can be re-audited."""
+        staging = self.settings.staging_dir / bundle.task_id
+        self.settings.staging_dir.mkdir(parents=True, exist_ok=True)
+        if staging.exists():
+            shutil.rmtree(staging)
+        shutil.move(str(bundle.path), str(staging))
+        return TaskBundle(task=bundle.task, path=staging)
+
     def promote(self, bundle: TaskBundle, decision: str) -> TaskBundle:
         if decision not in {"accepted", "rejected"}:
             raise StoreError(f"invalid decision {decision!r}")

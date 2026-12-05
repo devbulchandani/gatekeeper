@@ -253,6 +253,7 @@ def generate_reference(
             )
 
         updated: str | None = None
+        edit_error = ""
         try:
             prompt = EDIT_PROMPT.format(
                 title=task.title,
@@ -267,6 +268,7 @@ def generate_reference(
             notes.append(f"{path}: {result.value.notes} (edit protocol)"[:400])
             last_prompt = prompt
         except GenerationError as exc:
+            edit_error = str(exc)
             notes.append(f"{path}: edit protocol failed ({exc}) — falling back to whole-file"[:500])
 
         if updated is None:
@@ -278,7 +280,13 @@ def generate_reference(
                 content=source,
                 focus_line=focus_line,
             )
-            result = _ask_for_file(client, prompt, path, seed)
+            try:
+                result = _ask_for_file(client, prompt, path, seed)
+            except GenerationError as exc:
+                raise GenerationError(
+                    f"{path}: edit protocol failed ({edit_error or 'no attempt'}); "
+                    f"whole-file fallback failed ({exc})"
+                ) from exc
             updated = result.value.files[0].content
             _merge(result)
             notes.append(f"{path}: {result.value.notes} (whole-file fallback)"[:400])

@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite aligns completely with the task specifications across all three tiers. Tier 1 tests basic retrieval and exclusion of ANY receivers, Tier 2 properly tests weak reference liveness checks and removal, and Tier 3 tests the exact return type, handling of ANY, and non-existent senders as specified in the Tier 3 requirements. No private attributes, unstated error messages, or cross-tier violations are present."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1700,
+    "completion_tokens": 117
+  }
+}

@@ -93,6 +93,7 @@ python cli.py generate --repo https://github.com/pallets-eco/blinker --seed 42
 
 # 3. run the four gates (writes datasets/{accepted,rejected}/GK-XXXX)
 python cli.py audit --task GK-0001
+python cli.py audit --task GK-0001 --reaudit   # re-run gates for an already audited bundle
 
 # 4. evaluate models across the three tiers (certified tasks only)
 python cli.py evaluate --task GK-0001 --models gemini-2.5-flash

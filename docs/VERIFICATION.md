@@ -127,19 +127,21 @@ the agent and grader container.
 | Task | Repository | Title | Decision | G1 | G2 | G3 | G4 | Failure evidence |
 |---|---|---|---|---|---|---|---|---|
 | GK-0009 | python-humanize/humanize | Add a custom conjunction option to natural_list | accepted | pass | pass 100% | pass | pass |  |
-| GK-0001 | pytest-dev/iniconfig | Add case-insensitive key lookup option via case_sensitive  | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 5 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not ru |
-| GK-0002 | pytest-dev/iniconfig | Add case-insensitive key and section lookup support to Ini | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 4 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not ru |
-| GK-0003 | pytest-dev/iniconfig | Add a keys() method to SectionWrapper and IniConfig | rejected | pass | inco | pass | inco | gate2_mutation inconclusive: no valid mutants could be generated from the changed lines; gate4_alignment inconclusive: not run: alignment audit only runs for ta |
-| GK-0004 | pytest-dev/iniconfig | Add case-insensitive key lookup option via case_sensitive  | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 4 passed, 2 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not ru |
-| GK-0005 | pytest-dev/iniconfig | Add a values() method to IniConfig sections and SectionWra | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 1 passed, 5 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not ru |
-| GK-0006 | pallets-eco/blinker | Add a clear method to Namespace to remove signals | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not ru |
-| GK-0007 | python-humanize/humanize | Add title case option to natural_list | rejected | pass | fail 50% | pass | inco | gate2_mutation failed: mutation score 50.0% is below the required 85.0% (1/2 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only  |
-| GK-0008 | python-humanize/humanize | Add per-unit minimum unit support to naturaldelta | rejected | fail | inco | pass | inco | gate1_reference failed: reference patch regresses existing tests: tests/test_time.py::test_precisedelta_bogus_call; gate2_mutation inconclusive: not run: gate1  |
-| GK-0010 | python-humanize/humanize | Add a 'compact' mode to naturaltime | rejected | pass | fail 75% | pass | inco | gate2_mutation failed: mutation score 75.0% is below the required 85.0% (9/12 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only |
-| GK-0011 | python-humanize/humanize | Add a padding option to intcomma | rejected | fail | inco | pass | inco | gate1_reference failed: reference patch regresses existing tests: src/humanize/number.py::humanize.number.metric, tests/test_benchmarks.py::test_metric, tests/t |
-| GK-0012 | python-humanize/humanize | Add per-unit minimum unit support to precisedelta | rejected | pass | fail 50% | pass | inco | gate2_mutation failed: mutation score 50.0% is below the required 85.0% (6/12 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only |
-| GK-0013 | python-humanize/humanize | Add a per-unit minimum unit support or custom strip featur | rejected | pass | fail 33% | pass | inco | gate2_mutation failed: mutation score 33.3% is below the required 85.0% (4/12 valid mutants killed); gate4_alignment inconclusive: not run: alignment audit only |
-| GK-0014 | pallets-eco/blinker | Add a method to count connected receivers on a Signal | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusive: not ru |
+| GK-0001 | pytest-dev/iniconfig | Add case-insensitive key lookup option via case_sensitive  | rejected | fail | inco | pass | pass | gate1_reference failed: reference solution does not pass the hidden tests: 5 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusi |
+| GK-0002 | pytest-dev/iniconfig | Add case-insensitive key and section lookup support to Ini | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 4 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusi |
+| GK-0003 | pytest-dev/iniconfig | Add a keys() method to SectionWrapper and IniConfig | rejected | pass | inco | pass | inco | gate2_mutation inconclusive: no valid mutants could be generated from the changed lines; gate4_alignment inconclusive: not run: alignment audit only r |
+| GK-0004 | pytest-dev/iniconfig | Add case-insensitive key lookup option via case_sensitive  | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 4 passed, 2 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusi |
+| GK-0005 | pytest-dev/iniconfig | Add a values() method to IniConfig sections and SectionWra | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 1 passed, 5 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusi |
+| GK-0006 | pallets-eco/blinker | Add a clear method to Namespace to remove signals | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusi |
+| GK-0007 | python-humanize/humanize | Add title case option to natural_list | rejected | pass | fail 50% | pass | inco | gate2_mutation failed: mutation score 50.0% is below the required 85.0% (1/2 valid mutants killed); gate4_alignment inconclusive: not run: alignment a |
+| GK-0008 | python-humanize/humanize | Add per-unit minimum unit support to naturaldelta | rejected | fail | inco | pass | inco | gate1_reference failed: reference patch regresses existing tests: tests/test_time.py::test_precisedelta_bogus_call; gate2_mutation inconclusive: not r |
+| GK-0010 | python-humanize/humanize | Add a 'compact' mode to naturaltime | rejected | pass | fail 75% | pass | inco | gate2_mutation failed: mutation score 75.0% is below the required 85.0% (9/12 valid mutants killed); gate4_alignment inconclusive: not run: alignment  |
+| GK-0011 | python-humanize/humanize | Add a padding option to intcomma | rejected | fail | inco | pass | inco | gate1_reference failed: reference patch regresses existing tests: src/humanize/number.py::humanize.number.metric, tests/test_benchmarks.py::test_metri |
+| GK-0012 | python-humanize/humanize | Add per-unit minimum unit support to precisedelta | rejected | pass | fail 50% | pass | inco | gate2_mutation failed: mutation score 50.0% is below the required 85.0% (6/12 valid mutants killed); gate4_alignment inconclusive: not run: alignment  |
+| GK-0013 | python-humanize/humanize | Add a per-unit minimum unit support or custom strip featur | rejected | pass | fail 33% | pass | inco | gate2_mutation failed: mutation score 33.3% is below the required 85.0% (4/12 valid mutants killed); gate4_alignment inconclusive: not run: alignment  |
+| GK-0014 | pallets-eco/blinker | Add a method to count connected receivers on a Signal | rejected | fail | inco | pass | inco | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusi |
+| GK-0015 | pallets-eco/blinker | Add a method to check if a specific receiver is connected  | rejected | pass | fail 58% | pass | fail | gate2_mutation failed: mutation score 58.3% is below the required 85.0% (7/12 valid mutants killed); gate4_alignment failed: alignment judge found 1 i |
+| GK-0016 | pallets-eco/blinker | Add receiver filtering method to Signal | rejected | fail | inco | pass | pass | gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 1 failed, 0 errors, 0 skipped (exit 1); gate2_mutation inconclusi |
 
 
 ### The certified bundle (GK-0009)
@@ -319,10 +321,10 @@ labels itself **SINGLE TASK** rather than implying a model-wide trend.
 
 ### Throughput (honest aggregate)
 
-13 tasks were generated with real execution: **1 certified, 12 rejected**, plus 3 campaign attempts
+16 tasks were generated with real execution: **1 certified, 15 rejected**, plus 3 campaign attempts
 that ended in operational errors. That is the auditor working as designed — and it is the number a
 campaign exists to report. The measured acceptance rate on this model/provider combination is low
-(~1 in 13), which is itself a finding: task generation, not auditing, is the bottleneck.
+(~1 in 16), which is itself a finding: task generation, not auditing, is the bottleneck.
 
 ---
 
@@ -354,6 +356,16 @@ status: failed
 ```
 
 Gate 4 also runs when Gate 1 failed, so a rejection now says which side is at fault.
+
+That change is visible in the stored evidence: re-running `cli.py audit --task GK-0001 --reaudit`
+afterwards re-executed the gates and recorded `gate4_alignment: passed` (previously "not run"),
+which pins the rejection on the implementation rather than on the specification. `GK-0015` shows the
+other direction: it failed Gate 2 (58.3%) *and* Gate 4, whose judge flagged a test that passes a dead
+weak reference (`None`) into a callback-typed API.
+
+Audit scratch files (`pytest` JSON reports) are now created under `.work/tmp` instead of inside task
+bundles, so `datasets/` only ever contains final evidence and a running audit cannot race with tools
+that scan it.
 
 ## Test suite
 

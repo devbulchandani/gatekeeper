@@ -1,0 +1,36 @@
+diff --git a/src/blinker/base.py b/src/blinker/base.py
+index d051b94..564e066 100644
+--- a/src/blinker/base.py
++++ b/src/blinker/base.py
+@@ -302,6 +302,31 @@ class Signal:
+ 
+         return results
+ 
++    def has_receiver(self, receiver: c.Callable[..., t.Any], sender: t.Any = ANY) -> bool:
++        """Check if a specific receiver is connected to the signal for the
++        given ``sender``.
++
++        :param receiver: The receiver callable to check.
++        :param sender: Check if connected for this sender, or :data:`ANY`.
++
++        .. versionadded:: 1.8
++        """
++        receiver_id = make_id(receiver)
++        if receiver_id not in self.receivers:
++            return False
++
++        stored = self.receivers.get(receiver_id)
++        if isinstance(stored, weakref.ref):
++            if stored() is None:
++                self._disconnect(receiver_id, ANY_ID)
++                return False
++
++        sender_id = ANY_ID if sender is ANY else make_id(sender)
++        if sender_id == ANY_ID:
++            return receiver_id in self._by_receiver
++        return receiver_id in self._by_sender.get(sender_id, ())
++
++
+     def has_receivers_for(self, sender: t.Any) -> bool:
+         """Check if there is at least one receiver that will be called with the
+         given ``sender``. A receiver connected to :data:`ANY` will always be

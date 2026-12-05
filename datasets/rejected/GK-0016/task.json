@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0016",
+  "seed": 42,
+  "title": "Add receiver filtering method to Signal",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets-eco/blinker",
+    "commit": "c3364059663df1ddce32799d6b1922af89a345f6",
+    "test_cmd": "pytest",
+    "slug": "pallets-eco__blinker"
+  },
+  "specifications": {
+    "tier1": "Add a method to Signal that lets users retrieve receivers matching a specific sender.",
+    "tier2": "Implement a public method `receivers_for_sender` on the `Signal` class that returns a collection or list of all active receivers connected specifically to the given sender (excluding `ANY` receivers), performing proper liveness checks on weak references.",
+    "tier3": "Add a public method `receivers_for_sender(self, sender: t.Any) -> list[c.Callable[..., t.Any]]` to the `Signal` class in `src/blinker/base.py`. This method must return a list of connected receiver callables that are registered specifically for the provided `sender` (i.e., present in `self._by_sender` for the given sender's identifier, excluding receivers connected to `ANY`). Weakly referenced receivers that have been garbage collected must be skipped and cleaned up, matching the liveness check semantics of `receivers_for`. If `sender` is `ANY`, it should return an empty list or handle it gracefully."
+  },
+  "target_files": [
+    "src/blinker/base.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-05T09:17:07+00:00"
+}

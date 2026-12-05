@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 7296,
+      "completion_tokens": 514
+    },
+    "latency_s": 3.377,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 11423,
+      "completion_tokens": 1200
+    },
+    "attempts": 2,
+    "notes": "src/blinker/base.py: Added the has_receiver method to the Signal class in src/blinker/base.py utilizing receivers_for logic to handle liveness and sender filtering. (edit protocol) | src/blinker/base.py review: Implement has_receiver precisely per specification, checking id, liveness, cleanup, and specific or ANY senders."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 7853,
+      "completion_tokens": 986
+    },
+    "attempts": 1,
+    "notes": "Clean-room test suite covering tiers 1, 2, and 3 for the new has_receiver method."
+  },
+  "acceptance_criteria": [
+    "Calling `has_receiver` with a connected receiver and `ANY` returns `True`.",
+    "Calling `has_receiver` with a receiver that is not connected returns `False`.",
+    "Calling `has_receiver` with a specific sender for which the receiver is connected returns `True`, but returns `False` if checked against a different sender.",
+    "Weakly referenced receivers that have been garbage collected return `False` when checked with `has_receiver`.",
+    "Calling existing methods like `has_receivers_for` without modifications continues to work as expected."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

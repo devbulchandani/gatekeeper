@@ -1,0 +1,48 @@
+diff --git a/src/blinker/base.py b/src/blinker/base.py
+index d051b94..592c7bf 100644
+--- a/src/blinker/base.py
++++ b/src/blinker/base.py
+@@ -323,6 +323,43 @@ class Signal:
+ 
+         return make_id(sender) in self._by_sender
+ 
++    def receivers_for_sender(self, sender: t.Any) -> list[c.Callable[..., t.Any]]:
++        """Return a list of connected receiver callables registered specifically
++        for the provided sender, excluding receivers connected to :data:`ANY`.
++        Weakly referenced receivers that are not live will be disconnected and skipped.
++
++        :param sender: Return receivers connected to this sender specifically.
++
++        .. versionadded:: 1.8
++        """
++        if sender is ANY or not self.receivers:
++            return []
++
++        sender_id = make_id(sender)
++
++        if sender_id not in self._by_sender:
++            return []
++
++        result = []
++        for receiver_id in self._by_sender[sender_id]:
++            receiver = self.receivers.get(receiver_id)
++
++            if receiver is None:
++                continue
++
++            if isinstance(receiver, weakref.ref):
++                strong = receiver()
++
++                if strong is None:
++                    self._disconnect(receiver_id, ANY_ID)
++                    continue
++
++                result.append(strong)
++            else:
++                result.append(receiver)
++
++        return result
++
+     def receivers_for(
+         self, sender: t.Any
+     ) -> c.Generator[c.Callable[..., t.Any], None, None]:

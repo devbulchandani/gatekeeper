@@ -1,0 +1,22 @@
+{
+  "verdict": {
+    "passed": false,
+    "flagged_assertions": [
+      "assert not sig.has_receiver(r2_ref())"
+    ],
+    "issues": [
+      {
+        "test_name": "test_has_receiver_garbage_collected_weak",
+        "tier": "tier3",
+        "assertion": "assert not sig.has_receiver(r2_ref())",
+        "issue": "Passing a dead weakref object (None) or an invalid reference type into has_receiver is not supported by the public signature specified in Tier 3 (which requires a callable: receiver: c.Callable[..., t.Any]). Passing None when a weakref is dead violates the expected signature type and tests internal fallback or edge cases rather than standard public usage."
+      }
+    ],
+    "summary": "The test suite covers the functionality defined across the tiers reasonably well, but the tier 3 test `test_has_receiver_garbage_collected_weak` evaluates garbage collection cleanup by passing `r2_ref()` which evaluates to `None` once the weak reference is dead. This tests calling `has_receiver` with `None` instead of a valid callable, which violates the type signature `receiver: c.Callable[..., t.Any]` defined in Tier 3."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1906,
+    "completion_tokens": 286
+  }
+}

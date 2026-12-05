@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 7312,
+      "completion_tokens": 441
+    },
+    "latency_s": 3.45,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 11391,
+      "completion_tokens": 1256
+    },
+    "attempts": 2,
+    "notes": "src/blinker/base.py: Add receivers_for_sender method to Signal class in src/blinker/base.py (edit protocol) | src/blinker/base.py review: Added standard versionadded docstring metadata to receivers_for_sender matching repository style while fully satisfying the receiver filtering method requirements."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 7789,
+      "completion_tokens": 828
+    },
+    "attempts": 1,
+    "notes": "Tests implemented following strict tier discipline, testing receivers_for_sender method across tiers 1, 2, and 3."
+  },
+  "acceptance_criteria": [
+    "Calling receivers_for_sender with a specific sender returns only the receivers connected to that sender and excludes receivers connected to ANY.",
+    "Dead weak references are automatically skipped and pruned when calling receivers_for_sender.",
+    "Calling receivers_for_sender with a sender that has no connected receivers returns an empty list.",
+    "Existing Signal methods like receivers_for and connect continue to work unchanged when receivers_for_sender is added."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}
