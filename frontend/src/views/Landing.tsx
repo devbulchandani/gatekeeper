@@ -65,6 +65,9 @@ export function Landing({ authenticated, onOpenApp }: { authenticated: boolean; 
           <a className="hover:text-paper" href="#install">
             Install
           </a>
+          <a className="hover:text-paper" href={hrefFor({ name: "docs" })}>
+            Docs
+          </a>
         </nav>
         <div className="flex items-center gap-2">
           {authenticated ? (
@@ -287,6 +290,9 @@ gatekeeper dashboard   # http://127.0.0.1:8000`}
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-6 py-6 text-[11px] text-muted">
           <Logo />
           <span>Evidence over claims. Every figure comes from a stored execution.</span>
+          <a className="hover:text-paper" href={hrefFor({ name: "docs" })}>
+            Documentation
+          </a>
           <a className="hover:text-paper" href="https://github.com/devbulchandani/gatekeeper">
             github.com/devbulchandani/gatekeeper
           </a>

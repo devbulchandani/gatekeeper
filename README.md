@@ -22,6 +22,11 @@ survive are certified.
 |---|---|
 | ![Portfolio](docs/assets/portfolio.png) | ![Campaigns](docs/assets/campaigns.png) |
 
+Full documentation ships with the app at **`#/docs`** (and is linked from the landing page, the
+account screen and the sidebar):
+
+![Documentation page](docs/assets/docs.png)
+
 ---
 
 ## What it does

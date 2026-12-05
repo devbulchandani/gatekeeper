@@ -31,6 +31,16 @@ from core.generator.pipeline import PipelineError, generate_task
 from core.store import StoreError, TaskBundle, TaskStore
 
 app = FastAPI(title="Gatekeeper API", version="0.1.0", description="Self-validating coding task factory")
+@app.middleware("http")
+async def no_store_html(request, call_next):
+    """HTML must never be cached: a stale index.html points at a deleted JS bundle and blanks the UI."""
+    response = await call_next(request)
+    content_type = response.headers.get("content-type", "")
+    if content_type.startswith("text/html"):
+        response.headers["Cache-Control"] = "no-store, must-revalidate"
+    return response
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],

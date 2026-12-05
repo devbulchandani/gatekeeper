@@ -157,7 +157,10 @@ export function Login({
                 {busy ? "Creating…" : "Create account"}
               </button>
               <p className="text-center text-[11px] text-muted">
-                Your owner namespace is derived from the email, e.g. <span className="font-mono">ada</span>.
+                Your owner namespace is derived from the email, e.g. <span className="font-mono">ada</span>.{" "}
+                <a className="underline hover:text-paper" href={hrefFor({ name: "docs" })}>
+                  Read the docs
+                </a>
               </p>
             </form>
           ) : (
@@ -179,6 +182,9 @@ export function Login({
               <button type="submit" disabled={busy} className="btn-gold w-full py-2.5 disabled:opacity-60">
                 {busy ? "Checking…" : "Open dashboard"}
               </button>
+              <a className="block text-center text-[11px] text-muted underline hover:text-paper" href={hrefFor({ name: "docs" })}>
+                Read the docs
+              </a>
             </form>
           )}
         </div>

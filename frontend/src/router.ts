@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 export type Route =
   | { name: "landing" }
   | { name: "login" }
+  | { name: "docs" }
   | { name: "factory" }
   | { name: "portfolio" }
   | { name: "campaigns" }
@@ -14,6 +15,7 @@ export function parseRoute(hash: string): Route {
   const parts = clean.split("/").filter(Boolean);
   if (parts.length === 0) return { name: "landing" };
   if (parts[0] === "login") return { name: "login" };
+  if (parts[0] === "docs") return { name: "docs" };
   if (parts[0] === "factory") return { name: "factory" };
   if (parts[0] === "curve") return { name: "portfolio" };
   if (parts[0] === "campaigns") return { name: "campaigns" };
@@ -30,6 +32,8 @@ export function hrefFor(route: Route): string {
       return "#/";
     case "login":
       return "#/login";
+    case "docs":
+      return "#/docs";
     case "factory":
       return "#/factory";
     case "portfolio":

@@ -1187,7 +1187,9 @@ Do not expose arbitrary filesystem access through API parameters.
 
 ## Frontend views
 
-The public site has a **landing page** and an **account screen** (create account → key shown once, or
+The public site has a **landing page**, a **documentation page** (`#/docs`: quickstart, install,
+accounts, CLI, API, gates, specificity, architecture, security, troubleshooting) and an **account
+screen** (create account → key shown once, or
 sign in with an existing key). The authenticated app is a sage/gold sidebar shell with the views
 below. Theme tokens live in `frontend/tailwind.config.js`; semantic names (`ink`, `paper`, `muted`,
 `signal`, `brand`) are remapped rather than hardcoded per component.
@@ -1607,10 +1609,13 @@ already exists and do not re-implement or regress it.
 19. **Product theme and shell** — light sage/mint/gold palette, serif display headings, floating
     sidebar with account card, evidence counters and nav; public landing page and account screen.
     Screenshots in `docs/assets/`.
-20. **Installable package and self-hosting** — `pyproject.toml` (`gatekeeper` console script, package
+20. **Docs page and render resilience** — public `#/docs` page with a sticky table of contents; an
+    `ErrorBoundary` so a render crash shows the error + recovery actions instead of a blank page; and
+    `Cache-Control: no-store` on HTML so a stale `index.html` can never point at a deleted bundle.
+21. **Installable package and self-hosting** — `pyproject.toml` (`gatekeeper` console script, package
     data for `sandbox/Dockerfile.base`), `GATEKEEPER_HOME` data root, `cli.py dashboard`, multi-stage
     `Dockerfile`, `docker-compose.yml` (mounts the Docker socket; documented as a trust boundary).
-21. **CI** (`.github/workflows/ci.yml`) — backend unit tests (Docker excluded) plus a frontend
+22. **CI** (`.github/workflows/ci.yml`) — backend unit tests (Docker excluded) plus a frontend
     type-check and production build on every push and pull request.
 
 When changing any of the above, update this section and the corresponding tests.

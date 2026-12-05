@@ -437,6 +437,13 @@ blocks Chrome's own sandbox init). Screenshots of every view are stored under `d
 | Specificity Curve | `docs/assets/specificity.png` | protocol switch, per-model curve, per-run steps/latency/tokens |
 | Portfolio | `docs/assets/portfolio.png` | cross-task means with contributing-task counts |
 | Campaigns | `docs/assets/campaigns.png` | every attempt, seeds, gate chips, recorded errors |
+| Documentation | `docs/assets/docs.png` | public docs page: quickstart, install, accounts, CLI, API, gates, security, troubleshooting |
+
+The account flow was re-tested end to end in a real Chrome session
+(`agent-browser` attached over CDP): create account → key panel → **Enter dashboard** → factory with
+the new account's empty namespace, with no console errors. The blank-page report matched a stale
+bundle; HTML is now served `Cache-Control: no-store` and a React error boundary renders failures
+instead of a white screen.
 
 The curve is flat by design of the data (one easy certified task, both models at 100 %), and the
 campaign view shows errors rather than hiding them.

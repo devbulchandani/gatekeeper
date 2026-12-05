@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
 import { Shell } from "./components/Shell";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { useAsync } from "./hooks";
 import { hrefFor, isAppRoute, navigate, useRoute } from "./router";
 import { useSession } from "./session";
@@ -8,6 +9,7 @@ import { Inspector } from "./views/Inspector";
 import { Landing } from "./views/Landing";
 import { Login } from "./views/Login";
 import { Campaigns } from "./views/Campaigns";
+import { Docs } from "./views/Docs";
 import { Portfolio } from "./views/Portfolio";
 import { Specificity } from "./views/Specificity";
 import { TaskFactory } from "./views/TaskFactory";
@@ -23,7 +25,7 @@ function Splash() {
   );
 }
 
-export default function App() {
+function Routed() {
   const route = useRoute();
   const session = useSession();
   const [rotateNotice, setRotateNotice] = useState("");
@@ -48,6 +50,10 @@ export default function App() {
 
   if (route.name === "landing") {
     return <Landing authenticated={Boolean(session.account)} onOpenApp={() => navigate({ name: "factory" })} />;
+  }
+
+  if (route.name === "docs") {
+    return <Docs authenticated={Boolean(session.account)} />;
   }
 
   if (route.name === "login") {
@@ -109,5 +115,13 @@ export default function App() {
         </a>
       </footer>
     </Shell>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <Routed />
+    </ErrorBoundary>
   );
 }

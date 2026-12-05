@@ -123,6 +123,16 @@ export function Shell({
             })}
           </nav>
 
+          <a
+            href="#/docs"
+            className="mx-3 mt-3 flex items-center gap-3 rounded-pill px-4 py-2 text-xs text-white/60 transition hover:bg-white/10 hover:text-white"
+          >
+            <Icon>
+              <path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2zM6 4v14" />
+            </Icon>
+            Documentation
+          </a>
+
           <div className="mt-6 px-6">
             <div className="micro-label text-white/40">Your evidence</div>
             <div className="mt-2 grid grid-cols-2 gap-2 text-white">
