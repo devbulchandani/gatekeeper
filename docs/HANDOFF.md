@@ -10,12 +10,18 @@ _Last updated: 2026-12-06 (second pass). Written for a fresh agent picking up th
 | HEAD | `feat(orchestration): in-dashboard jobs, tier-interface check, campaign evidence, export` (this session — see `git log -1`) |
 | Local checkout | `/Users/devbulchandani/gatekeeper` |
 | Stack | Python 3.11.16, FastAPI, Pydantic v2, Docker 29.2.1, React 18 + Vite + Tailwind + Recharts, pnpm 9.12.1 |
-| Tests | **160 unit + 2 Docker integration** pass; CI (`.github/workflows/ci.yml`) green |
-| Bundles | **3 certified** (`GK-0009`, `GK-0021`, `GK-0023`), **26 rejected**, 0 staging |
+| Tests | **171 unit + 2 Docker integration** pass; CI (`.github/workflows/ci.yml`) green |
+| Bundles | **9 certified** (3 humanize: `GK-0009/0021/0023`; 5 shipped click: `GK-0039/0050/0053/0061/0069`; `GK-0068` is a duplicate behaviour kept as evidence), **60 rejected**, 0 staging |
+| Harbor | 5 packages in `datasets/harbor/`, each `nop = 0.0` / `oracle = 1.0`; runs in `datasets/harbor-runs/` |
 | Evaluations | `single_shot` for all 3 certified tasks (2 models), plus `GK-0009.agent.json`; `GK-0019` was certified then re-audited and rejected — its report is kept as evidence but excluded from the portfolio |
 | Campaigns | 6 reports in `datasets/campaigns/` (3 from the first pass, 3 from this pass) |
 | Auth | Password accounts + HttpOnly sessions + revocable API keys; **anonymous disabled** in `.env` |
 | Dashboard | `http://127.0.0.1:8000` (landing `#/`, docs `#/docs`, app `#/factory`) |
+
+**Hackathon submission:** Innodata AI Hackathon 2026, Track 1. Repository `pallets/click` at tag
+`8.4.2` (`b2e30a175449cfda909ee4fbf4a29a6a071cad53`), baseline 1661 passed / 0 failed. Deck and
+walkthrough video: `docs/submission/` and the `v0.3.0-hackathon` GitHub release. Read
+`docs/TECHNICAL.md` for the design explanation and `docs/VERIFICATION.md` for the evidence.
 
 Read `AGENTS.md` first — it is the spec and its §19 lists every extension not to regress.
 Read `docs/VERIFICATION.md` for the commands and captured output behind the numbers.
@@ -142,6 +148,18 @@ campaign with ≥ 3 certified bundles and evaluations). The curve is flat and th
     cover both directions).
 19. **Evaluations of rejected tasks stay on disk but never enter the portfolio.** Keep the report as
     evidence; the aggregator filters to `store.accepted_dir`.
+20. **Harbor on this host needs a writable HOME and an explicit DOCKER_CONFIG**: the CLI writes
+    `~/.cache/harbor` (blocked outside the workspace) and must find the Compose plugin. Run it as
+    `HOME=/tmp/harborhome DOCKER_CONFIG=$HOME/.docker DOCKER_BUILDKIT=0 harbor run …`, with a Python
+    3.12 venv (Harbor 0.25 requires ≥ 3.12).
+21. **The Harbor image pins pytest 8.x on purpose.** click's own extras pull pytest 9, whose new
+    deprecation warnings are errors under click's config and turn collection into a failure; the
+    audit environment ran pytest 8.4.2.
+22. **`less` is required by click's pager tests.** It is installed in `sandbox/Dockerfile.base` and in
+    the exported Harbor Dockerfile; without it the 8.4.2 baseline has 24 failures.
+23. **Candidate modules already used by a task are filtered out** of the task generator's list
+    (`filter_covered_candidates`) so variation is behavioural; `GK-0068` (a renamed duplicate of
+    `GK-0053`) is why that guard exists.
 
 ## Map of the important files
 
