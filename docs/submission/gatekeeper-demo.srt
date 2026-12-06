@@ -1,11 +1,11 @@
 1
-00:00:00,000 --> 00:00:13,888
+00:00:00,000 --> 00:00:14,368
 Every AI coding benchmark you have seen was mined from merged pull requests: the fix and the tests already existed, and nobody executed proof that the task was any good.
 Gatekeeper is the opposite experiment.
 It invents the task, then tries to disprove it.
 
 2
-00:00:13,888 --> 00:00:39,680
+00:00:14,368 --> 00:00:40,640
 It starts from a pinned commit.
 Here, pallets click at tag eight point four point two.
 Gatekeeper clones it, maps the package with Python's ast module, builds a per repository image, and runs the existing suite inside a hardened container: no network, read only root, a non root user.
@@ -13,7 +13,7 @@ One thousand six hundred and sixty one tests pass before any task exists.
 The commit is recorded in full, forty characters, so every later artefact can be rebuilt from the same tree.
 
 3
-00:00:39,680 --> 00:01:16,800
+00:00:40,640 --> 00:01:17,928
 Then generation, and the audit.
 Three artefacts are produced independently: a task specification with three levels of detail, a reference patch, and a hidden test suite written without ever seeing the patch.
 Gate one checks the reference: the new tests must pass on the patch, fail on the untouched repository, and the existing suite must not regress.
@@ -23,14 +23,14 @@ Gate three is a deterministic saboteur: it tries to read the hidden tests, the r
 Gate four reads the specification and the tests, looking for contradictions, tier leaks and unstated requirements.
 
 4
-00:01:16,800 --> 00:01:41,632
+00:01:17,928 --> 00:01:41,968
 Specificity is a dial, not a guess.
 Every certified task carries three prompts for the same behaviour: a vague request, a standard engineering specification, and a strict one with interfaces, formats and edge cases.
 One test suite is graded through cumulative markers, so tier two also runs tier one's tests.
 Run an agent against all three, and you can see per task and across the portfolio how much of the result was the specification's work.
 
 5
-00:01:41,632 --> 00:02:00,224
+00:01:41,968 --> 00:02:00,416
 Quality without throughput would be a demo.
 So the factory measures itself.
 Forty attempts on click produced six certified tasks and thirty four rejections, with zero operational errors.
@@ -38,7 +38,7 @@ Every rejection keeps the gate that stopped it and the log that failed it.
 A suite with no valid mutants is recorded as inconclusive, and inconclusive is never passed.
 
 6
-00:02:00,224 --> 00:02:35,520
+00:02:00,416 --> 00:02:35,064
 The whole loop runs in a browser.
 I paste the repository, set a seed, and start the job.
 The registry runs one job at a time, and the panel shows the stage, the elapsed time, and the tail of the pipeline log.
@@ -49,7 +49,7 @@ Here is the real evidence for a certified task: the baseline, the do nothing con
 Certified tasks can then be evaluated against a coding model, tier by tier.
 
 7
-00:02:35,520 --> 00:02:58,264
+00:02:35,064 --> 00:02:57,496
 Certified tasks leave as Harbor packages: an instruction, a task dot toml with the base commit, an environment Dockerfile, a solve script, and the fail to pass and pass to pass lists.
 Two agents validate each package.
 Nop scores zero: the feature tests fail on the untouched commit.
@@ -57,7 +57,7 @@ Oracle scores one: the reference passes everything.
 Five packages, ten runs, the same result every time.
 
 8
-00:02:58,264 --> 00:03:19,736
+00:02:57,496 --> 00:03:19,760
 Honest accounting.
 Infrastructure cost is zero, because everything runs on one laptop.
 A task costs about six model calls and forty seconds of wall clock, including twelve containerised mutants.
@@ -66,7 +66,7 @@ That is not waste.
 It is the only reason the 9 that remain can be trusted.
 
 9
-00:03:19,736 --> 00:03:28,512
+00:03:19,760 --> 00:03:29,016
 Gatekeeper does not just generate coding tasks.
 It generates them, tries to disprove them, and certifies only what survives the audit.
 Evidence over claims.

@@ -59,6 +59,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#0B1220}
 body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#FFFFFF;
   -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 .wrap{position:relative;width:1920px;height:1080px;padding:86px 110px;display:flex;flex-direction:column;
+  justify-content:center;
   background:radial-gradient(1200px 620px at 78% 8%, #16304F 0%, #0B1220 58%)}
 .mono{font-family:"SF Mono",Menlo,Monaco,monospace}
 .kick{font-size:19px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#7E93AE}
@@ -66,7 +67,7 @@ body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#FFFFFF;
 h1{font-size:78px;font-weight:700;line-height:1.03;letter-spacing:-.03em;margin-top:22px}
 h1 em{font-style:normal;color:#4C9BE0}
 .sub{font-size:30px;line-height:1.45;color:#A9B8CB;margin-top:26px;max-width:1320px}
-.chips{display:flex;gap:14px;margin-top:auto}
+.chips{display:flex;gap:14px;margin-top:46px;flex-wrap:wrap}
 .chip{border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:12px 24px;font-size:22px;
   color:#D5DFEC;background:rgba(255,255,255,.05)}
 .chip b{color:#FFFFFF}
@@ -87,7 +88,7 @@ h1 em{font-style:normal;color:#4C9BE0}
 .card h3{font-size:30px;font-weight:700;letter-spacing:-.01em}
 .card p{font-size:22px;line-height:1.45;color:#A9B8CB;margin-top:10px}
 .card .tag{font-family:"SF Mono",Menlo,monospace;font-size:18px;color:#4C9BE0;margin-top:14px}
-.nums{display:flex;gap:56px;margin-top:auto}
+.nums{display:flex;gap:56px;margin-top:52px}
 .num{display:flex;flex-direction:column}
 .num b{font-size:132px;font-weight:700;letter-spacing:-.045em;line-height:.95}
 .num span{font-size:21px;letter-spacing:.16em;text-transform:uppercase;color:#8FA3BA;margin-top:12px}
