@@ -18,6 +18,7 @@ All figures come from ``deck_content.collect_facts()``, which reads ``datasets/`
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import shutil
 import subprocess
@@ -302,8 +303,54 @@ def build_pptx(facts, bodies: dict[int, Path], badge: Path) -> None:
     prs.save(str(OUT_PPTX))
 
 
-def export_pdf() -> None:
-    """Export the finished PPTX to PDF with Keynote (scripted), then assert the page count."""
+def _compact_media(pptx_in: Path, pptx_out: Path, max_mb: float) -> None:
+    """Rewrite the embedded photos as JPEG so the Keynote PDF fits a portal size cap.
+
+    The organizers' two hero photographs are 2048x1152 PNGs (5.4 MiB together) and dominate the
+    exported PDF. They are opaque photos, so re-encoding at q92 is visually identical at slide
+    size. The deck we ship as .pptx keeps the original media; only the PDF build uses this copy.
+    """
+    import zipfile
+
+    photos = ("ppt/media/image2.png", "ppt/media/image3.png")
+    with zipfile.ZipFile(pptx_in) as src:
+        entries = {name: src.read(name) for name in src.namelist()}
+
+    renamed: dict[str, str] = {}
+    for name in photos:
+        if name not in entries:
+            continue
+        image = Image.open(io.BytesIO(entries[name])).convert("RGB")
+        buffer = io.BytesIO()
+        image.save(buffer, "JPEG", quality=92, optimize=True, progressive=True)
+        new_name = name.replace(".png", ".jpg")
+        entries[new_name] = buffer.getvalue()
+        del entries[name]
+        renamed[name] = new_name
+
+    types = entries["[Content_Types].xml"].decode()
+    if 'Extension="jpg"' not in types:
+        types = types.replace('<Default Extension="png"', '<Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="png"')
+    entries["[Content_Types].xml"] = types.encode()
+
+    for name in list(entries):
+        if not name.endswith(".rels"):
+            continue
+        body = entries[name].decode()
+        original = body
+        for old, new in renamed.items():
+            body = body.replace(old.split("ppt/")[-1], new.split("ppt/")[-1])
+        if body != original:
+            entries[name] = body.encode()
+
+    with zipfile.ZipFile(pptx_out, "w", zipfile.ZIP_DEFLATED) as dst:
+        for name, data in entries.items():
+            dst.writestr(name, data)
+    print(f"  compacted media -> {pptx_out.name} ({pptx_out.stat().st_size // 1024} KiB)")
+
+
+def export_pdf(max_mb: float = 5.0) -> None:
+    """Export the finished PPTX to PDF with Keynote, compressing photos if the cap requires it."""
     if OUT_PDF.exists():
         OUT_PDF.unlink()
     source = WORK / "gatekeeper-deck.pptx"
@@ -311,7 +358,7 @@ def export_pdf() -> None:
     for stale in (source, target):
         if stale.exists():
             stale.unlink()
-    shutil.copyfile(OUT_PPTX, source)
+    _compact_media(OUT_PPTX, source, max_mb) if OUT_PPTX.stat().st_size > max_mb * 1024 * 1024 else shutil.copyfile(OUT_PPTX, source)
     subprocess.run(["open", "-a", "Keynote"], check=False, timeout=60)
     subprocess.run(["sleep", "3"], check=False)
     script = f"""
