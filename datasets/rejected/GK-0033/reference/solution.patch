@@ -1,0 +1,41 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index fadae94..30849f0 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -73,6 +73,7 @@ class ProgressBar(t.Generic[V]):
+         color: bool | None = None,
+         update_min_steps: int = 1,
+         width: int = 30,
++        strip_ansi: bool | None = None,
+     ) -> None:
+         self.fill_char = fill_char
+         self.empty_char = empty_char
+@@ -95,6 +96,7 @@ class ProgressBar(t.Generic[V]):
+ 
+         self.file = file
+         self.color = color
++        self.strip_ansi = strip_ansi
+         self.update_min_steps = update_min_steps
+         self._completed_intervals = 0
+         self.width: int = width
+@@ -261,7 +263,10 @@ class ProgressBar(t.Generic[V]):
+             # Only output the label once if the output is not a TTY.
+             if self._last_line != self.label:
+                 self._last_line = self.label
+-                echo(self.label, file=self.file, color=self.color)
++                label = self.label
++                if self.strip_ansi is True:
++                    label = strip_ansi(label)
++                echo(label, file=self.file, color=self.color)
+             return
+ 
+         buf = []
+@@ -292,6 +297,8 @@ class ProgressBar(t.Generic[V]):
+         buf.append(line)
+         buf.append(" " * (clear_width - line_len))
+         line = "".join(buf)
++        if self.strip_ansi is True:
++            line = strip_ansi(line)
+         # Render the line only if it changed.
+ 
+         if line != self._last_line:

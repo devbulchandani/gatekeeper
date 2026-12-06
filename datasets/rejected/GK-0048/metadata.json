@@ -1,0 +1,60 @@
+{
+  "task_id": "GK-0048",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "seed": 5127,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T09:44:12+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-pallets__click-b2e30a17",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 18691,
+        "completion_tokens": 442
+      },
+      "latency_s": 2.775,
+      "attempts": 2,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 15877,
+        "completion_tokens": 878
+      },
+      "attempts": 3
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 10195,
+        "completion_tokens": 448
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 14.8s",
+    "acceptance criteria: [\"CliRunner has a peek_input() method that returns bytes.\", \"Calling peek_input() before any read operation returns the entire input as bytes.\", \"Calling peek_input() after reading part of the input returns only the remaining unread bytes.\", \"Calling peek_input() does not advance the stream pointer, so subsequent reads return the expected data.\", \"Calling peek_input() when no input was provided returns b''.\"]",
+    "reference notes: src/click/testing.py: Add peek_input() method to CliRunner to inspect unread input stream bytes without advancing stream position. (edit protocol) | src/click/testing.py review: Ensure peek_input checks both _NamedTextIOWrapper and other stream types or underlying binary streams when isolation context or input stream is established, handling tell/read/seek properly and converting to bytes if needed.",
+    "test notes: Tests covering tier 1, tier 2, and tier 3 specifications for CliRunner.peek_input method."
+  ]
+}

@@ -1,0 +1,86 @@
+$ docker run --rm --name gk-812e7456fbd2 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0050-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-gm7w_lkh:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.713s
+--- stdout ---
+...FF.                                                                   [100%]
+=================================== FAILURES ===================================
+_______________ test_progressbar_reset_strict_parameters[50-50] ________________
+
+new_length = 50, expected_length = 50
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "new_length,expected_length",
+        [
+            (None, 10),
+            (50, 50),
+            (1, 1),
+        ],
+    )
+    def test_progressbar_reset_strict_parameters(new_length, expected_length):
+        with click.progressbar(range(10)) as bar:
+            bar.update(3, current_item="item")
+            if new_length is not None:
+>               bar.reset(length=new_length)
+
+tests/test_gatekeeper.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <click._termui_impl.ProgressBar object at 0xffffb31a01d0>, length = 50
+
+    def reset(self, length: int | None = None) -> None:
+        if length is not None:
+            self.length = length
+            from operator import length_hint
+            iterable = getattr(self, "_iterable", None)
+            if not (iterable is not None):
+>               self.iter = iter(iterable)
+                            ^^^^^^^^^^^^^^
+E               TypeError: 'NoneType' object is not iterable
+
+src/click/_termui_impl.py:356: TypeError
+----------------------------- Captured stdout call -----------------------------
+
+________________ test_progressbar_reset_strict_parameters[1-1] _________________
+
+new_length = 1, expected_length = 1
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "new_length,expected_length",
+        [
+            (None, 10),
+            (50, 50),
+            (1, 1),
+        ],
+    )
+    def test_progressbar_reset_strict_parameters(new_length, expected_length):
+        with click.progressbar(range(10)) as bar:
+            bar.update(3, current_item="item")
+            if new_length is not None:
+>               bar.reset(length=new_length)
+
+tests/test_gatekeeper.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <click._termui_impl.ProgressBar object at 0xffffb31b5f50>, length = 1
+
+    def reset(self, length: int | None = None) -> None:
+        if length is not None:
+            self.length = length
+            from operator import length_hint
+            iterable = getattr(self, "_iterable", None)
+            if not (iterable is not None):
+>               self.iter = iter(iterable)
+                            ^^^^^^^^^^^^^^
+E               TypeError: 'NoneType' object is not iterable
+
+src/click/_termui_impl.py:356: TypeError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_strict_parameters[50-50]
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_strict_parameters[1-1]
+2 failed, 4 passed in 0.04s
+
+--- stderr ---
+

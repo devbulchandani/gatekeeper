@@ -1,0 +1,62 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 19fae4a..4d9a037 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -279,36 +279,48 @@ class Result:
+         self.exception = exception
+         self.exc_info = exc_info
+ 
+-    @property
+-    def output(self) -> str:
++    def output(self, strip_ansi: bool = False) -> str:
+         """The terminal output as unicode string, as the user would see it.
+ 
+         .. versionchanged:: 8.2
+             No longer a proxy for ``self.stdout``. Now has its own independent stream
+             that is mixing `<stdout>` and `<stderr>`, in the order they were written.
+         """
+-        return self.output_bytes.decode(self.runner.charset, "replace").replace(
++        rv = self.output_bytes.decode(self.runner.charset, "replace").replace(
+             "\r\n", "\n"
+         )
+ 
+-    @property
+-    def stdout(self) -> str:
++        if strip_ansi:
++            rv = _compat.strip_ansi(rv)
++
++        return rv
++
++    def stdout(self, strip_ansi: bool = False) -> str:
+         """The standard output as unicode string."""
+-        return self.stdout_bytes.decode(self.runner.charset, "replace").replace(
++        rv = self.stdout_bytes.decode(self.runner.charset, "replace").replace(
+             "\r\n", "\n"
+         )
+ 
+-    @property
+-    def stderr(self) -> str:
++        if strip_ansi:
++            rv = _compat.strip_ansi(rv)
++
++        return rv
++
++    def stderr(self, strip_ansi: bool = False) -> str:
+         """The standard error as unicode string.
+ 
+         .. versionchanged:: 8.2
+             No longer raise an exception, always returns the `<stderr>` string.
+         """
+-        return self.stderr_bytes.decode(self.runner.charset, "replace").replace(
++        rv = self.stderr_bytes.decode(self.runner.charset, "replace").replace(
+             "\r\n", "\n"
+         )
+ 
++        if strip_ansi:
++            rv = _compat.strip_ansi(rv)
++
++        return rv
++
+     def __repr__(self) -> str:
+         exc_str = repr(self.exception) if self.exception else "okay"
+         return f"<{type(self).__name__} {exc_str}>"

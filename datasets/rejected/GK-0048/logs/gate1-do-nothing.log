@@ -1,0 +1,55 @@
+$ docker run --rm --name gk-ccb901aabb1d --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-arqhejbn:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.114s
+--- stdout ---
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+__________________________ test_runner_has_peek_input __________________________
+
+    @pytest.mark.tier1
+    def test_runner_has_peek_input():
+        runner = CliRunner()
+>       assert hasattr(runner, "peek_input")
+E       AssertionError: assert False
+E        +  where False = hasattr(<click.testing.CliRunner object at 0xffffb11c3a90>, 'peek_input')
+
+tests/test_gatekeeper.py:8: AssertionError
+_____________ test_peek_input_returns_remaining_without_consuming ______________
+
+    @pytest.mark.tier2
+    def test_peek_input_returns_remaining_without_consuming():
+        @click.command()
+        def cmd():
+            pass
+    
+        runner = CliRunner()
+        with runner.isolation(input="hello"):
+>           assert runner.peek_input() == b"hello"
+                   ^^^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'peek_input'
+
+tests/test_gatekeeper.py:19: AttributeError
+______________________ test_peek_input_behaviour_variants ______________________
+
+    @pytest.mark.tier3
+    def test_peek_input_behaviour_variants():
+        @click.command()
+        def cmd():
+            pass
+    
+        runner = CliRunner()
+    
+        # No input provided returns b''
+        with runner.isolation(input=None):
+>           assert runner.peek_input() == b""
+                   ^^^^^^^^^^^^^^^^^
+E           AttributeError: 'CliRunner' object has no attribute 'peek_input'
+
+tests/test_gatekeeper.py:35: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_runner_has_peek_input - AssertionError:...
+FAILED tests/test_gatekeeper.py::test_peek_input_returns_remaining_without_consuming
+FAILED tests/test_gatekeeper.py::test_peek_input_behaviour_variants - Attribu...
+3 failed in 0.04s
+
+--- stderr ---
+

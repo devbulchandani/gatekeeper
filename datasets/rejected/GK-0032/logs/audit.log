@@ -1,0 +1,11 @@
+audit GK-0032 started 2026-12-06T09:36:05+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 failed
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+running gate4 (prompt/test alignment)
+gate4 failed
+decision: rejected (37.2s)
+ - gate1_reference failed: reference solution does not pass the hidden tests: 2 passed, 3 failed, 0 errors, 0 skipped (exit 1); reference patch regresses existing tests: tests/test_arguments.py::test_nargs_star, tests/test_arguments.py::test_nargs_tup, tests/test_arguments.py::test_nargs_tup_composite[opts0], tests/test_arguments.py::test_nargs_tup_composite[opts1], tests/test_arguments.py::test_nargs_tup_composite[opts2]
+ - gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified
+ - gate4_alignment failed: alignment judge found 1 issue(s): The tier 3 specification permits either properties OR helper methods ('Result.output, Result.stdout, and Result.stderr properties or helper methods'). The test defensively checks whether they are callable or properties, which accommodates both approaches, but checking if properties are callable or can be invoked with keyword arguments violates the strict signature rules if they are implemented as plain properties instead of methods, or vice versa based on how the test dynamically invokes them.

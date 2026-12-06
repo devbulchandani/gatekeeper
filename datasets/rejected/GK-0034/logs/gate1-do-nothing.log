@@ -1,0 +1,55 @@
+$ docker run --rm --name gk-db42db3a783d --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-gif3xim1:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.981s
+--- stdout ---
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_______________________ test_progressbar_reset_existence _______________________
+
+    @pytest.mark.tier1
+    def test_progressbar_reset_existence():
+        with click.progressbar(range(5)) as bar:
+>           assert hasattr(bar, "reset")
+E           AssertionError: assert False
+E            +  where False = hasattr(<click._termui_impl.ProgressBar object at 0xffff8976ffd0>, 'reset')
+
+tests/test_gatekeeper.py:7: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+______________________ test_progressbar_reuse_after_reset ______________________
+
+runner = <click.testing.CliRunner object at 0xffff8976e590>
+
+    @pytest.mark.tier2
+    def test_progressbar_reuse_after_reset(runner):
+        @click.command()
+        def cli():
+            with click.progressbar(range(3)) as bar:
+                for _ in bar:
+                    pass
+                bar.reset()
+                for _ in bar:
+                    pass
+        result = runner.invoke(cli)
+>       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = <Result AttributeError("'ProgressBar' object has no attribute 'reset'")>.exit_code
+
+tests/test_gatekeeper.py:21: AssertionError
+_______________ test_progressbar_reset_attributes_and_signature ________________
+
+    @pytest.mark.tier3
+    def test_progressbar_reset_attributes_and_signature():
+        bar = click.progressbar(range(5))
+>       assert callable(bar.reset)
+                        ^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'reset'
+
+tests/test_gatekeeper.py:26: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_existence - Assertion...
+FAILED tests/test_gatekeeper.py::test_progressbar_reuse_after_reset - assert ...
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_attributes_and_signature
+3 failed in 0.04s
+
+--- stderr ---
+

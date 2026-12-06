@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0031",
+  "seed": 5008,
+  "title": "Add strip_progress option to CliRunner.invoke",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add an option to CliRunner.invoke to automatically strip carriage returns and progress bar artifacts from captured output.",
+    "tier2": "Extend CliRunner.invoke with an optional keyword argument `strip_ansi` or similar output-cleaning option, or specifically an option to strip carriage return sequences and progress bar line overwrites. Let's make it an option `strip_progress: bool = False` on `CliRunner.invoke` that processes the resulting stdout/output bytes or strings to remove progress bar carriage return (`\\r`) resets.",
+    "tier3": "Add a keyword parameter `strip_progress: bool = False` to `CliRunner.invoke` in `src/click/testing.py`. When `strip_progress=True`, `CliRunner.invoke` must post-process the output bytes (or the string conversion) such that carriage returns (`\\r`) and any lines that are merely progress bar updates overwritten by `\\r` are stripped or normalized from the final `Result.stdout_bytes`, `Result.stderr_bytes`, and `Result.output_bytes` (or handled when building the result). Specifically, if a carriage return `\\r` appears without a subsequent newline or resets the line, filter out the overwritten prefix parts or remove `\\r` characters so that tests asserting on command output do not have to deal with raw progress bar refresh sequences. When `strip_progress=False` (the default), preserve exact existing capturing behavior without modification."
+  },
+  "target_files": [
+    "src/click/testing.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:35:17+00:00"
+}

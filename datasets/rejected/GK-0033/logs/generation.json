@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18564,
+      "completion_tokens": 547
+    },
+    "latency_s": 2.962,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 19162,
+      "completion_tokens": 1203
+    },
+    "attempts": 2,
+    "notes": "src/click/_termui_impl.py: Add strip_ansi parameter to ProgressBar.__init__ and strip ANSI sequences from output strings when self.strip_ansi is True. (edit protocol) | src/click/_termui_impl.py review: Ensure strip_ansi takes precedence and is only active when explicitly True (strip_ansi is True), preserving ANSI sequences when strip_ansi is False or None."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10272,
+      "completion_tokens": 628
+    },
+    "attempts": 1,
+    "notes": "Independent test suite for the ProgressBar strip_ansi feature covering tiers 1, 2, and 3 as specified."
+  },
+  "acceptance_criteria": [
+    "ProgressBar accepts the `strip_ansi` keyword argument in its constructor with a default value of None.",
+    "When `strip_ansi=True` is passed to ProgressBar, any ANSI escape codes in labels or formatted progress strings are stripped from the output written to the file stream.",
+    "When `strip_ansi=False` is passed, ANSI escape codes are preserved in the rendered output even if the stream is non-interactive.",
+    "When `strip_ansi=None` (default), the existing ANSI stripping behavior remains completely unchanged.",
+    "The progress bar correctly tracks length, position, and formatting while `strip_ansi` is enabled."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

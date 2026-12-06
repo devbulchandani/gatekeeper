@@ -1,0 +1,12 @@
+audit GK-0045 started 2026-12-06T09:42:57+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 passed
+running gate2 (diff-scoped mutation testing)
+gate2 failed (score=75.0% 6/8)
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+running gate4 (prompt/test alignment)
+gate4 failed
+decision: rejected (16.8s)
+ - gate2_mutation failed: mutation score 75.0% is below the required 85.0% (6/8 valid mutants killed)
+ - gate4_alignment failed: tier interface leak: tier1 test test_custom_terminal_width_basic calls with keyword 'terminal_width', which only a higher tier documents (test_custom_terminal_width_basic:11)

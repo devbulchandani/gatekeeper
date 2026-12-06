@@ -86,3 +86,15 @@ def test_install_helpers_write_into_workspace(tmp_path) -> None:
     assert test_path.relative_to(tmp_path).as_posix() == "tests/test_gatekeeper.py"
     plugin = install_tier_plugin(tmp_path)
     assert (tmp_path / f"{plugin}.py").exists()
+
+
+def test_covered_modules_are_filtered_but_never_starve_the_generator() -> None:
+    from core.generator.task_gen import filter_covered_candidates
+
+    candidates = ["src/a.py", "src/b.py", "src/c.py"]
+    assert filter_covered_candidates(candidates, None) == candidates
+    assert filter_covered_candidates(candidates, ["src/a.py"]) == ["src/b.py", "src/c.py"]
+    # Two different tasks already live in two modules: keep offering the third.
+    assert filter_covered_candidates(candidates, ["src/a.py", "src/b.py"]) == ["src/c.py"]
+    # Filtering must never leave zero choices; fall back to the full list.
+    assert filter_covered_candidates(candidates, ["src/a.py", "src/b.py", "src/c.py"]) == candidates

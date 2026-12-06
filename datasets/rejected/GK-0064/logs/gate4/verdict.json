@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specifications across all tiers. Tier 1 correctly checks that elapsed time can be retrieved and is a float. Tier 2 verifies the property behavior, monotonicity, and non-negative values. Tier 3 confirms public exposure via property, internal start time consistency, and proper calculation relative to time.time(). No private attributes, unstated error messages, or cross-tier violations are present."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1173,
+    "completion_tokens": 118
+  }
+}

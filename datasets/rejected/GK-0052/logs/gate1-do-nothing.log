@@ -1,0 +1,88 @@
+$ docker run --rm --name gk-3841bd070a8e --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-g_s3faay:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=11.262s
+--- stdout ---
+FFFF.                                                                    [100%]
+=================================== FAILURES ===================================
+_________________________ test_progressbar_reset_basic _________________________
+
+    @pytest.mark.tier1
+    def test_progressbar_reset_basic():
+        with click.progressbar(range(3)) as bar:
+            for _ in bar:
+                pass
+>           assert bar.finished is True
+E           assert False is True
+E            +  where False = <click._termui_impl.ProgressBar object at 0xffff817cea50>.finished
+
+tests/test_gatekeeper.py:12: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+_________________________ test_progressbar_reiteration _________________________
+
+    @pytest.mark.tier2
+    def test_progressbar_reiteration():
+        with click.progressbar([1, 2]) as bar:
+            items1 = list(bar)
+            assert items1 == [1, 2]
+>           bar.reset()
+            ^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'reset'
+
+tests/test_gatekeeper.py:23: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+_ test_progressbar_reset_with_iterable[initial_iterable0-reset_iterable0-expected_first0-expected_second0] _
+
+initial_iterable = [1, 2], reset_iterable = [3, 4, 5], expected_first = [1, 2]
+expected_second = [3, 4, 5]
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "initial_iterable,reset_iterable,expected_first,expected_second",
+        [
+            ([1, 2], [3, 4, 5], [1, 2], [3, 4, 5]),
+            (("a", "b"), None, ("a", "b"), ("a", "b")),
+        ],
+    )
+    def test_progressbar_reset_with_iterable(initial_iterable, reset_iterable, expected_first, expected_second):
+        with click.progressbar(initial_iterable) as bar:
+            assert list(bar) == list(expected_first)
+>           bar.reset(iterable=reset_iterable)
+            ^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'reset'
+
+tests/test_gatekeeper.py:39: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+_ test_progressbar_reset_with_iterable[initial_iterable1-None-expected_first1-expected_second1] _
+
+initial_iterable = ('a', 'b'), reset_iterable = None
+expected_first = ('a', 'b'), expected_second = ('a', 'b')
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "initial_iterable,reset_iterable,expected_first,expected_second",
+        [
+            ([1, 2], [3, 4, 5], [1, 2], [3, 4, 5]),
+            (("a", "b"), None, ("a", "b"), ("a", "b")),
+        ],
+    )
+    def test_progressbar_reset_with_iterable(initial_iterable, reset_iterable, expected_first, expected_second):
+        with click.progressbar(initial_iterable) as bar:
+            assert list(bar) == list(expected_first)
+>           bar.reset(iterable=reset_iterable)
+            ^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'reset'
+
+tests/test_gatekeeper.py:39: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_basic - assert False ...
+FAILED tests/test_gatekeeper.py::test_progressbar_reiteration - AttributeErro...
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_with_iterable[initial_iterable0-reset_iterable0-expected_first0-expected_second0]
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_with_iterable[initial_iterable1-None-expected_first1-expected_second1]
+4 failed, 1 passed in 0.25s
+
+--- stderr ---
+

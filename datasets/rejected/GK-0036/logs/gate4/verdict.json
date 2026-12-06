@@ -1,0 +1,36 @@
+{
+  "verdict": {
+    "passed": false,
+    "flagged_assertions": [
+      "assert \"err message\" in result_unmixed.stderr",
+      "assert isinstance(result.output_bytes, bytes)",
+      "assert isinstance(result.stderr_bytes, bytes)"
+    ],
+    "issues": [
+      {
+        "test_name": "test_runner_invoke_mix_stderr_option",
+        "tier": "tier2",
+        "assertion": "assert \"err message\" in result_unmixed.stderr",
+        "issue": "Tier 2 specifies keeping stderr distinct in its respective attribute, but does not explicitly document the exact attribute name (e.g., 'stderr') or guarantee its public presence on the Result object across all specifications without Tier 3 context."
+      },
+      {
+        "test_name": "test_cli_runner_mix_stderr_strict_combination",
+        "tier": "tier3",
+        "assertion": "assert isinstance(result.output_bytes, bytes)",
+        "issue": "Assumes an undocumented attribute 'output_bytes' on the Result object which is not mentioned in any tier specification."
+      },
+      {
+        "test_name": "test_cli_runner_mix_stderr_strict_combination",
+        "tier": "tier3",
+        "assertion": "assert isinstance(result.stderr_bytes, bytes)",
+        "issue": "Assumes an undocumented attribute 'stderr_bytes' on the Result object which is not mentioned in any tier specification."
+      }
+    ],
+    "summary": "The test suite contains several assertions that assume undocumented attributes on the Result object, such as 'stderr', 'output_bytes', and 'stderr_bytes'. While Tier 3 specifies unmixed behavior and distinct streams, specific public attribute names like 'stderr' or byte-specific variants are not explicitly documented in the provided task specifications, violating the strict requirement against assuming undocumented public signatures or internal attributes."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1521,
+    "completion_tokens": 433
+  }
+}

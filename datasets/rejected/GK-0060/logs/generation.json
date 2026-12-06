@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18672,
+      "completion_tokens": 507
+    },
+    "latency_s": 2.822,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 19127,
+      "completion_tokens": 481
+    },
+    "attempts": 2,
+    "notes": "src/click/_termui_impl.py: Add format_rate public method to ProgressBar class in src/click/_termui_impl.py as specified. (edit protocol) | src/click/_termui_impl.py review: Refined format_rate method to precisely match the strict specification and acceptance criteria."
+  },
+  "tests": {
+    "model": "gemini-3.1-flash-lite-preview",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10237,
+      "completion_tokens": 587
+    },
+    "attempts": 1,
+    "notes": "The test suite covers the public API requirement for ProgressBar.format_rate(). It validates the existence, the unit suffix, the zero-state handling, and the mathematical calculation logic as specified in the tiers."
+  },
+  "acceptance_criteria": [
+    "Calling `format_rate()` on a newly initialized ProgressBar where no progress has been made returns \"0.00 it/s\".",
+    "ProgressBar exposes a public `format_rate()` method returning a string.",
+    "When iterations have advanced and time has elapsed, `format_rate()` returns a string ending with \" it/s\" containing a valid float representation.",
+    "Existing ProgressBar behavior and default rendering remain completely unaffected when `format_rate()` is not called."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

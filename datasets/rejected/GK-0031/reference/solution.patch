@@ -1,0 +1,46 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 19fae4a..eba1500 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -601,6 +601,7 @@ class CliRunner:
+         env: cabc.Mapping[str, str | None] | None = None,
+         catch_exceptions: bool | None = None,
+         color: bool = False,
++        strip_progress: bool = False,
+         **extra: t.Any,
+     ) -> Result:
+         """Invokes a command in an isolated environment.  The arguments are
+@@ -727,6 +728,33 @@ class CliRunner:
+                 stderr = outstreams[1].getvalue()
+                 output = outstreams[2].getvalue()
+ 
++        if strip_progress:
++            def _strip(b: bytes) -> bytes:
++                chunks = b.split(b"\r")
++                if len(chunks) <= 1:
++                    return b
++                out = bytearray()
++                for i, chunk in enumerate(chunks):
++                    if i == 0:
++                        out.extend(chunk)
++                        continue
++                    # Find the last newline in the accumulated output or current chunk
++                    # to see where the current line starts
++                    nl_idx = out.rfind(b"\n")
++                    if nl_idx == -1:
++                        # Overwrite everything from the beginning
++                        del out[:]
++                        out.extend(chunk)
++                    else:
++                        # Overwrite only the current line after the last newline
++                        del out[nl_idx + 1:]
++                        out.extend(chunk)
++                return bytes(out)
++
++            stdout = _strip(stdout)
++            stderr = _strip(stderr)
++            output = _strip(output)
++
+         return Result(
+             runner=self,
+             stdout_bytes=stdout,

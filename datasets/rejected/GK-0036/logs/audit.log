@@ -1,0 +1,11 @@
+audit GK-0036 started 2026-12-06T09:38:16+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 passed
+running gate2 (diff-scoped mutation testing)
+gate2 passed (score=85.7% 6/7)
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+running gate4 (prompt/test alignment)
+gate4 failed
+decision: rejected (15.9s)
+ - gate4_alignment failed: alignment judge found 3 issue(s): Tier 2 specifies keeping stderr distinct in its respective attribute, but does not explicitly document the exact attribute name (e.g., 'stderr') or guarantee its public presence on the Result object across all specifications without Tier 3 context.; Assumes an undocumented attribute 'output_bytes' on the Result object which is not mentioned in any tier specification.; Assumes an undocumented attribute 'stderr_bytes' on the Result object which is not mentioned in any tier specification.

@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite strictly adheres to the task specifications across all tiers. Tier 1 tests check basic freezing behavior, Tier 2 tests verify the `frozen` property and output suppression during rendering, and Tier 3 tests thoroughly cover initialization parameters, default values, iteration behavior, and dynamic toggling. No undocumented features, signatures, or private attributes are assumed."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1584,
+    "completion_tokens": 103
+  }
+}

@@ -1,0 +1,107 @@
+$ docker run --rm --name gk-92fefe4db9a7 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/reference:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-c23dfrkn:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header --ignore=tests/test_gatekeeper.py
+exit=1 timed_out=False duration=5.663s
+--- stdout ---
+........................................................................ [  4%]
+........................................................................ [  8%]
+...............................................................x........ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+...........F...F.................sssssssssssssssssssss................ss [ 76%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+............................................s........................... [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+..............................                                           [100%]
+=================================== FAILURES ===================================
+_ test_progressbar_format_progress_line[0-True-True-0-  [--------]  0/0    0%] _
+
+runner = <click.testing.CliRunner object at 0xffffaf224350>, length = 0
+show_percent = True, show_pos = True, pos = 0
+expected = '  [--------]  0/0    0%'
+
+    @pytest.mark.parametrize(
+        "length, show_percent, show_pos, pos, expected",
+        [
+            (0, True, True, 0, "  [--------]  0/0    0%"),
+            (0, False, True, 0, "  [--------]  0/0"),
+            (0, False, False, 0, "  [--------]"),
+            (0, False, False, 0, "  [--------]"),
+            (8, True, True, 8, "  [########]  8/8  100%"),
+        ],
+    )
+    def test_progressbar_format_progress_line(
+        runner, length, show_percent, show_pos, pos, expected
+    ):
+        with _create_progress(
+            length,
+            width=8,
+            show_percent=show_percent,
+            pos=pos,
+            show_pos=show_pos,
+        ) as progress:
+>           assert progress.format_progress_line() == expected
+E           AssertionError: assert '  [--------]  0/0     0%' == '  [--------]  0/0    0%'
+E             
+E             -   [--------]  0/0    0%
+E             +   [--------]  0/0     0%
+E             ?                      +
+
+tests/test_termui.py:179: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+_ test_progressbar_format_progress_line[8-True-True-8-  [########]  8/8  100%] _
+
+runner = <click.testing.CliRunner object at 0xffffaf4d4050>, length = 8
+show_percent = True, show_pos = True, pos = 8
+expected = '  [########]  8/8  100%'
+
+    @pytest.mark.parametrize(
+        "length, show_percent, show_pos, pos, expected",
+        [
+            (0, True, True, 0, "  [--------]  0/0    0%"),
+            (0, False, True, 0, "  [--------]  0/0"),
+            (0, False, False, 0, "  [--------]"),
+            (0, False, False, 0, "  [--------]"),
+            (8, True, True, 8, "  [########]  8/8  100%"),
+        ],
+    )
+    def test_progressbar_format_progress_line(
+        runner, length, show_percent, show_pos, pos, expected
+    ):
+        with _create_progress(
+            length,
+            width=8,
+            show_percent=show_percent,
+            pos=pos,
+            show_pos=show_pos,
+        ) as progress:
+>           assert progress.format_progress_line() == expected
+E           AssertionError: assert '  [########]  8/8   100%' == '  [########]  8/8  100%'
+E             
+E             -   [########]  8/8  100%
+E             +   [########]  8/8   100%
+E             ?                  +
+
+tests/test_termui.py:179: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_termui.py::test_progressbar_format_progress_line[0-True-True-0-  [--------]  0/0    0%]
+FAILED tests/test_termui.py::test_progressbar_format_progress_line[8-True-True-8-  [########]  8/8  100%]
+2 failed, 1659 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.81s
+
+--- stderr ---
+

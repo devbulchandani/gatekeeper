@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specification across all three tiers. Tier 1 and Tier 2 tests verify public API usage and output behavior, while Tier 3 tests thoroughly cover the requested `ProgressBar.__init__` parameter defaults, the `format_remaining` helper method, and its exact conditions and return values without violating any scoping or unstated requirement constraints."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1441,
+    "completion_tokens": 107
+  }
+}

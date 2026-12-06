@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0065",
+  "seed": 6106,
+  "title": "Add format_remaining method to ProgressBar for formatting remaining duration",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a method to ProgressBar to format and return the remaining time duration as a human-readable string.",
+    "tier2": "Implement a public method `format_remaining()` on the `ProgressBar` class in `src/click/_termui_impl.py` that computes and returns the formatted remaining duration string using the known ETA, mirroring the style of `format_eta()`. If the ETA is not known or the progress bar is finished, it should return an empty string.",
+    "tier3": "Add a method `format_remaining(self) -> str` to the `ProgressBar` class in `src/click/_termui_impl.py`. When `self.eta_known` is True and `not self.finished`, it must return the formatted string representation of the remaining time in seconds or hours/minutes/seconds format (identical to the time formatting logic used inside `format_eta()`). If `self.eta_known` is False or `self.finished` is True, it must return an empty string `\"\"`. The method must take no additional arguments besides `self` and rely on existing internal attributes like `self.eta`, `self.eta_known`, and `self.finished`."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T10:03:29+00:00"
+}

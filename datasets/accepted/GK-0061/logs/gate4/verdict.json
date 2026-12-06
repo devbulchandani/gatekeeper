@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully compliant with the specification across all tiers. Tier 1 tests verify the existence and callability of `format_rate`. Tier 2 tests verify the return type, general formatting suffix, and empty string handling when progress is absent. Tier 3 tests correctly verify exact boundaries (pos == 0, time_per_iteration == 0.0) and exact formatting as specified in Tier 3 without assuming unstated parameters or unapproved internal states."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1604,
+    "completion_tokens": 128
+  }
+}

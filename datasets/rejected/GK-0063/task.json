@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0063",
+  "seed": 6092,
+  "title": "Add a custom formatter for progress bar ETA",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Allow users to provide a custom function to format the ETA string in the progress bar.",
+    "tier2": "Add an optional 'eta_format_func' parameter to the ProgressBar constructor. This function should accept a float (the current ETA in seconds) and return a string. If provided, the progress bar should use this function instead of its default ETA formatting logic.",
+    "tier3": "Add 'eta_format_func: t.Callable[[float], str] | None = None' to the '__init__' method of 'click._termui_impl.ProgressBar'. Store this as 'self.eta_format_func'. In 'ProgressBar.format_eta', if 'self.eta_format_func' is not None, call it with 'self.eta' and return the result. If it is None, maintain the existing default formatting logic. The function must be called only when 'self.eta_known' is True."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T10:00:28+00:00"
+}

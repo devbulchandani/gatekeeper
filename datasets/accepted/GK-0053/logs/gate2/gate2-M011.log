@@ -1,0 +1,66 @@
+$ docker run --rm --name gk-7de433e610c1 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0053-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-e5nlc_q1:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.77s
+--- stdout ---
+..FF..                                                                   [100%]
+=================================== FAILURES ===================================
+________ test_progressbar_format_elapsed_strict_formatting[5-00:00:05] _________
+
+elapsed_offset = 5, expected_pattern = '00:00:05'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_offset,expected_pattern",
+        [
+            (5, "00:00:05"),
+            (3600, "01:00:00"),
+            (86400 + 5, "1d 00:00:05"),
+        ],
+    )
+    def test_progressbar_format_elapsed_strict_formatting(elapsed_offset, expected_pattern):
+        with click.progressbar(range(10)) as bar:
+            bar.start = time.time() - elapsed_offset
+            res = bar.format_elapsed()
+>           assert res == expected_pattern
+E           AssertionError: assert '0d 00:00:05' == '00:00:05'
+E             
+E             - 00:00:05
+E             + 0d 00:00:05
+E             ? +++
+
+tests/test_gatekeeper.py:36: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+_______ test_progressbar_format_elapsed_strict_formatting[3600-01:00:00] _______
+
+elapsed_offset = 3600, expected_pattern = '01:00:00'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_offset,expected_pattern",
+        [
+            (5, "00:00:05"),
+            (3600, "01:00:00"),
+            (86400 + 5, "1d 00:00:05"),
+        ],
+    )
+    def test_progressbar_format_elapsed_strict_formatting(elapsed_offset, expected_pattern):
+        with click.progressbar(range(10)) as bar:
+            bar.start = time.time() - elapsed_offset
+            res = bar.format_elapsed()
+>           assert res == expected_pattern
+E           AssertionError: assert '0d 01:00:00' == '01:00:00'
+E             
+E             - 01:00:00
+E             + 0d 01:00:00
+E             ? +++
+
+tests/test_gatekeeper.py:36: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_strict_formatting[5-00:00:05]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_strict_formatting[3600-01:00:00]
+2 failed, 4 passed in 0.04s
+
+--- stderr ---
+

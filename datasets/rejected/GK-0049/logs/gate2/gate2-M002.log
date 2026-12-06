@@ -1,0 +1,48 @@
+$ docker run --rm --name gk-7704d16a23d3 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0049-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-nmvwjzqo:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.736s
+--- stdout ---
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_______________________ test_progressbar_elapsed_exists ________________________
+
+    @pytest.mark.tier1
+    def test_progressbar_elapsed_exists():
+        bar = click.progressbar(range(5))
+        assert hasattr(bar, "elapsed")
+>       assert isinstance(bar.elapsed, float)
+E       assert False
+E        +  where False = isinstance(None, float)
+E        +    where None = <click._termui_impl.ProgressBar object at 0xffffb2283a90>.elapsed
+
+tests/test_gatekeeper.py:10: AssertionError
+_________________ test_progressbar_elapsed_active_and_finished _________________
+
+    @pytest.mark.tier2
+    def test_progressbar_elapsed_active_and_finished():
+        bar = click.progressbar(range(3))
+        elapsed_before = bar.elapsed
+>       assert isinstance(elapsed_before, float)
+E       assert False
+E        +  where False = isinstance(None, float)
+
+tests/test_gatekeeper.py:17: AssertionError
+_____________________ test_progressbar_elapsed_properties ______________________
+
+    @pytest.mark.tier3
+    def test_progressbar_elapsed_properties():
+        bar = click.progressbar(range(10))
+        t1 = bar.elapsed
+        t2 = bar.elapsed
+>       assert t2 >= t1
+               ^^^^^^^^
+E       TypeError: '>=' not supported between instances of 'NoneType' and 'NoneType'
+
+tests/test_gatekeeper.py:31: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_elapsed_exists - assert False
+FAILED tests/test_gatekeeper.py::test_progressbar_elapsed_active_and_finished
+FAILED tests/test_gatekeeper.py::test_progressbar_elapsed_properties - TypeEr...
+3 failed in 0.02s
+
+--- stderr ---
+

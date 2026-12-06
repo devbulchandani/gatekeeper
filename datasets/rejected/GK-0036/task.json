@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0036",
+  "seed": 5043,
+  "title": "Add an option to CliRunner.invoke to preserve and return captured stderr separately when desired or control mixing",
+  "category": "feature",
+  "difficulty": "medium",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a new parameter to CliRunner to allow isolating or controlling how stdout and stderr are mixed during test invocation.",
+    "tier2": "Extend the `CliRunner.invoke` method (and optionally `CliRunner.__init__`) with an option (e.g. `mix_stderr`) to control whether stdout and stderr are mixed into a single output stream or kept distinct in their respective attributes while preserving backward compatibility.",
+    "tier3": "Add an optional boolean parameter `mix_stderr: bool = True` to `CliRunner.__init__` and/or `CliRunner.invoke`. When `mix_stderr=False`, `Result.output` should contain only `stdout` bytes/string (or otherwise behave according to unmixed behavior where stderr does not bleed into the combined output stream), whereas the default `mix_stderr=True` preserves the current combined stream behavior."
+  },
+  "target_files": [
+    "src/click/testing.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:37:59+00:00"
+}

@@ -1,0 +1,22 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index fadae94..ec55554 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -347,6 +347,17 @@ class ProgressBar(t.Generic[V]):
+             self.render_progress()
+             self._completed_intervals = 0
+ 
++    def clear(self) -> None:
++        self.pos = 0
++        self._completed_intervals = 0
++        self.finished = False
++        self.eta_known = False
++        self.current_item = None
++        self.start = self.last_eta = time.time()
++        self.avg = []
++        self._last_line = None
++        return None
++
+     def finish(self) -> None:
+         self.eta_known = False
+         self.current_item = None

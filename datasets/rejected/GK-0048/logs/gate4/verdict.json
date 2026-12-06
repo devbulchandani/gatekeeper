@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specifications across all three tiers. Tier 1 correctly checks for the existence and callable nature of 'peek_input'. Tier 2 verifies that 'peek_input' returns remaining unread bytes without consuming the input stream. Tier 3 tests boundary conditions such as 'None' input returning b'' and ensures standard subsequent reads continue to work properly alongside 'peek_input'. No unstated requirements, higher-tier bleed, or internal attributes are inappropriately accessed."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1358,
+    "completion_tokens": 132
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specification across all three tiers. The tier 1 test checks for the presence and return type of `peak_width`, the tier 2 test verifies lifecycle tracking, and the tier 3 test asserts precise behavior regarding initial unrendered state and width updates during rendering. All assertions map cleanly to the stated requirements without introducing unstated signatures, error messages, or internal implementation checks."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1232,
+    "completion_tokens": 116
+  }
+}

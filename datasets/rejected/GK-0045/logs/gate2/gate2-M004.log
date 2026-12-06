@@ -1,0 +1,22 @@
+$ docker run --rm --name gk-86acaf0af900 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0045-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-d7mzyi9f:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.764s
+--- stdout ---
+..F...                                                                   [100%]
+=================================== FAILURES ===================================
+______________ test_invalid_terminal_width_raises_value_error[0] _______________
+
+invalid_width = 0
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("invalid_width", [0, -1, -5, "100"])
+    def test_invalid_terminal_width_raises_value_error(invalid_width):
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/test_gatekeeper.py:37: Failed
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_invalid_terminal_width_raises_value_error[0]
+1 failed, 5 passed in 0.02s
+
+--- stderr ---
+

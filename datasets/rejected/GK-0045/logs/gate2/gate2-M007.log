@@ -1,0 +1,45 @@
+$ docker run --rm --name gk-dd8b2a539692 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0045-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-sibkyq7_:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.727s
+--- stdout ---
+FF....                                                                   [100%]
+=================================== FAILURES ===================================
+_______________________ test_custom_terminal_width_basic _______________________
+
+    @pytest.mark.tier1
+    def test_custom_terminal_width_basic():
+        @click.command()
+        def cli():
+            click.echo(click.formatting.FORCED_WIDTH)
+    
+        runner = CliRunner(terminal_width=100)
+        result = runner.invoke(cli)
+        assert result.exit_code == 0
+>       assert "100" in result.output
+E       AssertionError: assert '100' in '80\n'
+E        +  where '80\n' = <Result okay>.output
+
+tests/test_gatekeeper.py:14: AssertionError
+____________________ test_terminal_width_default_and_custom ____________________
+
+    @pytest.mark.tier2
+    def test_terminal_width_default_and_custom():
+        @click.command()
+        def cli():
+            click.echo(click.formatting.FORCED_WIDTH)
+    
+        # Default fallback when not provided
+        runner_default = CliRunner()
+        result_default = runner_default.invoke(cli)
+        assert result_default.exit_code == 0
+>       assert "80" in result_default.output
+E       AssertionError: assert '80' in '\n'
+E        +  where '\n' = <Result okay>.output
+
+tests/test_gatekeeper.py:26: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_custom_terminal_width_basic - Assertion...
+FAILED tests/test_gatekeeper.py::test_terminal_width_default_and_custom - Ass...
+2 failed, 4 passed in 0.02s
+
+--- stderr ---
+

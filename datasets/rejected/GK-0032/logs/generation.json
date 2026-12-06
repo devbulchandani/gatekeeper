@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18550,
+      "completion_tokens": 436
+    },
+    "latency_s": 3.184,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 7930,
+      "completion_tokens": 766
+    },
+    "attempts": 1,
+    "notes": "src/click/testing.py: Add strip_ansi parameter to Result.output, Result.stdout, and Result.stderr methods/properties. (edit protocol) | src/click/testing.py review skipped: attempt 1: edit 1: find text does not occur in the file (first line: '    def output(self) -> str:'); attempt 2: model output contained invalid JSON: Expecting ',' delimiter: line 5 column 413 (char 471); attempt 3: edits produced no change"
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10191,
+      "completion_tokens": 524
+    },
+    "attempts": 1,
+    "notes": "Tests cover tier1, tier2, and tier3 behaviours for ANSI stripping in Result properties (output, stdout, stderr) with strip_ansi parameter support."
+  },
+  "acceptance_criteria": [
+    "Calling runner.invoke(...) and accessing result.output with the default strip_ansi parameter (or without arguments where applicable, or via an updated property/method signature) behaves identically to the existing implementation.",
+    "When strip_ansi=True is passed or configured, ANSI color codes are correctly removed from Result.output.",
+    "When strip_ansi=True is passed or configured, ANSI color codes are correctly removed from Result.stdout.",
+    "When strip_ansi=True is passed or configured, ANSI color codes are correctly removed from Result.stderr."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

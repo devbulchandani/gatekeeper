@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the provided tier specifications. Tier 1 tests verify the existence and basic return type of the method. Tier 2 tests verify the behavior when eta is known or unknown. Tier 3 tests check the exact formatting rules matching the specification requirements without accessing any unstated private attributes or violating tier boundaries."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1528,
+    "completion_tokens": 98
+  }
+}

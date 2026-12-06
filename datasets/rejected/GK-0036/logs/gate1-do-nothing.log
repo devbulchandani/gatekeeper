@@ -1,0 +1,177 @@
+$ docker run --rm --name gk-a3721193f925 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-5or1872k:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.837s
+--- stdout ---
+.FFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_____________________ test_runner_invoke_mix_stderr_option _____________________
+
+    @pytest.mark.tier2
+    def test_runner_invoke_mix_stderr_option():
+        @click.command()
+        def cli():
+            click.echo("out message")
+            click.echo("err message", err=True)
+    
+        runner = CliRunner()
+        result_mixed = runner.invoke(cli, mix_stderr=True)
+>       assert "out message" in result_mixed.output
+E       assert 'out message' in ''
+E        +  where '' = <Result TypeError("Context.__init__() got an unexpected keyword argument 'mix_stderr'")>.output
+
+tests/test_gatekeeper.py:26: AssertionError
+________ test_cli_runner_mix_stderr_strict_combination[True-True-True] _________
+
+init_mix = True, invoke_mix = True, expected_in_output = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("init_mix,invoke_mix,expected_in_output", [
+        (True, True, True),
+        (True, False, False),
+        (False, True, True),
+        (False, False, False),
+        (True, None, True),
+        (False, None, False),
+    ])
+    def test_cli_runner_mix_stderr_strict_combination(init_mix, invoke_mix, expected_in_output):
+        @click.command()
+        def cli():
+            click.echo("stdout_text")
+            click.echo("stderr_text", err=True)
+    
+>       runner = CliRunner(mix_stderr=init_mix)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: CliRunner.__init__() got an unexpected keyword argument 'mix_stderr'
+
+tests/test_gatekeeper.py:49: TypeError
+_______ test_cli_runner_mix_stderr_strict_combination[True-False-False] ________
+
+init_mix = True, invoke_mix = False, expected_in_output = False
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("init_mix,invoke_mix,expected_in_output", [
+        (True, True, True),
+        (True, False, False),
+        (False, True, True),
+        (False, False, False),
+        (True, None, True),
+        (False, None, False),
+    ])
+    def test_cli_runner_mix_stderr_strict_combination(init_mix, invoke_mix, expected_in_output):
+        @click.command()
+        def cli():
+            click.echo("stdout_text")
+            click.echo("stderr_text", err=True)
+    
+>       runner = CliRunner(mix_stderr=init_mix)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: CliRunner.__init__() got an unexpected keyword argument 'mix_stderr'
+
+tests/test_gatekeeper.py:49: TypeError
+________ test_cli_runner_mix_stderr_strict_combination[False-True-True] ________
+
+init_mix = False, invoke_mix = True, expected_in_output = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("init_mix,invoke_mix,expected_in_output", [
+        (True, True, True),
+        (True, False, False),
+        (False, True, True),
+        (False, False, False),
+        (True, None, True),
+        (False, None, False),
+    ])
+    def test_cli_runner_mix_stderr_strict_combination(init_mix, invoke_mix, expected_in_output):
+        @click.command()
+        def cli():
+            click.echo("stdout_text")
+            click.echo("stderr_text", err=True)
+    
+>       runner = CliRunner(mix_stderr=init_mix)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: CliRunner.__init__() got an unexpected keyword argument 'mix_stderr'
+
+tests/test_gatekeeper.py:49: TypeError
+_______ test_cli_runner_mix_stderr_strict_combination[False-False-False] _______
+
+init_mix = False, invoke_mix = False, expected_in_output = False
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("init_mix,invoke_mix,expected_in_output", [
+        (True, True, True),
+        (True, False, False),
+        (False, True, True),
+        (False, False, False),
+        (True, None, True),
+        (False, None, False),
+    ])
+    def test_cli_runner_mix_stderr_strict_combination(init_mix, invoke_mix, expected_in_output):
+        @click.command()
+        def cli():
+            click.echo("stdout_text")
+            click.echo("stderr_text", err=True)
+    
+>       runner = CliRunner(mix_stderr=init_mix)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: CliRunner.__init__() got an unexpected keyword argument 'mix_stderr'
+
+tests/test_gatekeeper.py:49: TypeError
+________ test_cli_runner_mix_stderr_strict_combination[True-None-True] _________
+
+init_mix = True, invoke_mix = None, expected_in_output = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("init_mix,invoke_mix,expected_in_output", [
+        (True, True, True),
+        (True, False, False),
+        (False, True, True),
+        (False, False, False),
+        (True, None, True),
+        (False, None, False),
+    ])
+    def test_cli_runner_mix_stderr_strict_combination(init_mix, invoke_mix, expected_in_output):
+        @click.command()
+        def cli():
+            click.echo("stdout_text")
+            click.echo("stderr_text", err=True)
+    
+>       runner = CliRunner(mix_stderr=init_mix)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: CliRunner.__init__() got an unexpected keyword argument 'mix_stderr'
+
+tests/test_gatekeeper.py:49: TypeError
+_______ test_cli_runner_mix_stderr_strict_combination[False-None-False] ________
+
+init_mix = False, invoke_mix = None, expected_in_output = False
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("init_mix,invoke_mix,expected_in_output", [
+        (True, True, True),
+        (True, False, False),
+        (False, True, True),
+        (False, False, False),
+        (True, None, True),
+        (False, None, False),
+    ])
+    def test_cli_runner_mix_stderr_strict_combination(init_mix, invoke_mix, expected_in_output):
+        @click.command()
+        def cli():
+            click.echo("stdout_text")
+            click.echo("stderr_text", err=True)
+    
+>       runner = CliRunner(mix_stderr=init_mix)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: CliRunner.__init__() got an unexpected keyword argument 'mix_stderr'
+
+tests/test_gatekeeper.py:49: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_runner_invoke_mix_stderr_option - asser...
+FAILED tests/test_gatekeeper.py::test_cli_runner_mix_stderr_strict_combination[True-True-True]
+FAILED tests/test_gatekeeper.py::test_cli_runner_mix_stderr_strict_combination[True-False-False]
+FAILED tests/test_gatekeeper.py::test_cli_runner_mix_stderr_strict_combination[False-True-True]
+FAILED tests/test_gatekeeper.py::test_cli_runner_mix_stderr_strict_combination[False-False-False]
+FAILED tests/test_gatekeeper.py::test_cli_runner_mix_stderr_strict_combination[True-None-True]
+FAILED tests/test_gatekeeper.py::test_cli_runner_mix_stderr_strict_combination[False-None-False]
+7 failed, 1 passed in 0.03s
+
+--- stderr ---
+

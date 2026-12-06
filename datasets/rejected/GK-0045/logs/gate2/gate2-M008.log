@@ -1,0 +1,28 @@
+$ docker run --rm --name gk-ed8ddef1e72e --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0045-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-sbjw14sj:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.823s
+--- stdout ---
+.F....                                                                   [100%]
+=================================== FAILURES ===================================
+____________________ test_terminal_width_default_and_custom ____________________
+
+    @pytest.mark.tier2
+    def test_terminal_width_default_and_custom():
+        @click.command()
+        def cli():
+            click.echo(click.formatting.FORCED_WIDTH)
+    
+        # Default fallback when not provided
+        runner_default = CliRunner()
+        result_default = runner_default.invoke(cli)
+        assert result_default.exit_code == 0
+>       assert "80" in result_default.output
+E       AssertionError: assert '80' in '81\n'
+E        +  where '81\n' = <Result okay>.output
+
+tests/test_gatekeeper.py:26: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_terminal_width_default_and_custom - Ass...
+1 failed, 5 passed in 0.03s
+
+--- stderr ---
+

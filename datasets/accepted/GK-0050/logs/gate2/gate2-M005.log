@@ -1,0 +1,149 @@
+$ docker run --rm --name gk-62c2fba69f0e --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0050-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-2ra_v0lr:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.717s
+--- stdout ---
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_________________________ test_progressbar_reset_basic _________________________
+
+    @pytest.mark.tier1
+    def test_progressbar_reset_basic():
+        with click.progressbar(range(5)) as bar:
+            bar.update(3)
+            assert bar.pos == 3
+            bar.reset()
+            assert bar.pos == 0
+>           assert not bar.finished
+E           assert not True
+E            +  where True = <click._termui_impl.ProgressBar object at 0xffffa7867750>.finished
+
+tests/test_gatekeeper.py:11: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+_______________________ test_progressbar_reset_thorough ________________________
+
+    @pytest.mark.tier2
+    def test_progressbar_reset_thorough():
+        with click.progressbar(range(10)) as bar:
+            bar.update(5, current_item="test")
+            assert bar.pos == 5
+            bar.finished = True
+            bar.reset()
+            assert bar.pos == 0
+>           assert not bar.finished
+E           assert not True
+E            +  where True = <click._termui_impl.ProgressBar object at 0xffffa7866290>.finished
+
+tests/test_gatekeeper.py:21: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+______________ test_progressbar_reset_strict_parameters[None-10] _______________
+
+new_length = None, expected_length = 10
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "new_length,expected_length",
+        [
+            (None, 10),
+            (50, 50),
+            (1, 1),
+        ],
+    )
+    def test_progressbar_reset_strict_parameters(new_length, expected_length):
+        with click.progressbar(range(10)) as bar:
+            bar.update(3, current_item="item")
+            if new_length is not None:
+                bar.reset(length=new_length)
+            else:
+                bar.reset()
+            assert bar.pos == 0
+>           assert not bar.finished
+E           assert not True
+E            +  where True = <click._termui_impl.ProgressBar object at 0xffffa7b0fad0>.finished
+
+tests/test_gatekeeper.py:42: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+_______________ test_progressbar_reset_strict_parameters[50-50] ________________
+
+new_length = 50, expected_length = 50
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "new_length,expected_length",
+        [
+            (None, 10),
+            (50, 50),
+            (1, 1),
+        ],
+    )
+    def test_progressbar_reset_strict_parameters(new_length, expected_length):
+        with click.progressbar(range(10)) as bar:
+            bar.update(3, current_item="item")
+            if new_length is not None:
+                bar.reset(length=new_length)
+            else:
+                bar.reset()
+            assert bar.pos == 0
+>           assert not bar.finished
+E           assert not True
+E            +  where True = <click._termui_impl.ProgressBar object at 0xffffa7b0c510>.finished
+
+tests/test_gatekeeper.py:42: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+________________ test_progressbar_reset_strict_parameters[1-1] _________________
+
+new_length = 1, expected_length = 1
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "new_length,expected_length",
+        [
+            (None, 10),
+            (50, 50),
+            (1, 1),
+        ],
+    )
+    def test_progressbar_reset_strict_parameters(new_length, expected_length):
+        with click.progressbar(range(10)) as bar:
+            bar.update(3, current_item="item")
+            if new_length is not None:
+                bar.reset(length=new_length)
+            else:
+                bar.reset()
+            assert bar.pos == 0
+>           assert not bar.finished
+E           assert not True
+E            +  where True = <click._termui_impl.ProgressBar object at 0xffffa78590d0>.finished
+
+tests/test_gatekeeper.py:42: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+______________________ test_progressbar_reset_reusability ______________________
+
+    @pytest.mark.tier3
+    def test_progressbar_reset_reusability():
+        bar = click.progressbar(range(3))
+        with bar:
+            bar.update(3)
+            assert bar.finished
+        bar.reset()
+>       assert not bar.finished
+E       assert not True
+E        +  where True = <click._termui_impl.ProgressBar object at 0xffffa7b2fb50>.finished
+
+tests/test_gatekeeper.py:56: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_basic - assert not True
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_thorough - assert not...
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_strict_parameters[None-10]
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_strict_parameters[50-50]
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_strict_parameters[1-1]
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_reusability - assert ...
+6 failed in 0.03s
+
+--- stderr ---
+

@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specifications across all tiers. Tier 1 tests check for the presence and basic return type of `format_elapsed`. Tier 2 checks the return type and format loosely. Tier 3 thoroughly tests the timing logic, exact formatting (including hours, minutes, seconds, and days) using monkeypatching on `time.time`, matching the detailed requirements stated in Tier 3. No undocumented private attributes or signatures are improperly assumed."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1409,
+    "completion_tokens": 127
+  }
+}

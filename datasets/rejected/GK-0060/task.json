@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0060",
+  "seed": 6071,
+  "title": "Add a format_rate method to ProgressBar for calculating and formatting current iteration speed",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a method to ProgressBar to format and return the current iteration processing speed as a human-readable string.",
+    "tier2": "Implement a `format_rate()` method on the `ProgressBar` class in `src/click/_termui_impl.py` that computes the iterations per second based on elapsed time and current position, returning a formatted string (e.g. including \"it/s\" or similar units). When no iterations have occurred or elapsed time is zero, it should handle it gracefully.",
+    "tier3": "Add a public method `format_rate(self) -> str` to the `ProgressBar` class in `src/click/_termui_impl.py`. If `self.time_per_iteration` is 0.0 or `self.pos` is 0, return `\"0.00 it/s\"` or an equivalent zero-rate string formatted to two decimal places with `\" it/s\"`. Otherwise, compute the rate as `1.0 / self.time_per_iteration` (or based on `self.pos` and elapsed time) and return a formatted string in the exact format `\"{rate:.2f} it/s\"`, where `rate` is a float representing iterations per second. Do not modify existing properties or default formatting outputs unless `format_rate()` is explicitly invoked."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:55:58+00:00"
+}

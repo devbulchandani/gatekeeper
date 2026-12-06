@@ -1,0 +1,126 @@
+$ docker run --rm --name gk-970c896562e0 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-_evp97i5:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.066s
+--- stdout ---
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+____________________ test_progressbar_rate_per_minute_basic ____________________
+
+    @pytest.mark.tier1
+    def test_progressbar_rate_per_minute_basic():
+        with click.progressbar(range(10)) as bar:
+>           rate = bar.format_rate_per_minute()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'format_rate_per_minute'
+
+tests/test_gatekeeper.py:7: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+____________ test_progressbar_format_rate_per_minute_public_method _____________
+
+    @pytest.mark.tier2
+    def test_progressbar_format_rate_per_minute_public_method():
+        bar = click.progressbar(length=10)
+>       assert hasattr(bar, "format_rate_per_minute")
+E       AssertionError: assert False
+E        +  where False = hasattr(<click._termui_impl.ProgressBar object at 0xffffa9ede790>, 'format_rate_per_minute')
+
+tests/test_gatekeeper.py:14: AssertionError
+____ test_progressbar_format_rate_per_minute_calculations[avg_values0-0.0] _____
+
+avg_values = [], expected_rate_prefix = '0.0'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "avg_values,expected_rate_prefix",
+        [
+            ([], "0.0"),
+            ([0.0], "0.0"),
+            ([0.5], "120.0"),
+            ([1.0], "60.0"),
+        ],
+    )
+    def test_progressbar_format_rate_per_minute_calculations(avg_values, expected_rate_prefix):
+        bar = click.progressbar(length=10)
+        bar.avg = avg_values
+>       assert bar.format_rate_per_minute() == f"{expected_rate_prefix}/min"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_rate_per_minute'
+
+tests/test_gatekeeper.py:33: AttributeError
+____ test_progressbar_format_rate_per_minute_calculations[avg_values1-0.0] _____
+
+avg_values = [0.0], expected_rate_prefix = '0.0'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "avg_values,expected_rate_prefix",
+        [
+            ([], "0.0"),
+            ([0.0], "0.0"),
+            ([0.5], "120.0"),
+            ([1.0], "60.0"),
+        ],
+    )
+    def test_progressbar_format_rate_per_minute_calculations(avg_values, expected_rate_prefix):
+        bar = click.progressbar(length=10)
+        bar.avg = avg_values
+>       assert bar.format_rate_per_minute() == f"{expected_rate_prefix}/min"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_rate_per_minute'
+
+tests/test_gatekeeper.py:33: AttributeError
+___ test_progressbar_format_rate_per_minute_calculations[avg_values2-120.0] ____
+
+avg_values = [0.5], expected_rate_prefix = '120.0'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "avg_values,expected_rate_prefix",
+        [
+            ([], "0.0"),
+            ([0.0], "0.0"),
+            ([0.5], "120.0"),
+            ([1.0], "60.0"),
+        ],
+    )
+    def test_progressbar_format_rate_per_minute_calculations(avg_values, expected_rate_prefix):
+        bar = click.progressbar(length=10)
+        bar.avg = avg_values
+>       assert bar.format_rate_per_minute() == f"{expected_rate_prefix}/min"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_rate_per_minute'
+
+tests/test_gatekeeper.py:33: AttributeError
+____ test_progressbar_format_rate_per_minute_calculations[avg_values3-60.0] ____
+
+avg_values = [1.0], expected_rate_prefix = '60.0'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "avg_values,expected_rate_prefix",
+        [
+            ([], "0.0"),
+            ([0.0], "0.0"),
+            ([0.5], "120.0"),
+            ([1.0], "60.0"),
+        ],
+    )
+    def test_progressbar_format_rate_per_minute_calculations(avg_values, expected_rate_prefix):
+        bar = click.progressbar(length=10)
+        bar.avg = avg_values
+>       assert bar.format_rate_per_minute() == f"{expected_rate_prefix}/min"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_rate_per_minute'
+
+tests/test_gatekeeper.py:33: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_rate_per_minute_basic - Att...
+FAILED tests/test_gatekeeper.py::test_progressbar_format_rate_per_minute_public_method
+FAILED tests/test_gatekeeper.py::test_progressbar_format_rate_per_minute_calculations[avg_values0-0.0]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_rate_per_minute_calculations[avg_values1-0.0]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_rate_per_minute_calculations[avg_values2-120.0]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_rate_per_minute_calculations[avg_values3-60.0]
+6 failed in 0.03s
+
+--- stderr ---
+

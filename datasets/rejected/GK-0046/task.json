@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0046",
+  "seed": 5113,
+  "title": "Add a clear method to ProgressBar to reset completed intervals and position",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a method to ProgressBar to reset its progress counter and associated internal state back to zero.",
+    "tier2": "Implement a `clear()` method on the `ProgressBar` class in `src/click/_termui_impl.py` that resets the current position (`pos`), completed intervals (`_completed_intervals`), finished flag (`finished`), and eta states, allowing the progress bar to be restarted or reused.",
+    "tier3": "Add a public method `clear(self) -> None` to the `ProgressBar` class located in `src/click/_termui_impl.py`. When called, this method must set `self.pos = 0`, `self._completed_intervals = 0`, `self.finished = False`, `self.eta_known = False`, `self.current_item = None`, reset `self.start` and `self.last_eta` to the current time via `time.time()`, and clear `self.avg` to an empty list `[]`. It must also reset `self._last_line = None`. The method must return `None` and have no parameters other than `self`."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:43:18+00:00"
+}

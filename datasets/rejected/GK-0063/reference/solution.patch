@@ -1,0 +1,29 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index fadae94..bb103ff 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -68,6 +68,7 @@ class ProgressBar(t.Generic[V]):
+         show_percent: bool | None = None,
+         show_pos: bool = False,
+         item_show_func: t.Callable[[V | None], str | None] | None = None,
++        eta_format_func: t.Callable[[float], str] | None = None,
+         label: str | None = None,
+         file: t.TextIO | None = None,
+         color: bool | None = None,
+@@ -83,6 +84,7 @@ class ProgressBar(t.Generic[V]):
+         self.show_percent = show_percent
+         self.show_pos = show_pos
+         self.item_show_func = item_show_func
++        self.eta_format_func = eta_format_func
+         self.label: str = label or ""
+ 
+         if file is None:
+@@ -179,6 +181,8 @@ class ProgressBar(t.Generic[V]):
+ 
+     def format_eta(self) -> str:
+         if self.eta_known:
++            if self.eta_format_func is not None:
++                return self.eta_format_func(self.eta)
+             t = int(self.eta)
+             seconds = t % 60
+             t //= 60

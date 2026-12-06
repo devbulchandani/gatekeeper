@@ -1,0 +1,120 @@
+$ docker run --rm --name gk-e22c63dac057 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-qpi2y340:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.894s
+--- stdout ---
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+___________________ test_progressbar_format_remaining_basic ____________________
+
+    @pytest.mark.tier1
+    def test_progressbar_format_remaining_basic():
+        bar = click.progressbar(range(10), length=10)
+>       assert hasattr(bar, "format_remaining")
+E       AssertionError: assert False
+E        +  where False = hasattr(<click._termui_impl.ProgressBar object at 0xffff9440f5d0>, 'format_remaining')
+
+tests/test_gatekeeper.py:7: AssertionError
+___________________ test_progressbar_format_remaining_states ___________________
+
+    @pytest.mark.tier2
+    def test_progressbar_format_remaining_states():
+        bar = click.progressbar(range(10), length=10)
+        # When eta_known is False or finished is True, should return empty string
+        bar.eta_known = False
+        bar.finished = False
+>       assert bar.format_remaining() == ""
+               ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_remaining'
+
+tests/test_gatekeeper.py:17: AttributeError
+________ test_progressbar_format_remaining_edge_cases[False-False-True] ________
+
+eta_known = False, finished = False, expected_empty = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "eta_known, finished, expected_empty",
+        [
+            (False, False, True),
+            (False, True, True),
+            (True, True, True),
+        ],
+    )
+    def test_progressbar_format_remaining_edge_cases(eta_known, finished, expected_empty):
+        bar = click.progressbar(range(10), length=10)
+        bar.eta_known = eta_known
+        bar.finished = finished
+>       res = bar.format_remaining()
+              ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_remaining'
+
+tests/test_gatekeeper.py:36: AttributeError
+________ test_progressbar_format_remaining_edge_cases[False-True-True] _________
+
+eta_known = False, finished = True, expected_empty = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "eta_known, finished, expected_empty",
+        [
+            (False, False, True),
+            (False, True, True),
+            (True, True, True),
+        ],
+    )
+    def test_progressbar_format_remaining_edge_cases(eta_known, finished, expected_empty):
+        bar = click.progressbar(range(10), length=10)
+        bar.eta_known = eta_known
+        bar.finished = finished
+>       res = bar.format_remaining()
+              ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_remaining'
+
+tests/test_gatekeeper.py:36: AttributeError
+_________ test_progressbar_format_remaining_edge_cases[True-True-True] _________
+
+eta_known = True, finished = True, expected_empty = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "eta_known, finished, expected_empty",
+        [
+            (False, False, True),
+            (False, True, True),
+            (True, True, True),
+        ],
+    )
+    def test_progressbar_format_remaining_edge_cases(eta_known, finished, expected_empty):
+        bar = click.progressbar(range(10), length=10)
+        bar.eta_known = eta_known
+        bar.finished = finished
+>       res = bar.format_remaining()
+              ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_remaining'
+
+tests/test_gatekeeper.py:36: AttributeError
+___________________ test_progressbar_format_remaining_active ___________________
+
+    @pytest.mark.tier3
+    def test_progressbar_format_remaining_active():
+        bar = click.progressbar(range(10), length=10)
+        bar.eta_known = True
+        bar.finished = False
+        # Artificially set avg and pos to simulate known ETA
+        bar.avg = [1.0]
+        bar.pos = 5
+>       res = bar.format_remaining()
+              ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_remaining'
+
+tests/test_gatekeeper.py:48: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_remaining_basic - As...
+FAILED tests/test_gatekeeper.py::test_progressbar_format_remaining_states - A...
+FAILED tests/test_gatekeeper.py::test_progressbar_format_remaining_edge_cases[False-False-True]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_remaining_edge_cases[False-True-True]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_remaining_edge_cases[True-True-True]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_remaining_active - A...
+6 failed in 0.03s
+
+--- stderr ---
+

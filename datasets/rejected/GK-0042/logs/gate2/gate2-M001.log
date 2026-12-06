@@ -1,0 +1,23 @@
+$ docker run --rm --name gk-2c4ebb118110 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0042-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-g6wuzq_5:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.733s
+--- stdout ---
+..F..                                                                    [100%]
+=================================== FAILURES ===================================
+________________________ test_is_finished_after_finish _________________________
+
+    @pytest.mark.tier2
+    def test_is_finished_after_finish():
+        bar = click.progressbar(range(5))
+        bar.finish()
+>       assert bar.is_finished() is True
+E       assert False is True
+E        +  where False = is_finished()
+E        +    where is_finished = <click._termui_impl.ProgressBar object at 0xffffbc867d50>.is_finished
+
+tests/test_gatekeeper.py:18: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_is_finished_after_finish - assert False...
+1 failed, 4 passed in 0.02s
+
+--- stderr ---
+

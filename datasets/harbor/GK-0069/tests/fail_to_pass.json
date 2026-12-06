@@ -1,0 +1,7 @@
+[
+  "tests/test_gatekeeper.py::test_filter_completion_items_basic",
+  "tests/test_gatekeeper.py::test_shell_complete_subclasses_accept_filter[BashComplete]",
+  "tests/test_gatekeeper.py::test_shell_complete_subclasses_accept_filter[ZshComplete]",
+  "tests/test_gatekeeper.py::test_shell_complete_subclasses_accept_filter[FishComplete]",
+  "tests/test_gatekeeper.py::test_shell_complete_constructor_and_default_behavior"
+]

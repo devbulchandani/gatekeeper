@@ -1,0 +1,11 @@
+audit GK-0059 started 2026-12-06T09:55:36+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 passed
+running gate2 (diff-scoped mutation testing)
+gate2 passed (score=100.0% 4/4)
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+running gate4 (prompt/test alignment)
+gate4 failed
+decision: rejected (17.5s)
+ - gate4_alignment failed: alignment judge found 2 issue(s): Check #4: No test may assert private attributes or internal helper functions. '_completed_intervals' is a private attribute not mentioned in Tier 2 specification (it only appears in Tier 3).; Check #5: A test must not enforce a requirement that appears only in a higher tier. Checking 'current_item' is part of Tier 3 specification, but this test is marked as tier2.

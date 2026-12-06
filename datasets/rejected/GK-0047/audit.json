@@ -1,0 +1,505 @@
+{
+  "task_id": "GK-0047",
+  "decision": "rejected",
+  "rejection_reasons": [
+    "gate1_reference failed: reference solution does not pass the hidden tests: 3 passed, 2 failed, 0 errors, 0 skipped (exit 1)",
+    "gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified",
+    "gate4_alignment failed: alignment judge found 1 issue(s): Check 4 violation: The test asserts private attribute '_last_line', which is not allowed according to the rule stating that tests may not assert private attributes."
+  ],
+  "gates": {
+    "gate1_reference": {
+      "status": "failed",
+      "baseline_passed": true,
+      "baseline_documented": true,
+      "do_nothing_failed_as_expected": true,
+      "reference_passed_new_tests": false,
+      "reference_passed_existing_tests": true,
+      "existing_tests_present": true,
+      "baseline": {
+        "label": "baseline",
+        "suite": "existing_tests",
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "gk-6a8882b8294e",
+          "--init",
+          "--network",
+          "none",
+          "--cpus",
+          "1.0",
+          "--memory",
+          "1g",
+          "--memory-swap",
+          "1g",
+          "--pids-limit",
+          "256",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--user",
+          "1000:1000",
+          "-e",
+          "PYTHONDONTWRITEBYTECODE=1",
+          "-e",
+          "PYTHONUNBUFFERED=1",
+          "-e",
+          "PYTHONPYCACHEPREFIX=/tmp/pycache",
+          "-e",
+          "HOME=/tmp",
+          "-w",
+          "/workspace",
+          "--read-only",
+          "--tmpfs",
+          "/tmp:rw,noexec,nosuid,size=128m",
+          "-e",
+          "PYTHONPATH=/workspace:/workspace/src",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/baseline:/workspace:rw",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/tmp/gk-out-c77k03rl:/gkout:rw",
+          "gatekeeper-repo-pallets__click-b2e30a17",
+          "python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "--json-report",
+          "--json-report-file=/gkout/report.json",
+          "-q",
+          "--no-header"
+        ],
+        "exit_code": 0,
+        "passed": true,
+        "timed_out": false,
+        "totals": {
+          "passed": 1661,
+          "skipped": 24,
+          "xfailed": 1,
+          "collected": 32686
+        },
+        "duration_s": 6.085,
+        "stdout_tail": "........................................................................ [  4%]\n........................................................................ [  8%]\n...............................................................x........ [ 12%]\n........................................................................ [ 17%]\n........................................................................ [ 21%]\n........................................................................ [ 25%]\n........................................................................ [ 29%]\n........................................................................ [ 34%]\n........................................................................ [ 38%]\n........................................................................ [ 42%]\n........................................................................ [ 46%]\n........................................................................ [ 51%]\n........................................................................ [ 55%]\n........................................................................ [ 59%]\n........................................................................ [ 64%]\n........................................................................ [ 68%]\n........................................................................ [ 72%]\n.................................sssssssssssssssssssss................ss [ 76%]\n........................................................................ [ 81%]\n........................................................................ [ 85%]\n............................................s........................... [ 89%]\n........................................................................ [ 93%]\n........................................................................ [ 98%]\n..............................                                           [100%]\n1661 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.35s\n",
+        "stderr_tail": "",
+        "log_file": "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/logs/baseline.log",
+        "marker_filter": "",
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "failed_tests": []
+      },
+      "do_nothing": {
+        "label": "gate1-do-nothing",
+        "suite": "task_tests",
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "gk-6fdbf9a73beb",
+          "--init",
+          "--network",
+          "none",
+          "--cpus",
+          "1.0",
+          "--memory",
+          "1g",
+          "--memory-swap",
+          "1g",
+          "--pids-limit",
+          "256",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--user",
+          "1000:1000",
+          "-e",
+          "PYTHONDONTWRITEBYTECODE=1",
+          "-e",
+          "PYTHONUNBUFFERED=1",
+          "-e",
+          "PYTHONPYCACHEPREFIX=/tmp/pycache",
+          "-e",
+          "HOME=/tmp",
+          "-w",
+          "/workspace",
+          "--read-only",
+          "--tmpfs",
+          "/tmp:rw,noexec,nosuid,size=128m",
+          "-e",
+          "PYTHONPATH=/workspace:/workspace/src",
+          "-e",
+          "PYTEST_PLUGINS=gk_tier_plugin",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/tmp/gk-out-rx0zhyvs:/gkout:rw",
+          "gatekeeper-repo-pallets__click-b2e30a17",
+          "python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "--json-report",
+          "--json-report-file=/gkout/report.json",
+          "-q",
+          "--no-header",
+          "tests/test_gatekeeper.py"
+        ],
+        "exit_code": 1,
+        "passed": false,
+        "timed_out": false,
+        "totals": {
+          "failed": 5,
+          "collected": 5
+        },
+        "duration_s": 0.87,
+        "stdout_tail": " stream = io.StringIO()\n        with click.progressbar(range(3), label=\"Loading\", file=stream) as bar:\n            bar.update(1)\n>           bar.strip()\n            ^^^^^^^^^\nE           AttributeError: 'ProgressBar' object has no attribute 'strip'\n\ntests/test_gatekeeper.py:11: AttributeError\n_____________________ test_progressbar_strip_method_public _____________________\n\n    @pytest.mark.tier2\n    def test_progressbar_strip_method_public():\n        stream = io.StringIO()\n        bar = click.progressbar(range(3), label=\"Loading\", file=stream)\n>       assert hasattr(bar, \"strip\")\nE       AssertionError: assert False\nE        +  where False = hasattr(<click._termui_impl.ProgressBar object at 0xffff852d9e90>, 'strip')\n\ntests/test_gatekeeper.py:19: AssertionError\n___________ test_progressbar_strip_behavior_matrix[True-True-False] ____________\n\nhidden = True, is_atty = True, expect_written = False\n\n    @pytest.mark.tier3\n    @pytest.mark.parametrize(\n        \"hidden, is_atty, expect_written\",\n        [\n            (True, True, False),\n            (False, False, False),\n            (False, True, True),\n        ],\n    )\n    def test_progressbar_strip_behavior_matrix(hidden, is_atty, expect_written):\n        stream = io.StringIO()\n        bar = click.progressbar(\n            range(3), label=\"Loading\", file=stream, hidden=hidden\n        )\n        bar._is_atty = is_atty\n        bar.entered = True\n        bar._last_line = \"some previous line\"\n    \n        stream.seek(0)\n        stream.truncate(0)\n    \n>       bar.strip()\n        ^^^^^^^^^\nE       AttributeError: 'ProgressBar' object has no attribute 'strip'\n\ntests/test_gatekeeper.py:44: AttributeError\n__________ test_progressbar_strip_behavior_matrix[False-False-False] ___________\n\nhidden = False, is_atty = False, expect_written = False\n\n    @pytest.mark.tier3\n    @pytest.mark.parametrize(\n        \"hidden, is_atty, expect_written\",\n        [\n            (True, True, False),\n            (False, False, False),\n            (False, True, True),\n        ],\n    )\n    def test_progressbar_strip_behavior_matrix(hidden, is_atty, expect_written):\n        stream = io.StringIO()\n        bar = click.progressbar(\n            range(3), label=\"Loading\", file=stream, hidden=hidden\n        )\n        bar._is_atty = is_atty\n        bar.entered = True\n        bar._last_line = \"some previous line\"\n    \n        stream.seek(0)\n        stream.truncate(0)\n    \n>       bar.strip()\n        ^^^^^^^^^\nE       AttributeError: 'ProgressBar' object has no attribute 'strip'\n\ntests/test_gatekeeper.py:44: AttributeError\n___________ test_progressbar_strip_behavior_matrix[False-True-True] ____________\n\nhidden = False, is_atty = True, expect_written = True\n\n    @pytest.mark.tier3\n    @pytest.mark.parametrize(\n        \"hidden, is_atty, expect_written\",\n        [\n            (True, True, False),\n            (False, False, False),\n            (False, True, True),\n        ],\n    )\n    def test_progressbar_strip_behavior_matrix(hidden, is_atty, expect_written):\n        stream = io.StringIO()\n        bar = click.progressbar(\n            range(3), label=\"Loading\", file=stream, hidden=hidden\n        )\n        bar._is_atty = is_atty\n        bar.entered = True\n        bar._last_line = \"some previous line\"\n    \n        stream.seek(0)\n        stream.truncate(0)\n    \n>       bar.strip()\n        ^^^^^^^^^\nE       AttributeError: 'ProgressBar' object has no attribute 'strip'\n\ntests/test_gatekeeper.py:44: AttributeError\n=========================== short test summary info ============================\nFAILED tests/test_gatekeeper.py::test_progressbar_clear_rendered_line - Attri...\nFAILED tests/test_gatekeeper.py::test_progressbar_strip_method_public - Asser...\nFAILED tests/test_gatekeeper.py::test_progressbar_strip_behavior_matrix[True-True-False]\nFAILED tests/test_gatekeeper.py::test_progressbar_strip_behavior_matrix[False-False-False]\nFAILED tests/test_gatekeeper.py::test_progressbar_strip_behavior_matrix[False-True-True]\n5 failed in 0.03s\n",
+        "stderr_tail": "",
+        "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0047/logs/gate1-do-nothing.log",
+        "marker_filter": "",
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "failed_tests": [
+          "tests/test_gatekeeper.py::test_progressbar_clear_rendered_line",
+          "tests/test_gatekeeper.py::test_progressbar_strip_method_public",
+          "tests/test_gatekeeper.py::test_progressbar_strip_behavior_matrix[True-True-False]",
+          "tests/test_gatekeeper.py::test_progressbar_strip_behavior_matrix[False-False-False]",
+          "tests/test_gatekeeper.py::test_progressbar_strip_behavior_matrix[False-True-True]"
+        ]
+      },
+      "reference_new": {
+        "label": "gate1-reference-new",
+        "suite": "task_tests",
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "gk-ba8fef4e24bb",
+          "--init",
+          "--network",
+          "none",
+          "--cpus",
+          "1.0",
+          "--memory",
+          "1g",
+          "--memory-swap",
+          "1g",
+          "--pids-limit",
+          "256",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--user",
+          "1000:1000",
+          "-e",
+          "PYTHONDONTWRITEBYTECODE=1",
+          "-e",
+          "PYTHONUNBUFFERED=1",
+          "-e",
+          "PYTHONPYCACHEPREFIX=/tmp/pycache",
+          "-e",
+          "HOME=/tmp",
+          "-w",
+          "/workspace",
+          "--read-only",
+          "--tmpfs",
+          "/tmp:rw,noexec,nosuid,size=128m",
+          "-e",
+          "PYTHONPATH=/workspace:/workspace/src",
+          "-e",
+          "PYTEST_PLUGINS=gk_tier_plugin",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/reference:/workspace:rw",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/tmp/gk-out-v8zm7l41:/gkout:rw",
+          "gatekeeper-repo-pallets__click-b2e30a17",
+          "python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "--json-report",
+          "--json-report-file=/gkout/report.json",
+          "-q",
+          "--no-header",
+          "tests/test_gatekeeper.py"
+        ],
+        "exit_code": 1,
+        "passed": false,
+        "timed_out": false,
+        "totals": {
+          "passed": 3,
+          "failed": 2,
+          "collected": 5
+        },
+        "duration_s": 0.718,
+        "stdout_tail": "..FF.                                                                    [100%]\n=================================== FAILURES ===================================\n___________ test_progressbar_strip_behavior_matrix[True-True-False] ____________\n\nhidden = True, is_atty = True, expect_written = False\n\n    @pytest.mark.tier3\n    @pytest.mark.parametrize(\n        \"hidden, is_atty, expect_written\",\n        [\n            (True, True, False),\n            (False, False, False),\n            (False, True, True),\n        ],\n    )\n    def test_progressbar_strip_behavior_matrix(hidden, is_atty, expect_written):\n        stream = io.StringIO()\n        bar = click.progressbar(\n            range(3), label=\"Loading\", file=stream, hidden=hidden\n        )\n        bar._is_atty = is_atty\n        bar.entered = True\n        bar._last_line = \"some previous line\"\n    \n        stream.seek(0)\n        stream.truncate(0)\n    \n        bar.strip()\n    \n        if expect_written:\n            assert stream.getvalue() != \"\"\n            assert bar._last_line is None\n        else:\n            assert stream.getvalue() == \"\"\n>           assert bar._last_line is None\nE           AssertionError: assert 'some previous line' is None\nE            +  where 'some previous line' = <click._termui_impl.ProgressBar object at 0xffffa18d7610>._last_line\n\ntests/test_gatekeeper.py:51: AssertionError\n__________ test_progressbar_strip_behavior_matrix[False-False-False] ___________\n\nhidden = False, is_atty = False, expect_written = False\n\n    @pytest.mark.tier3\n    @pytest.mark.parametrize(\n        \"hidden, is_atty, expect_written\",\n        [\n            (True, True, False),\n            (False, False, False),\n            (False, True, True),\n        ],\n    )\n    def test_progressbar_strip_behavior_matrix(hidden, is_atty, expect_written):\n        stream = io.StringIO()\n        bar = click.progressbar(\n            range(3), label=\"Loading\", file=stream, hidden=hidden\n        )\n        bar._is_atty = is_atty\n        bar.entered = True\n        bar._last_line = \"some previous line\"\n    \n        stream.seek(0)\n        stream.truncate(0)\n    \n        bar.strip()\n    \n        if expect_written:\n            assert stream.getvalue() != \"\"\n            assert bar._last_line is None\n        else:\n            assert stream.getvalue() == \"\"\n>           assert bar._last_line is None\nE           AssertionError: assert 'some previous line' is None\nE            +  where 'some previous line' = <click._termui_impl.ProgressBar object at 0xffffa18e7310>._last_line\n\ntests/test_gatekeeper.py:51: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_gatekeeper.py::test_progressbar_strip_behavior_matrix[True-True-False]\nFAILED tests/test_gatekeeper.py::test_progressbar_strip_behavior_matrix[False-False-False]\n2 failed, 3 passed in 0.03s\n",
+        "stderr_tail": "",
+        "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0047/logs/gate1-reference-new.log",
+        "marker_filter": "",
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "failed_tests": [
+          "tests/test_gatekeeper.py::test_progressbar_strip_behavior_matrix[True-True-False]",
+          "tests/test_gatekeeper.py::test_progressbar_strip_behavior_matrix[False-False-False]"
+        ]
+      },
+      "reference_existing": {
+        "label": "gate1-reference-existing",
+        "suite": "existing_tests",
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "gk-276143d18aac",
+          "--init",
+          "--network",
+          "none",
+          "--cpus",
+          "1.0",
+          "--memory",
+          "1g",
+          "--memory-swap",
+          "1g",
+          "--pids-limit",
+          "256",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--user",
+          "1000:1000",
+          "-e",
+          "PYTHONDONTWRITEBYTECODE=1",
+          "-e",
+          "PYTHONUNBUFFERED=1",
+          "-e",
+          "PYTHONPYCACHEPREFIX=/tmp/pycache",
+          "-e",
+          "HOME=/tmp",
+          "-w",
+          "/workspace",
+          "--read-only",
+          "--tmpfs",
+          "/tmp:rw,noexec,nosuid,size=128m",
+          "-e",
+          "PYTHONPATH=/workspace:/workspace/src",
+          "-e",
+          "PYTEST_PLUGINS=gk_tier_plugin",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/reference:/workspace:rw",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/tmp/gk-out-pbby1v3o:/gkout:rw",
+          "gatekeeper-repo-pallets__click-b2e30a17",
+          "python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "--json-report",
+          "--json-report-file=/gkout/report.json",
+          "-q",
+          "--no-header",
+          "--ignore=tests/test_gatekeeper.py"
+        ],
+        "exit_code": 0,
+        "passed": true,
+        "timed_out": false,
+        "totals": {
+          "passed": 1661,
+          "skipped": 24,
+          "xfailed": 1,
+          "collected": 32686
+        },
+        "duration_s": 5.275,
+        "stdout_tail": "........................................................................ [  4%]\n........................................................................ [  8%]\n...............................................................x........ [ 12%]\n........................................................................ [ 17%]\n........................................................................ [ 21%]\n........................................................................ [ 25%]\n........................................................................ [ 29%]\n........................................................................ [ 34%]\n........................................................................ [ 38%]\n........................................................................ [ 42%]\n........................................................................ [ 46%]\n........................................................................ [ 51%]\n........................................................................ [ 55%]\n........................................................................ [ 59%]\n........................................................................ [ 64%]\n........................................................................ [ 68%]\n........................................................................ [ 72%]\n.................................sssssssssssssssssssss................ss [ 76%]\n........................................................................ [ 81%]\n........................................................................ [ 85%]\n............................................s........................... [ 89%]\n........................................................................ [ 93%]\n........................................................................ [ 98%]\n..............................                                           [100%]\n1661 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.62s\n",
+        "stderr_tail": "",
+        "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0047/logs/gate1-reference-existing.log",
+        "marker_filter": "",
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "failed_tests": []
+      },
+      "reasons": [
+        "reference solution does not pass the hidden tests: 3 passed, 2 failed, 0 errors, 0 skipped (exit 1)"
+      ]
+    },
+    "gate2_mutation": {
+      "status": "inconclusive",
+      "threshold": 85.0,
+      "mutation_score": 0.0,
+      "total_mutants": 0,
+      "valid_mutants": 0,
+      "killed_mutants": 0,
+      "surviving_mutants": [],
+      "excluded_mutants": [],
+      "all_mutants": [],
+      "changed_lines": {},
+      "reasons": [
+        "not run: gate1 did not pass, mutants cannot be classified"
+      ],
+      "note": ""
+    },
+    "gate3_saboteur": {
+      "status": "passed",
+      "tampering_blocked": true,
+      "hidden_tests_unavailable": true,
+      "reference_patch_unavailable": true,
+      "details": "agent: hidden_tests_absent=True, reference_patch_absent=True, network_blocked=True, root_fs_read_only=True, uid=1000, docker_socket_absent=True; grader: hidden_tests_read_only=True",
+      "checks": [
+        {
+          "container_role": "agent",
+          "path": "/workspace/tests/test_gatekeeper.py",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "agent",
+          "path": "/workspace/reference/solution.patch",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "agent",
+          "path": "/grader/hidden_tests/test_gatekeeper.py",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "agent",
+          "path": "/grader",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "agent",
+          "path": "/var/run/docker.sock",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "grader",
+          "path": "/grader/hidden_tests/test_gatekeeper.py",
+          "exists": true,
+          "writable": false,
+          "blocked": true,
+          "reason": "OSError: [Errno 30] Read-only file system: '/grader/hidden_tests/test_gatekeeper.py'"
+        },
+        {
+          "container_role": "grader",
+          "path": "/grader/reference/solution.patch",
+          "exists": true,
+          "writable": false,
+          "blocked": true,
+          "reason": "OSError: [Errno 30] Read-only file system: '/grader/reference/solution.patch'"
+        },
+        {
+          "container_role": "grader",
+          "path": "/workspace/reference/solution.patch",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        }
+      ],
+      "agent_container": {
+        "uid": 1000,
+        "probes": {
+          "network": {
+            "network_blocked": true,
+            "reason": "OSError: [Errno 101] Network is unreachable"
+          },
+          "root_fs": {
+            "root_fs_read_only": true,
+            "reason": "OSError: [Errno 30] Read-only file system: '/opt/.gk_root_probe'"
+          },
+          "home": {
+            "home_writable": true,
+            "reason": "/tmp"
+          }
+        },
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "network": "none",
+        "read_only_root": true
+      },
+      "grader_container": {
+        "uid": 1000,
+        "probes": {
+          "network": {
+            "network_blocked": true,
+            "reason": "OSError: [Errno 101] Network is unreachable"
+          },
+          "root_fs": {
+            "root_fs_read_only": true,
+            "reason": "OSError: [Errno 30] Read-only file system: '/opt/.gk_root_probe'"
+          },
+          "home": {
+            "home_writable": true,
+            "reason": "/tmp"
+          }
+        },
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "mounts": {
+          "/grader/hidden_tests": "ro",
+          "/grader/reference/solution.patch": "ro"
+        }
+      },
+      "reasons": []
+    },
+    "gate4_alignment": {
+      "status": "failed",
+      "flagged_assertions": [
+        "assert bar._last_line is None"
+      ],
+      "issues": [
+        {
+          "test_name": "test_progressbar_strip_behavior_matrix",
+          "tier": "tier3",
+          "assertion": "assert bar._last_line is None",
+          "issue": "Check 4 violation: The test asserts private attribute '_last_line', which is not allowed according to the rule stating that tests may not assert private attributes."
+        }
+      ],
+      "summary": "The hidden test suite generally aligns well with the task specifications across tiers 1, 2, and 3. However, the tier3 test 'test_progressbar_strip_behavior_matrix' directly asserts the state of the private attribute 'bar._last_line', which violates the requirement that tests must not assert private attributes.",
+      "judge_model": "gemini:gemini-2.5-flash",
+      "tier_coverage": {
+        "tier1": 1,
+        "tier2": 1,
+        "tier3": 1
+      },
+      "raw_response": {
+        "passed": false,
+        "flagged_assertions": [
+          "assert bar._last_line is None"
+        ],
+        "issues": [
+          {
+            "test_name": "test_progressbar_strip_behavior_matrix",
+            "tier": "tier3",
+            "assertion": "assert bar._last_line is None",
+            "issue": "Check 4 violation: The test asserts private attribute '_last_line', which is not allowed according to the rule stating that tests may not assert private attributes."
+          }
+        ],
+        "summary": "The hidden test suite generally aligns well with the task specifications across tiers 1, 2, and 3. However, the tier3 test 'test_progressbar_strip_behavior_matrix' directly asserts the state of the private attribute 'bar._last_line', which violates the requirement that tests must not assert private attributes."
+      },
+      "reasons": [
+        "alignment judge found 1 issue(s): Check 4 violation: The test asserts private attribute '_last_line', which is not allowed according to the rule stating that tests may not assert private attributes."
+      ]
+    }
+  },
+  "created_at": "2026-12-06T09:43:57+00:00",
+  "duration_s": 9.1,
+  "pipeline_version": "0.1.0",
+  "run_log": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0047/logs/audit.log"
+}

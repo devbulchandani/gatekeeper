@@ -1,0 +1,60 @@
+{
+  "task_id": "GK-0063",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "seed": 6092,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T10:01:57+00:00",
+  "generator_model": "gemini:gemini-3.1-flash-lite-preview",
+  "test_generator_model": "gemini:gemini-3.1-flash-lite-preview",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-pallets__click-b2e30a17",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-3.1-flash-lite-preview",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 18675,
+        "completion_tokens": 431
+      },
+      "latency_s": 2.755,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 9519,
+        "completion_tokens": 452
+      },
+      "attempts": 1
+    },
+    "tests": {
+      "model": "gemini-3.1-flash-lite-preview",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 10163,
+        "completion_tokens": 779
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 125.7s",
+    "acceptance criteria: [\"The ProgressBar constructor accepts a new optional keyword argument 'eta_format_func'.\", \"If 'eta_format_func' is not provided, the progress bar continues to use the default internal ETA formatting.\", \"If 'eta_format_func' is provided, 'format_eta()' returns the result of calling that function with the current ETA value.\", \"The custom formatter is only invoked when 'eta_known' is True.\", \"The default behavior remains unchanged when 'eta_format_func' is omitted.\"]",
+    "reference notes: src/click/_termui_impl.py: Add eta_format_func parameter to ProgressBar constructor, store as self.eta_format_func, and use it in format_eta when eta_known is True. (edit protocol) | src/click/_termui_impl.py review skipped: attempt 1: edit 1: find text does not occur in the file (first line: '    def format_eta(self) -> str:'); attempt 2: edits produced no change; attempt 3: edit 1: find text does not occur in the file (first line: '        item_show_func: t.Callable[[V | None]",
+    "test notes: The tests verify the addition of the 'eta_format_func' parameter to the ProgressBar constructor, its storage as an instance attribute, and the conditional logic within 'format_eta' as specified in the tiers. Tier 1 covers the basic API addition, Tier 2 covers the functional override, and Tier 3 covers the default state, boundary conditions (eta_known), and the requirement that the formatter is only invoked when eta is known."
+  ]
+}

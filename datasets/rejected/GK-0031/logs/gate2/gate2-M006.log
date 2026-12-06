@@ -1,0 +1,41 @@
+$ docker run --rm --name gk-68536043c0ae --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0031-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-9ma9dqsm:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.7s
+--- stdout ---
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+_____ test_cli_runner_invoke_strip_progress_parameter_behavior[True-False] _____
+
+strip_progress = True, has_carriage_return = False
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "strip_progress,has_carriage_return",
+        [
+            (False, True),
+            (True, False),
+        ],
+    )
+    def test_cli_runner_invoke_strip_progress_parameter_behavior(strip_progress, has_carriage_return):
+        runner = CliRunner()
+        @click.command()
+        def cli():
+            click.echo("step 1\rstep 2", nl=False)
+    
+        result = runner.invoke(cli, strip_progress=strip_progress)
+        assert result.exit_code == 0
+        if has_carriage_return:
+            assert "\r" in result.output_bytes.decode("utf-8") or "\r" in result.stdout_bytes.decode("utf-8")
+        else:
+            assert "\r" not in result.output_bytes.decode("utf-8")
+            assert "\r" not in result.stdout_bytes.decode("utf-8")
+>           assert "\r" not in result.stderr_bytes.decode("utf-8")
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'NoneType' object has no attribute 'decode'
+
+tests/test_gatekeeper.py:50: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_cli_runner_invoke_strip_progress_parameter_behavior[True-False]
+1 failed, 3 passed in 0.02s
+
+--- stderr ---
+

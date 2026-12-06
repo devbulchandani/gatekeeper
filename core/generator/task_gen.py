@@ -74,16 +74,29 @@ rationale.
 """
 
 
+def filter_covered_candidates(candidates: list[str], covered: list[str] | None) -> list[str]:
+    """Prefer modules that do not already host a task, so variation is behavioural, not cosmetic.
+
+    Falls back to the full list when filtering would starve the generator (fewer than two files left).
+    """
+    used = {path for path in (covered or []) if path}
+    if not used:
+        return candidates
+    remaining = [path for path in candidates if path not in used]
+    return remaining if remaining else candidates
+
+
 def generate_task(
     client: LLMClient,
     workspace: RepoWorkspace,
     *,
     seed: int | None = None,
     avoid_titles: list[str] | None = None,
+    avoid_files: list[str] | None = None,
 ) -> GenResult[TaskDraft]:
     analysis = workspace.analysis
     root = workspace.prepared_dir
-    candidates = candidate_files(analysis)
+    candidates = filter_covered_candidates(candidate_files(analysis), avoid_files)
     if not candidates:
         raise GenerationError("repository exposes no candidate source files for task generation")
 
@@ -92,6 +105,14 @@ def generate_task(
         imports=import_hints(analysis, root),
         files=file_block(root, candidates),
     )
+    covered = sorted({path for path in (avoid_files or []) if path})
+    if covered:
+        prompt += (
+            "\n=== MODULES THAT ALREADY HOST A TASK (choose a different area) ===\n"
+            + "\n".join(f"- {path}" for path in covered)
+            + "\nPrefer a module that is not listed: variation means a different behaviour in a "
+            "different part of the library, not a renamed version of an existing task.\n"
+        )
     avoid = [title for title in (avoid_titles or []) if title.strip()]
     if avoid:
         prompt += (

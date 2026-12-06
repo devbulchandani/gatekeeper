@@ -1,0 +1,48 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 19fae4a..370e364 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -356,6 +356,7 @@ class CliRunner:
+     echo_stdin: bool
+     catch_exceptions: bool
+     capture: CaptureMode
++    terminal_width: int | None
+ 
+     def __init__(
+         self,
+@@ -364,6 +365,7 @@ class CliRunner:
+         echo_stdin: bool = False,
+         catch_exceptions: bool = True,
+         capture: CaptureMode = "sys",
++        terminal_width: int | None = None,
+     ) -> None:
+         if capture not in {"sys", "fd"}:
+             raise ValueError(
+@@ -373,11 +375,16 @@ class CliRunner:
+             raise ValueError(
+                 f"capture={capture!r} is not supported on Windows. Use 'sys'."
+             )
++        if terminal_width is not None and (not isinstance(terminal_width, int) or terminal_width <= 0):
++            raise ValueError(
++                f"terminal_width={terminal_width!r} must be a positive integer."
++            )
+         self.charset = charset
+         self.env = env or {}
+         self.echo_stdin = echo_stdin
+         self.catch_exceptions = catch_exceptions
+         self.capture = capture
++        self.terminal_width = terminal_width
+ 
+     def get_default_prog_name(self, cli: Command) -> str:
+         """Given a command object it will return the default program name
+@@ -436,7 +443,9 @@ class CliRunner:
+         old_stdout = sys.stdout
+         old_stderr = sys.stderr
+         old_forced_width = formatting.FORCED_WIDTH
+-        formatting.FORCED_WIDTH = 80
++        formatting.FORCED_WIDTH = (
++            self.terminal_width if self.terminal_width is not None else 80
++        )
+ 
+         env = self.make_env(env)
+ 

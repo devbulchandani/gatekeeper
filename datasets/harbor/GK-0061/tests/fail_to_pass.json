@@ -1,0 +1,5 @@
+[
+  "tests/test_gatekeeper.py::test_progressbar_format_rate_exists_tier1",
+  "tests/test_gatekeeper.py::test_progressbar_format_rate_empty_or_string_tier2",
+  "tests/test_gatekeeper.py::test_progressbar_format_rate_boundaries_and_formatting_tier3"
+]

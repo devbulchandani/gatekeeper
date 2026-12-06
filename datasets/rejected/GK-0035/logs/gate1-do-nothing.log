@@ -1,0 +1,260 @@
+$ docker run --rm --name gk-656ac24305cf --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-heh_kljr:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.898s
+--- stdout ---
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+____________ test_progressbar_format_completion_percentage_exposed _____________
+
+    @pytest.mark.tier1
+    def test_progressbar_format_completion_percentage_exposed():
+        with ProgressBar(range(10)) as bar:
+>           assert hasattr(bar, "format_percent")
+E           AssertionError: assert False
+E            +  where False = hasattr(<click._termui_impl.ProgressBar object at 0xffff9c10ef10>, 'format_percent')
+
+tests/test_gatekeeper.py:8: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+_________________ test_format_percent_matches_state_and_rules __________________
+
+    @pytest.mark.tier2
+    def test_format_percent_matches_state_and_rules():
+        with ProgressBar(range(10)) as bar:
+>           assert bar.format_percent() == "  0%"
+                   ^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'format_percent'
+
+tests/test_gatekeeper.py:15: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+_______ test_format_percent_boundaries_and_exact_values[0-10-False-  0%] _______
+
+pos = 0, length = 10, finished = False, expected = '  0%'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "pos, length, finished, expected",
+        [
+            (0, 10, False, "  0%"),
+            (5, 10, False, " 50%"),
+            (10, 10, False, "100%"),
+            (10, 10, True, "100%"),
+            (0, 100, False, "  0%"),
+            (1, 100, False, "  1%"),
+            (10, 100, False, " 10%"),
+            (100, 100, False, "100%"),
+        ],
+    )
+    def test_format_percent_boundaries_and_exact_values(pos, length, finished, expected):
+        bar = ProgressBar(range(length), length=length)
+        bar.pos = pos
+        bar.finished = finished
+>       assert bar.format_percent() == expected
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_percent'
+
+tests/test_gatekeeper.py:39: AttributeError
+_______ test_format_percent_boundaries_and_exact_values[5-10-False- 50%] _______
+
+pos = 5, length = 10, finished = False, expected = ' 50%'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "pos, length, finished, expected",
+        [
+            (0, 10, False, "  0%"),
+            (5, 10, False, " 50%"),
+            (10, 10, False, "100%"),
+            (10, 10, True, "100%"),
+            (0, 100, False, "  0%"),
+            (1, 100, False, "  1%"),
+            (10, 100, False, " 10%"),
+            (100, 100, False, "100%"),
+        ],
+    )
+    def test_format_percent_boundaries_and_exact_values(pos, length, finished, expected):
+        bar = ProgressBar(range(length), length=length)
+        bar.pos = pos
+        bar.finished = finished
+>       assert bar.format_percent() == expected
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_percent'
+
+tests/test_gatekeeper.py:39: AttributeError
+______ test_format_percent_boundaries_and_exact_values[10-10-False-100%] _______
+
+pos = 10, length = 10, finished = False, expected = '100%'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "pos, length, finished, expected",
+        [
+            (0, 10, False, "  0%"),
+            (5, 10, False, " 50%"),
+            (10, 10, False, "100%"),
+            (10, 10, True, "100%"),
+            (0, 100, False, "  0%"),
+            (1, 100, False, "  1%"),
+            (10, 100, False, " 10%"),
+            (100, 100, False, "100%"),
+        ],
+    )
+    def test_format_percent_boundaries_and_exact_values(pos, length, finished, expected):
+        bar = ProgressBar(range(length), length=length)
+        bar.pos = pos
+        bar.finished = finished
+>       assert bar.format_percent() == expected
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_percent'
+
+tests/test_gatekeeper.py:39: AttributeError
+_______ test_format_percent_boundaries_and_exact_values[10-10-True-100%] _______
+
+pos = 10, length = 10, finished = True, expected = '100%'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "pos, length, finished, expected",
+        [
+            (0, 10, False, "  0%"),
+            (5, 10, False, " 50%"),
+            (10, 10, False, "100%"),
+            (10, 10, True, "100%"),
+            (0, 100, False, "  0%"),
+            (1, 100, False, "  1%"),
+            (10, 100, False, " 10%"),
+            (100, 100, False, "100%"),
+        ],
+    )
+    def test_format_percent_boundaries_and_exact_values(pos, length, finished, expected):
+        bar = ProgressBar(range(length), length=length)
+        bar.pos = pos
+        bar.finished = finished
+>       assert bar.format_percent() == expected
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_percent'
+
+tests/test_gatekeeper.py:39: AttributeError
+______ test_format_percent_boundaries_and_exact_values[0-100-False-  0%] _______
+
+pos = 0, length = 100, finished = False, expected = '  0%'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "pos, length, finished, expected",
+        [
+            (0, 10, False, "  0%"),
+            (5, 10, False, " 50%"),
+            (10, 10, False, "100%"),
+            (10, 10, True, "100%"),
+            (0, 100, False, "  0%"),
+            (1, 100, False, "  1%"),
+            (10, 100, False, " 10%"),
+            (100, 100, False, "100%"),
+        ],
+    )
+    def test_format_percent_boundaries_and_exact_values(pos, length, finished, expected):
+        bar = ProgressBar(range(length), length=length)
+        bar.pos = pos
+        bar.finished = finished
+>       assert bar.format_percent() == expected
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_percent'
+
+tests/test_gatekeeper.py:39: AttributeError
+______ test_format_percent_boundaries_and_exact_values[1-100-False-  1%] _______
+
+pos = 1, length = 100, finished = False, expected = '  1%'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "pos, length, finished, expected",
+        [
+            (0, 10, False, "  0%"),
+            (5, 10, False, " 50%"),
+            (10, 10, False, "100%"),
+            (10, 10, True, "100%"),
+            (0, 100, False, "  0%"),
+            (1, 100, False, "  1%"),
+            (10, 100, False, " 10%"),
+            (100, 100, False, "100%"),
+        ],
+    )
+    def test_format_percent_boundaries_and_exact_values(pos, length, finished, expected):
+        bar = ProgressBar(range(length), length=length)
+        bar.pos = pos
+        bar.finished = finished
+>       assert bar.format_percent() == expected
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_percent'
+
+tests/test_gatekeeper.py:39: AttributeError
+______ test_format_percent_boundaries_and_exact_values[10-100-False- 10%] ______
+
+pos = 10, length = 100, finished = False, expected = ' 10%'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "pos, length, finished, expected",
+        [
+            (0, 10, False, "  0%"),
+            (5, 10, False, " 50%"),
+            (10, 10, False, "100%"),
+            (10, 10, True, "100%"),
+            (0, 100, False, "  0%"),
+            (1, 100, False, "  1%"),
+            (10, 100, False, " 10%"),
+            (100, 100, False, "100%"),
+        ],
+    )
+    def test_format_percent_boundaries_and_exact_values(pos, length, finished, expected):
+        bar = ProgressBar(range(length), length=length)
+        bar.pos = pos
+        bar.finished = finished
+>       assert bar.format_percent() == expected
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_percent'
+
+tests/test_gatekeeper.py:39: AttributeError
+_____ test_format_percent_boundaries_and_exact_values[100-100-False-100%] ______
+
+pos = 100, length = 100, finished = False, expected = '100%'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "pos, length, finished, expected",
+        [
+            (0, 10, False, "  0%"),
+            (5, 10, False, " 50%"),
+            (10, 10, False, "100%"),
+            (10, 10, True, "100%"),
+            (0, 100, False, "  0%"),
+            (1, 100, False, "  1%"),
+            (10, 100, False, " 10%"),
+            (100, 100, False, "100%"),
+        ],
+    )
+    def test_format_percent_boundaries_and_exact_values(pos, length, finished, expected):
+        bar = ProgressBar(range(length), length=length)
+        bar.pos = pos
+        bar.finished = finished
+>       assert bar.format_percent() == expected
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_percent'
+
+tests/test_gatekeeper.py:39: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_completion_percentage_exposed
+FAILED tests/test_gatekeeper.py::test_format_percent_matches_state_and_rules
+FAILED tests/test_gatekeeper.py::test_format_percent_boundaries_and_exact_values[0-10-False-  0%]
+FAILED tests/test_gatekeeper.py::test_format_percent_boundaries_and_exact_values[5-10-False- 50%]
+FAILED tests/test_gatekeeper.py::test_format_percent_boundaries_and_exact_values[10-10-False-100%]
+FAILED tests/test_gatekeeper.py::test_format_percent_boundaries_and_exact_values[10-10-True-100%]
+FAILED tests/test_gatekeeper.py::test_format_percent_boundaries_and_exact_values[0-100-False-  0%]
+FAILED tests/test_gatekeeper.py::test_format_percent_boundaries_and_exact_values[1-100-False-  1%]
+FAILED tests/test_gatekeeper.py::test_format_percent_boundaries_and_exact_values[10-100-False- 10%]
+FAILED tests/test_gatekeeper.py::test_format_percent_boundaries_and_exact_values[100-100-False-100%]
+10 failed in 0.04s
+
+--- stderr ---
+

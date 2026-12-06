@@ -1,0 +1,97 @@
+$ docker run --rm --name gk-18e37c0183ae --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0045-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-tvm4dz_p:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.76s
+--- stdout ---
+FF....                                                                   [100%]
+=================================== FAILURES ===================================
+_______________________ test_custom_terminal_width_basic _______________________
+
+    @pytest.mark.tier1
+    def test_custom_terminal_width_basic():
+        @click.command()
+        def cli():
+            click.echo(click.formatting.FORCED_WIDTH)
+    
+>       runner = CliRunner(terminal_width=100)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:11: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <click.testing.CliRunner object at 0xffff81b029d0>, charset = 'utf-8'
+env = None, echo_stdin = False, catch_exceptions = True, capture = 'sys'
+terminal_width = 100
+
+    def __init__(
+        self,
+        charset: str = "utf-8",
+        env: cabc.Mapping[str, str | None] | None = None,
+        echo_stdin: bool = False,
+        catch_exceptions: bool = True,
+        capture: CaptureMode = "sys",
+        terminal_width: int | None = None,
+    ) -> None:
+        if capture not in {"sys", "fd"}:
+            raise ValueError(
+                f"capture={capture!r} is not valid. Choose from 'sys' or 'fd'."
+            )
+        if capture == "fd" and sys.platform == "win32":
+            raise ValueError(
+                f"capture={capture!r} is not supported on Windows. Use 'sys'."
+            )
+        if terminal_width is not None or (not isinstance(terminal_width, int) or terminal_width <= 0):
+>           raise ValueError(
+                f"terminal_width={terminal_width!r} must be a positive integer."
+            )
+E           ValueError: terminal_width=100 must be a positive integer.
+
+src/click/testing.py:379: ValueError
+____________________ test_terminal_width_default_and_custom ____________________
+
+    @pytest.mark.tier2
+    def test_terminal_width_default_and_custom():
+        @click.command()
+        def cli():
+            click.echo(click.formatting.FORCED_WIDTH)
+    
+        # Default fallback when not provided
+>       runner_default = CliRunner()
+                         ^^^^^^^^^^^
+
+tests/test_gatekeeper.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <click.testing.CliRunner object at 0xffff818c8e50>, charset = 'utf-8'
+env = None, echo_stdin = False, catch_exceptions = True, capture = 'sys'
+terminal_width = None
+
+    def __init__(
+        self,
+        charset: str = "utf-8",
+        env: cabc.Mapping[str, str | None] | None = None,
+        echo_stdin: bool = False,
+        catch_exceptions: bool = True,
+        capture: CaptureMode = "sys",
+        terminal_width: int | None = None,
+    ) -> None:
+        if capture not in {"sys", "fd"}:
+            raise ValueError(
+                f"capture={capture!r} is not valid. Choose from 'sys' or 'fd'."
+            )
+        if capture == "fd" and sys.platform == "win32":
+            raise ValueError(
+                f"capture={capture!r} is not supported on Windows. Use 'sys'."
+            )
+        if terminal_width is not None or (not isinstance(terminal_width, int) or terminal_width <= 0):
+>           raise ValueError(
+                f"terminal_width={terminal_width!r} must be a positive integer."
+            )
+E           ValueError: terminal_width=None must be a positive integer.
+
+src/click/testing.py:379: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_custom_terminal_width_basic - ValueErro...
+FAILED tests/test_gatekeeper.py::test_terminal_width_default_and_custom - Val...
+2 failed, 4 passed in 0.03s
+
+--- stderr ---
+

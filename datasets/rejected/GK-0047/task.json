@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0047",
+  "seed": 5120,
+  "title": "Add a strip method to ProgressBar for clearing the active progress line",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a method to ProgressBar that clears the currently rendered progress line from the output file.",
+    "tier2": "Implement a public method `strip` on the `ProgressBar` class in `src/click/_termui_impl.py`. When called, it should clear the current progress line and reset internal line tracking so that subsequent renders start fresh, while respecting whether the progress bar is hidden or connected to a TTY.",
+    "tier3": "Add a method `strip(self) -> None` to the `ProgressBar` class located in `src/click/_termui_impl.py`. If `self.hidden` is True or `not self._is_atty`, the method should return immediately without performing any action. Otherwise, it should write an escape sequence / spaces to erase the current progress bar line from `self.file` using carriage return and clearing mechanisms matching `render_finish` or `render_progress`, reset `self._last_line` to `None`, and flush `self.file`."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:43:41+00:00"
+}

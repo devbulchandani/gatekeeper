@@ -1,0 +1,91 @@
+$ docker run --rm --name gk-5c5226349009 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-f6lgaxbq:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.831s
+--- stdout ---
+..FFF                                                                    [100%]
+=================================== FAILURES ===================================
+_________________ test_ansi_stripping_tier3_properties[output] _________________
+
+runner = <click.testing.CliRunner object at 0xffff828c7b90>
+prop_name = 'output'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "prop_name",
+        ["output", "stdout", "stderr"],
+    )
+    def test_ansi_stripping_tier3_properties(runner, prop_name):
+        @click.command()
+        def cli():
+            click.echo("\x1b[31mstdout_msg\x1b[0m")
+            click.echo("\x1b[32mstderr_msg\x1b[0m", err=True)
+    
+        result = runner.invoke(cli)
+    
+        # Default value (strip_ansi=False or omitted)
+        default_val = getattr(result, prop_name)(strip_ansi=False) if hasattr(getattr(result, prop_name), "__call__") else getattr(result, prop_name)
+        # Check non-default value (strip_ansi=True)
+>       stripped_val = getattr(result, prop_name)(strip_ansi=True)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'str' object is not callable
+
+tests/test_gatekeeper.py:39: TypeError
+_________________ test_ansi_stripping_tier3_properties[stdout] _________________
+
+runner = <click.testing.CliRunner object at 0xffff828cd190>
+prop_name = 'stdout'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "prop_name",
+        ["output", "stdout", "stderr"],
+    )
+    def test_ansi_stripping_tier3_properties(runner, prop_name):
+        @click.command()
+        def cli():
+            click.echo("\x1b[31mstdout_msg\x1b[0m")
+            click.echo("\x1b[32mstderr_msg\x1b[0m", err=True)
+    
+        result = runner.invoke(cli)
+    
+        # Default value (strip_ansi=False or omitted)
+        default_val = getattr(result, prop_name)(strip_ansi=False) if hasattr(getattr(result, prop_name), "__call__") else getattr(result, prop_name)
+        # Check non-default value (strip_ansi=True)
+>       stripped_val = getattr(result, prop_name)(strip_ansi=True)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'str' object is not callable
+
+tests/test_gatekeeper.py:39: TypeError
+_________________ test_ansi_stripping_tier3_properties[stderr] _________________
+
+runner = <click.testing.CliRunner object at 0xffff828c5150>
+prop_name = 'stderr'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "prop_name",
+        ["output", "stdout", "stderr"],
+    )
+    def test_ansi_stripping_tier3_properties(runner, prop_name):
+        @click.command()
+        def cli():
+            click.echo("\x1b[31mstdout_msg\x1b[0m")
+            click.echo("\x1b[32mstderr_msg\x1b[0m", err=True)
+    
+        result = runner.invoke(cli)
+    
+        # Default value (strip_ansi=False or omitted)
+        default_val = getattr(result, prop_name)(strip_ansi=False) if hasattr(getattr(result, prop_name), "__call__") else getattr(result, prop_name)
+        # Check non-default value (strip_ansi=True)
+>       stripped_val = getattr(result, prop_name)(strip_ansi=True)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'str' object is not callable
+
+tests/test_gatekeeper.py:39: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_ansi_stripping_tier3_properties[output]
+FAILED tests/test_gatekeeper.py::test_ansi_stripping_tier3_properties[stdout]
+FAILED tests/test_gatekeeper.py::test_ansi_stripping_tier3_properties[stderr]
+3 failed, 2 passed in 0.02s
+
+--- stderr ---
+

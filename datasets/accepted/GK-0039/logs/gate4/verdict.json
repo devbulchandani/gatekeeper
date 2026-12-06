@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite correctly aligns with the task specifications across all three tiers. Tier 1 tests verify the existence and return type of 'format_duration', Tier 2 tests verify the output format against a standard example, and Tier 3 tests thoroughly cover edge cases (such as multi-day durations) and check that internal state ('self.start') is not improperly modified, which is explicitly mentioned in Tier 3 specification."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1377,
+    "completion_tokens": 117
+  }
+}

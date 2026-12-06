@@ -1,0 +1,60 @@
+{
+  "task_id": "GK-0065",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "seed": 6106,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T10:03:58+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-pallets__click-b2e30a17",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 18672,
+        "completion_tokens": 459
+      },
+      "latency_s": 3.318,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 18993,
+        "completion_tokens": 822
+      },
+      "attempts": 2
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 10187,
+        "completion_tokens": 506
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 47.5s",
+    "acceptance criteria: [\"ProgressBar instances possess a public method named format_remaining.\", \"Calling format_remaining when eta_known is False or finished is True returns an empty string.\", \"Calling format_remaining when eta_known is True and finished is False returns a correctly formatted time string.\", \"Existing ProgressBar formatting behavior and eta handling remain completely unchanged when format_remaining is not called.\"]",
+    "reference notes: src/click/_termui_impl.py: Add format_remaining method to ProgressBar class in src/click/_termui_impl.py (edit protocol) | src/click/_termui_impl.py review: Added the format_remaining method containing identical time formatting logic to format_eta() without calling format_eta() directly.",
+    "test notes: Independent acceptance test suite for ProgressBar.format_remaining adhering strictly to tiered specifications."
+  ]
+}

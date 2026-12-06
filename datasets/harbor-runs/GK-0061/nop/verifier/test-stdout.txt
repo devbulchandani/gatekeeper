@@ -1,0 +1,75 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+__________________ test_progressbar_format_rate_exists_tier1 ___________________
+
+    @pytest.mark.tier1
+    def test_progressbar_format_rate_exists_tier1():
+        bar = ProgressBar([1, 2, 3])
+>       assert hasattr(bar, "format_rate")
+E       AssertionError: assert False
+E        +  where False = hasattr(<click._termui_impl.ProgressBar object at 0xffff9c1475d0>, 'format_rate')
+
+tests/test_gatekeeper.py:9: AssertionError
+______________ test_progressbar_format_rate_empty_or_string_tier2 ______________
+
+    @pytest.mark.tier2
+    def test_progressbar_format_rate_empty_or_string_tier2():
+        bar = ProgressBar([1, 2, 3])
+        # Before any progress / time per iteration zero, should return empty string
+>       assert bar.format_rate() == ""
+               ^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_rate'
+
+tests/test_gatekeeper.py:16: AttributeError
+_________ test_progressbar_format_rate_boundaries_and_formatting_tier3 _________
+
+    @pytest.mark.tier3
+    def test_progressbar_format_rate_boundaries_and_formatting_tier3():
+        # Boundary: pos is 0
+        bar1 = ProgressBar([1, 2, 3])
+        bar1.pos = 0
+        bar1.avg = [0.5]
+>       assert bar1.format_rate() == ""
+               ^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_rate'
+
+tests/test_gatekeeper.py:32: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_rate_exists_tier1 - ...
+FAILED tests/test_gatekeeper.py::test_progressbar_format_rate_empty_or_string_tier2
+FAILED tests/test_gatekeeper.py::test_progressbar_format_rate_boundaries_and_formatting_tier3
+3 failed in 0.03s
+........................................................................ [  4%]
+........................................................................ [  8%]
+...............................................................x........ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+.................................sssssssssssssssssssss................ss [ 76%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+............................................s........................... [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+..............................                                           [100%]
+1661 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.98s
+{
+  "reward": 0.0,
+  "fail_to_pass_total": 3,
+  "fail_to_pass_passed": 0,
+  "regression_collected": 1686,
+  "regression_expected": 1686,
+  "regression_failures": [],
+  "regression_missing": 0
+}

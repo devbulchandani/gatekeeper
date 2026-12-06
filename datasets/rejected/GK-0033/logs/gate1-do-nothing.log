@@ -1,0 +1,82 @@
+$ docker run --rm --name gk-d4f7cee9643b --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-h9o67viv:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.828s
+--- stdout ---
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+______________________ test_progressbar_strip_ansi_basic _______________________
+
+    @pytest.mark.tier1
+    def test_progressbar_strip_ansi_basic():
+        stream = io.StringIO()
+>       with click.progressbar([1, 2], label="\033[31mError\033[0m", file=stream, strip_ansi=True, length=2) as bar:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'strip_ansi'
+
+tests/test_gatekeeper.py:9: TypeError
+__________ test_progressbar_strip_ansi_parameter_options[True-False] ___________
+
+strip_ansi_val = True, expected_has_ansi = False
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "strip_ansi_val,expected_has_ansi",
+        [
+            (True, False),
+            (False, True),
+        ],
+    )
+    def test_progressbar_strip_ansi_parameter_options(strip_ansi_val, expected_has_ansi):
+        stream = io.StringIO()
+>       with click.progressbar([1], label="\033[32mOK\033[0m", file=stream, strip_ansi=strip_ansi_val, length=1) as bar:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'strip_ansi'
+
+tests/test_gatekeeper.py:26: TypeError
+__________ test_progressbar_strip_ansi_parameter_options[False-True] ___________
+
+strip_ansi_val = False, expected_has_ansi = True
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "strip_ansi_val,expected_has_ansi",
+        [
+            (True, False),
+            (False, True),
+        ],
+    )
+    def test_progressbar_strip_ansi_parameter_options(strip_ansi_val, expected_has_ansi):
+        stream = io.StringIO()
+>       with click.progressbar([1], label="\033[32mOK\033[0m", file=stream, strip_ansi=strip_ansi_val, length=1) as bar:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'strip_ansi'
+
+tests/test_gatekeeper.py:26: TypeError
+___________________ test_progressbar_strip_ansi_default_none ___________________
+
+    @pytest.mark.tier3
+    def test_progressbar_strip_ansi_default_none():
+        stream = io.StringIO()
+>       with click.progressbar([1], label="\033[33mWarn\033[0m", file=stream, strip_ansi=None, length=1) as bar:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'strip_ansi'
+
+tests/test_gatekeeper.py:37: TypeError
+_________________ test_progressbar_strip_ansi_attribute_stored _________________
+
+    @pytest.mark.tier3
+    def test_progressbar_strip_ansi_attribute_stored():
+>       bar = click.progressbar([1], strip_ansi=True, length=1)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'strip_ansi'
+
+tests/test_gatekeeper.py:47: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_strip_ansi_basic - TypeErro...
+FAILED tests/test_gatekeeper.py::test_progressbar_strip_ansi_parameter_options[True-False]
+FAILED tests/test_gatekeeper.py::test_progressbar_strip_ansi_parameter_options[False-True]
+FAILED tests/test_gatekeeper.py::test_progressbar_strip_ansi_default_none - T...
+FAILED tests/test_gatekeeper.py::test_progressbar_strip_ansi_attribute_stored
+5 failed in 0.03s
+
+--- stderr ---
+

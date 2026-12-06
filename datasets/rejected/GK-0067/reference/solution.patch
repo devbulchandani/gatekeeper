@@ -1,0 +1,34 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index fadae94..b70a973 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -121,6 +121,7 @@ class ProgressBar(t.Generic[V]):
+         self.eta_known: bool = False
+         self.finished: bool = False
+         self.max_width: int | None = None
++        self._peak_width: int = 0
+         self.entered: bool = False
+         self.current_item: V | None = None
+         self._is_atty = isatty(self.file)
+@@ -159,6 +160,12 @@ class ProgressBar(t.Generic[V]):
+         self.file.write(AFTER_BAR)
+         self.file.flush()
+ 
++    @property
++    def peak_width(self) -> int:
++        if self.max_width is not None:
++            return max(self._peak_width, self.max_width)
++        return self._peak_width
++
+     @property
+     def pct(self) -> float:
+         if self.finished:
+@@ -288,6 +295,8 @@ class ProgressBar(t.Generic[V]):
+         line_len = term_len(line)
+         if self.max_width is None or self.max_width < line_len:
+             self.max_width = line_len
++        if line_len > self._peak_width:
++            self._peak_width = line_len
+ 
+         buf.append(line)
+         buf.append(" " * (clear_width - line_len))

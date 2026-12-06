@@ -1,0 +1,32 @@
+$ docker run --rm --name gk-77eb8064d460 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0037-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-zr9tsjaw:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.68s
+--- stdout ---
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+___________________ test_progress_bar_reset_full_attributes ____________________
+
+    @pytest.mark.tier3
+    def test_progress_bar_reset_full_attributes():
+        bar = click.progressbar(range(10))
+        bar.pos = 8
+        bar.finished = True
+        bar.eta_known = True
+        bar.current_item = 5
+        bar._completed_intervals = 2
+        bar.avg = [0.5]
+    
+        bar.reset()
+    
+        assert bar.pos == 0
+        assert bar.finished is False
+>       assert bar.eta_known is False
+E       assert True is False
+E        +  where True = <click._termui_impl.ProgressBar object at 0xffffb19c51d0>.eta_known
+
+tests/test_gatekeeper.py:43: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progress_bar_reset_full_attributes - as...
+1 failed, 2 passed in 0.02s
+
+--- stderr ---
+

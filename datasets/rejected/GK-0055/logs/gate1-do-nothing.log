@@ -1,0 +1,113 @@
+$ docker run --rm --name gk-20e17ee10c7d --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-bg7ii9fv:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.955s
+--- stdout ---
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+__________________ test_progress_bar_remaining_steps_support ___________________
+
+    @pytest.mark.tier1
+    def test_progress_bar_remaining_steps_support():
+>       with progressbar(range(5), show_remaining=True) as bar:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'show_remaining'
+
+tests/test_gatekeeper.py:8: TypeError
+__________________ test_progress_bar_show_remaining_parameter __________________
+
+    @pytest.mark.tier2
+    def test_progress_bar_show_remaining_parameter():
+        import io
+        buf = io.StringIO()
+>       with progressbar(range(3), show_remaining=True, file=buf, color=False) as bar:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'show_remaining'
+
+tests/test_gatekeeper.py:16: TypeError
+__________ test_format_remaining_empty_conditions[False-5-False-True] __________
+
+show_remaining = False, length = 5, finished = False, expected_empty = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "show_remaining,length,finished,expected_empty",
+        [
+            (False, 5, False, True),
+            (True, None, False, True),
+            (True, 5, True, True),
+        ],
+    )
+    def test_format_remaining_empty_conditions(show_remaining, length, finished, expected_empty):
+>       bar = ProgressBar(range(5) if length is not None else None, length=length, show_remaining=show_remaining)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ProgressBar.__init__() got an unexpected keyword argument 'show_remaining'
+
+tests/test_gatekeeper.py:32: TypeError
+_________ test_format_remaining_empty_conditions[True-None-False-True] _________
+
+show_remaining = True, length = None, finished = False, expected_empty = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "show_remaining,length,finished,expected_empty",
+        [
+            (False, 5, False, True),
+            (True, None, False, True),
+            (True, 5, True, True),
+        ],
+    )
+    def test_format_remaining_empty_conditions(show_remaining, length, finished, expected_empty):
+>       bar = ProgressBar(range(5) if length is not None else None, length=length, show_remaining=show_remaining)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ProgressBar.__init__() got an unexpected keyword argument 'show_remaining'
+
+tests/test_gatekeeper.py:32: TypeError
+___________ test_format_remaining_empty_conditions[True-5-True-True] ___________
+
+show_remaining = True, length = 5, finished = True, expected_empty = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "show_remaining,length,finished,expected_empty",
+        [
+            (False, 5, False, True),
+            (True, None, False, True),
+            (True, 5, True, True),
+        ],
+    )
+    def test_format_remaining_empty_conditions(show_remaining, length, finished, expected_empty):
+>       bar = ProgressBar(range(5) if length is not None else None, length=length, show_remaining=show_remaining)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ProgressBar.__init__() got an unexpected keyword argument 'show_remaining'
+
+tests/test_gatekeeper.py:32: TypeError
+_________________________ test_format_remaining_active _________________________
+
+    @pytest.mark.tier3
+    def test_format_remaining_active():
+>       bar = ProgressBar(range(10), length=10, show_remaining=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ProgressBar.__init__() got an unexpected keyword argument 'show_remaining'
+
+tests/test_gatekeeper.py:38: TypeError
+___________________ test_progressbar_default_show_remaining ____________________
+
+    @pytest.mark.tier3
+    def test_progressbar_default_show_remaining():
+        bar = ProgressBar(range(5))
+>       assert bar.show_remaining is False
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'show_remaining'
+
+tests/test_gatekeeper.py:45: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progress_bar_remaining_steps_support - ...
+FAILED tests/test_gatekeeper.py::test_progress_bar_show_remaining_parameter
+FAILED tests/test_gatekeeper.py::test_format_remaining_empty_conditions[False-5-False-True]
+FAILED tests/test_gatekeeper.py::test_format_remaining_empty_conditions[True-None-False-True]
+FAILED tests/test_gatekeeper.py::test_format_remaining_empty_conditions[True-5-True-True]
+FAILED tests/test_gatekeeper.py::test_format_remaining_active - TypeError: Pr...
+FAILED tests/test_gatekeeper.py::test_progressbar_default_show_remaining - At...
+7 failed in 0.03s
+
+--- stderr ---
+

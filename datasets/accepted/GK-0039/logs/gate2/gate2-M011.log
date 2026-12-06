@@ -1,0 +1,91 @@
+$ docker run --rm --name gk-103fab0e4774 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0039-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-zt_ohpzv:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.747s
+--- stdout ---
+....FFF                                                                  [100%]
+=================================== FAILURES ===================================
+__________ test_progressbar_format_duration_rules[86400-1d 00:00:00] ___________
+
+elapsed_seconds = 86400, expected = '1d 00:00:00'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds,expected",
+        [
+            (5, "00:00:05"),
+            (3661, "01:01:01"),
+            (86400, "1d 00:00:00"),
+            (90061, "1d 01:01:01"),
+            (172800, "2d 00:00:00"),
+        ],
+    )
+    def test_progressbar_format_duration_rules(elapsed_seconds, expected):
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - elapsed_seconds
+>           assert bar.format_duration() == expected
+E           AssertionError: assert '' == '1d 00:00:00'
+E             
+E             - 1d 00:00:00
+
+tests/test_gatekeeper.py:35: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+__________ test_progressbar_format_duration_rules[90061-1d 01:01:01] ___________
+
+elapsed_seconds = 90061, expected = '1d 01:01:01'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds,expected",
+        [
+            (5, "00:00:05"),
+            (3661, "01:01:01"),
+            (86400, "1d 00:00:00"),
+            (90061, "1d 01:01:01"),
+            (172800, "2d 00:00:00"),
+        ],
+    )
+    def test_progressbar_format_duration_rules(elapsed_seconds, expected):
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - elapsed_seconds
+>           assert bar.format_duration() == expected
+E           AssertionError: assert '' == '1d 01:01:01'
+E             
+E             - 1d 01:01:01
+
+tests/test_gatekeeper.py:35: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+__________ test_progressbar_format_duration_rules[172800-2d 00:00:00] __________
+
+elapsed_seconds = 172800, expected = '2d 00:00:00'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds,expected",
+        [
+            (5, "00:00:05"),
+            (3661, "01:01:01"),
+            (86400, "1d 00:00:00"),
+            (90061, "1d 01:01:01"),
+            (172800, "2d 00:00:00"),
+        ],
+    )
+    def test_progressbar_format_duration_rules(elapsed_seconds, expected):
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - elapsed_seconds
+>           assert bar.format_duration() == expected
+E           AssertionError: assert '' == '2d 00:00:00'
+E             
+E             - 2d 00:00:00
+
+tests/test_gatekeeper.py:35: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_rules[86400-1d 00:00:00]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_rules[90061-1d 01:01:01]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_rules[172800-2d 00:00:00]
+3 failed, 4 passed in 0.03s
+
+--- stderr ---
+

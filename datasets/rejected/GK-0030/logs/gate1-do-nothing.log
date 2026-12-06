@@ -1,0 +1,83 @@
+$ docker run --rm --name gk-f0dfaaebee89 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-kjejtf2x:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.85s
+--- stdout ---
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_____________________ test_progress_bar_strip_option_basic _____________________
+
+    @pytest.mark.tier1
+    def test_progress_bar_strip_option_basic():
+        stream = StringIO()
+>       with click.progressbar([1, 2], label="Loading", file=stream, strip_progress=True) as bar:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'strip_progress'
+
+tests/test_gatekeeper.py:8: TypeError
+_________________ test_progress_bar_strip_behavior[False-True] _________________
+
+strip_val = False, expect_cr = True
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize("strip_val,expect_cr", [
+        (False, True),
+        (True, False),
+    ])
+    def test_progress_bar_strip_behavior(strip_val, expect_cr):
+        stream = StringIO()
+>       with click.progressbar([1, 2], label="Loading", file=stream, strip_progress=strip_val) as bar:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'strip_progress'
+
+tests/test_gatekeeper.py:20: TypeError
+_________________ test_progress_bar_strip_behavior[True-False] _________________
+
+strip_val = True, expect_cr = False
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize("strip_val,expect_cr", [
+        (False, True),
+        (True, False),
+    ])
+    def test_progress_bar_strip_behavior(strip_val, expect_cr):
+        stream = StringIO()
+>       with click.progressbar([1, 2], label="Loading", file=stream, strip_progress=strip_val) as bar:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'strip_progress'
+
+tests/test_gatekeeper.py:20: TypeError
+_______________ test_progress_bar_strict_init_and_output[False] ________________
+
+strip_val = False
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("strip_val", [False, True])
+    def test_progress_bar_strict_init_and_output(strip_val):
+        stream = StringIO()
+>       bar = click.progressbar([1], label="Test", file=stream, strip_progress=strip_val)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'strip_progress'
+
+tests/test_gatekeeper.py:30: TypeError
+________________ test_progress_bar_strict_init_and_output[True] ________________
+
+strip_val = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("strip_val", [False, True])
+    def test_progress_bar_strict_init_and_output(strip_val):
+        stream = StringIO()
+>       bar = click.progressbar([1], label="Test", file=stream, strip_progress=strip_val)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'strip_progress'
+
+tests/test_gatekeeper.py:30: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progress_bar_strip_option_basic - TypeE...
+FAILED tests/test_gatekeeper.py::test_progress_bar_strip_behavior[False-True]
+FAILED tests/test_gatekeeper.py::test_progress_bar_strip_behavior[True-False]
+FAILED tests/test_gatekeeper.py::test_progress_bar_strict_init_and_output[False]
+FAILED tests/test_gatekeeper.py::test_progress_bar_strict_init_and_output[True]
+5 failed in 0.02s
+
+--- stderr ---
+

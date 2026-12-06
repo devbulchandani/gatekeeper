@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18654,
+      "completion_tokens": 515
+    },
+    "latency_s": 2.895,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 7964,
+      "completion_tokens": 880
+    },
+    "attempts": 1,
+    "notes": "src/click/testing.py: Added terminal_width parameter to CliRunner, validating it against non-integer and non-positive values, and used it to set formatting.FORCED_WIDTH during isolation. (edit protocol) | src/click/testing.py review skipped: attempt 1: 1 validation error for EditDraft\nedits\n  List should have at least 1 item after validation, not 0 [type=too_short, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short; attempt 2: edit 1: find "
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10268,
+      "completion_tokens": 416
+    },
+    "attempts": 1,
+    "notes": "Independent test suite testing CliRunner terminal_width configuration across tiers 1, 2, and 3."
+  },
+  "acceptance_criteria": [
+    "CliRunner accepts a new `terminal_width` parameter in its constructor.",
+    "When `terminal_width` is not specified, `formatting.FORCED_WIDTH` defaults to 80 during isolation.",
+    "When `terminal_width` is set to a custom integer (e.g., 120), `formatting.FORCED_WIDTH` takes that value during runner isolation.",
+    "Passing an invalid terminal width (such as a negative number or zero) raises a ValueError during CliRunner initialization.",
+    "Commands that rely on column width formatting correctly respect the configured `terminal_width` via CliRunner."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

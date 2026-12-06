@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18661,
+      "completion_tokens": 479
+    },
+    "latency_s": 2.589,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 9595,
+      "completion_tokens": 556
+    },
+    "attempts": 1,
+    "notes": "src/click/_termui_impl.py: Added show_remaining parameter to ProgressBar.__init__, implemented format_remaining, and included remaining count in info_bits when enabled and applicable. (edit protocol) | src/click/_termui_impl.py review skipped: attempt 1: edits produced no change; attempt 2: edits produced no change; attempt 3: edits produced no change"
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10325,
+      "completion_tokens": 488
+    },
+    "attempts": 2,
+    "notes": "Independent pytest suite for testing the remaining steps feature in click progress bars across tiers 1, 2, and 3."
+  },
+  "acceptance_criteria": [
+    "ProgressBar accepts the new show_remaining parameter in its constructor with a default value of False.",
+    "When show_remaining is False, progress bar output matches the original behavior exactly.",
+    "When show_remaining is True and length is specified, the remaining number of items is included in the info section.",
+    "When the progress bar is finished, the remaining count is no longer displayed even if show_remaining is True.",
+    "If iterable/length has no known length, setting show_remaining to True does not add invalid remaining info."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

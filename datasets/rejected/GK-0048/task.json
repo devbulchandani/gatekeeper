@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0048",
+  "seed": 5127,
+  "title": "Add a peek method to CliRunner isolation for reading stdin buffer without consuming it",
+  "category": "feature",
+  "difficulty": "medium",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a method to CliRunner to inspect the unread contents of the test input stream without consuming it during command invocation or isolation.",
+    "tier2": "Implement a public method named `peek_input` on the `CliRunner` class (or available inside its isolation context/runner instance) that returns the remaining bytes or string of standard input that has not yet been read by the command under test. This allows tests or debugging tools to inspect remaining input without altering the stream position.",
+    "tier3": "Add a public method `peek_input(self) -> bytes` to the `CliRunner` class. When called, if an isolation context is active or input stream is established, it returns the unread `bytes` content of the input stream (`bytes_input` or underlying binary stream) from the current stream position to the end, without advancing the stream position or affecting subsequent `.read()` or iteration calls. If no input was provided or if the input stream is fully consumed, it returns an empty `bytes` object `b\"\"`."
+  },
+  "target_files": [
+    "src/click/testing.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:44:04+00:00"
+}

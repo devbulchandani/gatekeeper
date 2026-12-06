@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0051",
+  "seed": 6008,
+  "title": "Add an option to ProgressBar to toggle showing the elapsed time",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add support for tracking and formatting elapsed time directly in the ProgressBar class with a new configuration option.",
+    "tier2": "Extend the ProgressBar class to accept an optional boolean parameter `show_elapsed` (defaulting to False) and a helper method `format_elapsed()` that formats the running duration since start. When `show_elapsed` is enabled, include the formatted elapsed time string in the progress line info bits separated by the configured info separator.",
+    "tier3": "Modify the `ProgressBar.__init__` method in `src/click/_termui_impl.py` to accept a new keyword argument `show_elapsed: bool = False`, and store it as `self.show_elapsed`. Add a public method `format_elapsed(self) -> str` to `ProgressBar` which computes the elapsed time as `time.time() - self.start` and formats it as a string: if the elapsed time is 1 hour or more, format it as '{h:02}:{m:02}:{s:02}' where hours, minutes, and seconds are extracted appropriately; otherwise format it as '{m:02}:{s:02}' for minutes and seconds, or if under a minute, '00:{s:02}' (or standard MM:SS / HH:MM:SS format based on total seconds). Update `format_progress_line` so that if `self.show_elapsed` is True, the formatted elapsed time returned by `self.format_elapsed()` is appended to `info_bits` prior to rendering. Calling existing progress bar usages without `show_elapsed` must retain identical output and default to False."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:46:24+00:00"
+}

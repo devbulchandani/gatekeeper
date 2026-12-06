@@ -51,7 +51,19 @@ repository ──► ingest ──► task spec (3 tiers) ──► reference pa
                                        │
                                        ▼
               specificity evaluator: tier1 / tier2 / tier3 per model
+                                       │
+                                       ▼
+              Harbor 0.25 package: harbor run -a nop (0.0) / -a oracle (1.0)
 ```
+
+**Innodata AI Hackathon submission (Track 1).** Gatekeeper was submitted on a pinned
+`pallets/click` commit (`8.4.2` = `b2e30a175449cfda909ee4fbf4a29a6a071cad53`). Five certified,
+substantively different click tasks are exported as Harbor 0.25.x packages under
+[`datasets/harbor/`](datasets/harbor/); each was validated with `harbor run -a nop` (reward `0.0`) and
+`-a oracle` (reward `1.0`), with the run artifacts committed under
+[`datasets/harbor-runs/`](datasets/harbor-runs/). The technical explanation is
+[docs/TECHNICAL.md](docs/TECHNICAL.md), the evidence log is [docs/VERIFICATION.md](docs/VERIFICATION.md),
+and the submission deck and walkthrough video live in [docs/submission/](docs/submission/).
 
 | Gate | Question it answers | Evidence stored |
 |---|---|---|

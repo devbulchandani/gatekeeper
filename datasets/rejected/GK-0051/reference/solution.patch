@@ -1,0 +1,41 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index fadae94..2c7c5d5 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -73,7 +73,9 @@ class ProgressBar(t.Generic[V]):
+         color: bool | None = None,
+         update_min_steps: int = 1,
+         width: int = 30,
++        show_elapsed: bool = False,
+     ) -> None:
++        self.show_elapsed = show_elapsed
+         self.fill_char = fill_char
+         self.empty_char = empty_char
+         self.bar_template = bar_template
+@@ -177,6 +179,17 @@ class ProgressBar(t.Generic[V]):
+             return self.time_per_iteration * (self.length - self.pos)
+         return 0.0
+ 
++    def format_elapsed(self) -> str:
++        t = int(time.time() - self.start)
++        seconds = t % 60
++        t //= 60
++        minutes = t % 60
++        t //= 60
++        hours = t
++        if hours > 0:
++            return f"{hours:02}:{minutes:02}:{seconds:02}"
++        return f"{minutes:02}:{seconds:02}"
++
+     def format_eta(self) -> str:
+         if self.eta_known:
+             t = int(self.eta)
+@@ -239,6 +252,8 @@ class ProgressBar(t.Generic[V]):
+             info_bits.append(self.format_pct())
+         if self.show_eta and self.eta_known and not self.finished:
+             info_bits.append(self.format_eta())
++        if self.show_elapsed:
++            info_bits.append(self.format_elapsed())
+         if self.item_show_func is not None:
+             item_info = self.item_show_func(self.current_item)
+             if item_info is not None:

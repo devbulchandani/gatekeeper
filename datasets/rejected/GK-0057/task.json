@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0057",
+  "seed": 6050,
+  "title": "Add a frozen property to ProgressBar to freeze or unfreeze its visual rendering state",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a way to freeze a progress bar so that updates do not re-render the progress line until unfrozen.",
+    "tier2": "Implement a `frozen` boolean property (and parameter) on `ProgressBar` that prevents `render_progress` from updating the terminal output when set to `True`. When toggled back to `False`, rendering resumes normally.",
+    "tier3": "Add a `frozen: bool = False` keyword argument to `ProgressBar.__init__` and assign it to an instance attribute `self.frozen`. Also expose `frozen` as a public boolean property/attribute on `ProgressBar` instances. In `ProgressBar.render_progress`, immediately return without writing or rendering if `self.frozen` is `True`. When `self.frozen` is changed from `True` to `False`, subsequent calls to `render_progress()` or `update()` must proceed with rendering normally. Default behavior when `frozen` is not specified must remain `False` (fully active rendering)."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:52:31+00:00"
+}

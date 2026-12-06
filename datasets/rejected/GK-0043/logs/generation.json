@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18658,
+      "completion_tokens": 373
+    },
+    "latency_s": 2.326,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18859,
+      "completion_tokens": 265
+    },
+    "attempts": 2,
+    "notes": "src/click/_termui_impl.py: Add elapsed time property to ProgressBar returning the floating-point difference between time.time() and self.start. (edit protocol) | src/click/_termui_impl.py review: Converted elapsed from a property to a method elapsed(self) -> float on ProgressBar as requested by the strict specification."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10099,
+      "completion_tokens": 363
+    },
+    "attempts": 1,
+    "notes": "Tests for the new elapsed method on ProgressBar across tier levels."
+  },
+  "acceptance_criteria": [
+    "Calling `bar.elapsed()` (or accessing `bar.elapsed` if implemented as a property) on an active ProgressBar instance returns a float value >= 0.0.",
+    "The elapsed time increases monotonically as time passes or as steps are executed.",
+    "When a progress bar finishes, the elapsed time remains accessible and reflects the total duration.",
+    "The default behaviour and existing attributes of ProgressBar are completely unaffected by this addition."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

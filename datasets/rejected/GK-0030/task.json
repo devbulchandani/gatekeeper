@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0030",
+  "seed": 5001,
+  "title": "Add strip_progress option to ProgressBar for stripping carriage returns",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add an option to the progress bar implementation that allows stripping carriage return characters when rendering or finishing the progress bar.",
+    "tier2": "Sometimes progress bars are used in environments where carriage returns (`\\r`) cause unwanted artifacts or where plain newline-separated progress updates are desired. Add a `strip_progress: bool = False` parameter to the `ProgressBar` constructor. When `strip_progress` is set to `True`, any carriage return character (`\\r`) in rendered progress strings or output sequences should be stripped out.",
+    "tier3": "Modify the `ProgressBar.__init__` method in `src/click/_termui_impl.py` to accept an additional keyword-only or positional/keyword parameter `strip_progress: bool = False`, and store it as `self.strip_progress = strip_progress`. When `self.strip_progress` is `True`, modify `render_progress` and `render_finish` (or wherever `BEFORE_BAR` or carriage returns are written to `self.file`) such that any output text containing `\\r` has the `\\r` characters removed or replaced with empty strings before writing to `self.file`. When `strip_progress` is `False` (the default), existing behavior where `BEFORE_BAR` contains `\\r` must be preserved exactly."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:34:52+00:00"
+}

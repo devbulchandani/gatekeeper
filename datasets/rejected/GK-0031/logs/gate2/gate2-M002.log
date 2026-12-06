@@ -1,0 +1,74 @@
+$ docker run --rm --name gk-939f90de9dd4 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0031-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-8jqlsno4:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.716s
+--- stdout ---
+..FF                                                                     [100%]
+=================================== FAILURES ===================================
+_____ test_cli_runner_invoke_strip_progress_parameter_behavior[False-True] _____
+
+strip_progress = False, has_carriage_return = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "strip_progress,has_carriage_return",
+        [
+            (False, True),
+            (True, False),
+        ],
+    )
+    def test_cli_runner_invoke_strip_progress_parameter_behavior(strip_progress, has_carriage_return):
+        runner = CliRunner()
+        @click.command()
+        def cli():
+            click.echo("step 1\rstep 2", nl=False)
+    
+        result = runner.invoke(cli, strip_progress=strip_progress)
+        assert result.exit_code == 0
+        if has_carriage_return:
+>           assert "\r" in result.output_bytes.decode("utf-8") or "\r" in result.stdout_bytes.decode("utf-8")
+E           AssertionError: assert ('\r' in 'step 2' or '\r' in 'step 2')
+E            +  where 'step 2' = <built-in method decode of bytes object at 0xffff88f5d8f0>('utf-8')
+E            +    where <built-in method decode of bytes object at 0xffff88f5d8f0> = b'step 2'.decode
+E            +      where b'step 2' = <Result okay>.output_bytes
+E            +  and   'step 2' = <built-in method decode of bytes object at 0xffff88f5f870>('utf-8')
+E            +    where <built-in method decode of bytes object at 0xffff88f5f870> = b'step 2'.decode
+E            +      where b'step 2' = <Result okay>.stdout_bytes
+
+tests/test_gatekeeper.py:46: AssertionError
+_____ test_cli_runner_invoke_strip_progress_parameter_behavior[True-False] _____
+
+strip_progress = True, has_carriage_return = False
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "strip_progress,has_carriage_return",
+        [
+            (False, True),
+            (True, False),
+        ],
+    )
+    def test_cli_runner_invoke_strip_progress_parameter_behavior(strip_progress, has_carriage_return):
+        runner = CliRunner()
+        @click.command()
+        def cli():
+            click.echo("step 1\rstep 2", nl=False)
+    
+        result = runner.invoke(cli, strip_progress=strip_progress)
+        assert result.exit_code == 0
+        if has_carriage_return:
+            assert "\r" in result.output_bytes.decode("utf-8") or "\r" in result.stdout_bytes.decode("utf-8")
+        else:
+>           assert "\r" not in result.output_bytes.decode("utf-8")
+E           AssertionError: assert '\r' not in 'step 1\rstep 2'
+E             
+E             '\r' is contained here:
+E               step 1
+E               step 2
+
+tests/test_gatekeeper.py:48: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_cli_runner_invoke_strip_progress_parameter_behavior[False-True]
+FAILED tests/test_gatekeeper.py::test_cli_runner_invoke_strip_progress_parameter_behavior[True-False]
+2 failed, 2 passed in 0.02s
+
+--- stderr ---
+

@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0042",
+  "seed": 5085,
+  "title": "Add a is_finished method to ProgressBar to check if completion criteria are met",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a method to the progress bar to check whether it has finished running.",
+    "tier2": "Implement a public method `is_finished()` on the `ProgressBar` class in `src/click/_termui_impl.py` that returns a boolean indicating whether the progress bar has completed its iteration or reached its final state.",
+    "tier3": "Add a method `is_finished(self) -> bool` to the `ProgressBar` class in `src/click/_termui_impl.py`. The method must return `True` if `self.finished` is `True` or if `self.length` is not `None` and `self.pos >= self.length`, and `False` otherwise, without altering existing attributes or side effects."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:41:42+00:00"
+}

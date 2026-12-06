@@ -1,0 +1,16 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index fadae94..3b484ed 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -171,6 +171,11 @@ class ProgressBar(t.Generic[V]):
+             return 0.0
+         return sum(self.avg) / float(len(self.avg))
+ 
++    def format_rate(self) -> str:
++        if self.time_per_iteration == 0.0 or self.pos == 0:
++            return "0.00 it/s"
++        return f"{1.0 / self.time_per_iteration:.2f} it/s"
++
+     @property
+     def eta(self) -> float:
+         if self.length is not None and not self.finished:

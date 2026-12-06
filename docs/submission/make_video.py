@@ -43,8 +43,13 @@ def harbor_reward(mode: str, task_id: str = "GK-0039") -> dict:
 
 
 def latest_campaign() -> dict:
-    reports = sorted((ROOT / "datasets" / "campaigns").glob("*-click*.json"))
-    return json.loads(reports[-1].read_text()) if reports else {}
+    # Use the largest click campaign: it is the run that demonstrates throughput.
+    best: dict = {}
+    for path in (ROOT / "datasets" / "campaigns").glob("*-click*.json"):
+        data = json.loads(path.read_text())
+        if len(data.get("attempts", [])) > len(best.get("attempts", [])):
+            best = data
+    return best
 
 
 BASE_CSS = """

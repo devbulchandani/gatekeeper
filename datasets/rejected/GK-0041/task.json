@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0041",
+  "seed": 5078,
+  "title": "Add format_eta method to ProgressBar",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a format_eta method to ProgressBar to format the remaining estimated time into a human-readable string.",
+    "tier2": "Implement a public `format_eta(self) -> str` method on the `ProgressBar` class in `src/click/_termui_impl.py`. When the ETA is known and valid, it should format the remaining seconds into a string representation matching Click's existing ETA rendering logic.",
+    "tier3": "Add the method `format_eta(self) -> str` to the `ProgressBar` class in `src/click/_termui_impl.py`. If `self.eta_known` is True, it converts `self.eta` into seconds, minutes, hours, and days, returning a formatted string using the exact existing format rules used inside `ProgressBar.format_progress_line()` (e.g. `HH:MM:SS` or `{d}d {h:02}:{m:02}:{s:02}`). If `self.eta_known` is False or ETA is not available, it returns an empty string `\"\"`."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:40:50+00:00"
+}

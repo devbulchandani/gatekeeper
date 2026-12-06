@@ -1,0 +1,28 @@
+$ docker run --rm --name gk-6cf425d0d0bf --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0065-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-zvurfyy9:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.777s
+--- stdout ---
+.....F                                                                   [100%]
+=================================== FAILURES ===================================
+___________________ test_progressbar_format_remaining_active ___________________
+
+    @pytest.mark.tier3
+    def test_progressbar_format_remaining_active():
+        bar = click.progressbar(range(10), length=10)
+        bar.eta_known = True
+        bar.finished = False
+        # Artificially set avg and pos to simulate known ETA
+        bar.avg = [1.0]
+        bar.pos = 5
+        res = bar.format_remaining()
+        assert isinstance(res, str)
+>       assert len(res) > 0
+E       AssertionError: assert 0 > 0
+E        +  where 0 = len('')
+
+tests/test_gatekeeper.py:50: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_remaining_active - A...
+1 failed, 5 passed in 0.03s
+
+--- stderr ---
+

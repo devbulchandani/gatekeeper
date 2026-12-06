@@ -1,0 +1,74 @@
+$ docker run --rm --name gk-6b5b12084b6e --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-n8u2e36z:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.838s
+--- stdout ---
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+___________________ test_progress_bar_finished_method_exists ___________________
+
+    @pytest.mark.tier1
+    def test_progress_bar_finished_method_exists():
+        bar = click.progressbar(range(5))
+>       assert hasattr(bar, "is_finished")
+E       AssertionError: assert False
+E        +  where False = hasattr(<click._termui_impl.ProgressBar object at 0xffffadb73a90>, 'is_finished')
+
+tests/test_gatekeeper.py:7: AssertionError
+________________________ test_is_finished_initial_state ________________________
+
+    @pytest.mark.tier2
+    def test_is_finished_initial_state():
+        bar = click.progressbar(range(5))
+>       assert bar.is_finished() is False
+               ^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'is_finished'
+
+tests/test_gatekeeper.py:12: AttributeError
+________________________ test_is_finished_after_finish _________________________
+
+    @pytest.mark.tier2
+    def test_is_finished_after_finish():
+        bar = click.progressbar(range(5))
+        bar.finish()
+>       assert bar.is_finished() is True
+               ^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'is_finished'
+
+tests/test_gatekeeper.py:18: AttributeError
+_____________________ test_is_finished_when_length_reached _____________________
+
+    @pytest.mark.tier3
+    def test_is_finished_when_length_reached():
+        bar = click.progressbar(range(2), length=2)
+        with bar:
+            bar.update(2)
+>       assert bar.is_finished() is True
+               ^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'is_finished'
+
+tests/test_gatekeeper.py:25: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+______________________ test_is_finished_when_not_reached _______________________
+
+    @pytest.mark.tier3
+    def test_is_finished_when_not_reached():
+        bar = click.progressbar(range(5), length=5)
+        with bar:
+            bar.update(1)
+>       assert bar.is_finished() is False
+               ^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'is_finished'
+
+tests/test_gatekeeper.py:32: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progress_bar_finished_method_exists - A...
+FAILED tests/test_gatekeeper.py::test_is_finished_initial_state - AttributeEr...
+FAILED tests/test_gatekeeper.py::test_is_finished_after_finish - AttributeErr...
+FAILED tests/test_gatekeeper.py::test_is_finished_when_length_reached - Attri...
+FAILED tests/test_gatekeeper.py::test_is_finished_when_not_reached - Attribut...
+5 failed in 0.03s
+
+--- stderr ---
+

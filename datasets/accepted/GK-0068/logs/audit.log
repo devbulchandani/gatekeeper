@@ -1,0 +1,10 @@
+audit GK-0068 started 2026-12-06T10:07:32+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 passed
+running gate2 (diff-scoped mutation testing)
+gate2 passed (score=100.0% 12/12)
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+running gate4 (prompt/test alignment)
+gate4 passed
+decision: accepted (20.6s)

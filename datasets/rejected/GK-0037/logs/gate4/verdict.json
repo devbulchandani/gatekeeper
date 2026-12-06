@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite aligns completely with the task specifications. The tier 1 test verifies basic position and finished state reset matching the vague tier 1 requirements. The tier 2 test verifies metrics like completed intervals and rolling averages are cleared, consistent with tier 2 requirements. The tier 3 test comprehensively checks all attributes specified in tier 3, including eta_known, current_item, start, and last_eta timestamps. No unstated assumptions, incorrect tiers, or internal private attribute violations were found."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1380,
+    "completion_tokens": 133
+  }
+}

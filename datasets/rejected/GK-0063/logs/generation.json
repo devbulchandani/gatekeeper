@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-3.1-flash-lite-preview",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18675,
+      "completion_tokens": 431
+    },
+    "latency_s": 2.755,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 9519,
+      "completion_tokens": 452
+    },
+    "attempts": 1,
+    "notes": "src/click/_termui_impl.py: Add eta_format_func parameter to ProgressBar constructor, store as self.eta_format_func, and use it in format_eta when eta_known is True. (edit protocol) | src/click/_termui_impl.py review skipped: attempt 1: edit 1: find text does not occur in the file (first line: '    def format_eta(self) -> str:'); attempt 2: edits produced no change; attempt 3: edit 1: find text does not occur in the file (first line: '        item_show_func: t.Callable[[V | None]"
+  },
+  "tests": {
+    "model": "gemini-3.1-flash-lite-preview",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10163,
+      "completion_tokens": 779
+    },
+    "attempts": 1,
+    "notes": "The tests verify the addition of the 'eta_format_func' parameter to the ProgressBar constructor, its storage as an instance attribute, and the conditional logic within 'format_eta' as specified in the tiers. Tier 1 covers the basic API addition, Tier 2 covers the functional override, and Tier 3 covers the default state, boundary conditions (eta_known), and the requirement that the formatter is only invoked when eta is known."
+  },
+  "acceptance_criteria": [
+    "The ProgressBar constructor accepts a new optional keyword argument 'eta_format_func'.",
+    "If 'eta_format_func' is not provided, the progress bar continues to use the default internal ETA formatting.",
+    "If 'eta_format_func' is provided, 'format_eta()' returns the result of calling that function with the current ETA value.",
+    "The custom formatter is only invoked when 'eta_known' is True.",
+    "The default behavior remains unchanged when 'eta_format_func' is omitted."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

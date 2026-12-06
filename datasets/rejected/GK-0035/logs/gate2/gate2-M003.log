@@ -1,0 +1,127 @@
+$ docker run --rm --name gk-1fc9dfabb28e --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0035-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-t2zj9dvc:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.748s
+--- stdout ---
+.F..FF...F                                                               [100%]
+=================================== FAILURES ===================================
+_________________ test_format_percent_matches_state_and_rules __________________
+
+    @pytest.mark.tier2
+    def test_format_percent_matches_state_and_rules():
+        with ProgressBar(range(10)) as bar:
+            assert bar.format_percent() == "  0%"
+            bar.update(5)
+            assert bar.format_percent() == " 50%"
+            bar.update(5)
+>           assert bar.format_percent() == "100%"
+E           AssertionError: assert '101%' == '100%'
+E             
+E             - 100%
+E             ?   ^
+E             + 101%
+E             ?   ^
+
+tests/test_gatekeeper.py:19: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+______ test_format_percent_boundaries_and_exact_values[10-10-False-100%] _______
+
+pos = 10, length = 10, finished = False, expected = '100%'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "pos, length, finished, expected",
+        [
+            (0, 10, False, "  0%"),
+            (5, 10, False, " 50%"),
+            (10, 10, False, "100%"),
+            (10, 10, True, "100%"),
+            (0, 100, False, "  0%"),
+            (1, 100, False, "  1%"),
+            (10, 100, False, " 10%"),
+            (100, 100, False, "100%"),
+        ],
+    )
+    def test_format_percent_boundaries_and_exact_values(pos, length, finished, expected):
+        bar = ProgressBar(range(length), length=length)
+        bar.pos = pos
+        bar.finished = finished
+>       assert bar.format_percent() == expected
+E       AssertionError: assert '101%' == '100%'
+E         
+E         - 100%
+E         ?   ^
+E         + 101%
+E         ?   ^
+
+tests/test_gatekeeper.py:39: AssertionError
+_______ test_format_percent_boundaries_and_exact_values[10-10-True-100%] _______
+
+pos = 10, length = 10, finished = True, expected = '100%'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "pos, length, finished, expected",
+        [
+            (0, 10, False, "  0%"),
+            (5, 10, False, " 50%"),
+            (10, 10, False, "100%"),
+            (10, 10, True, "100%"),
+            (0, 100, False, "  0%"),
+            (1, 100, False, "  1%"),
+            (10, 100, False, " 10%"),
+            (100, 100, False, "100%"),
+        ],
+    )
+    def test_format_percent_boundaries_and_exact_values(pos, length, finished, expected):
+        bar = ProgressBar(range(length), length=length)
+        bar.pos = pos
+        bar.finished = finished
+>       assert bar.format_percent() == expected
+E       AssertionError: assert '101%' == '100%'
+E         
+E         - 100%
+E         ?   ^
+E         + 101%
+E         ?   ^
+
+tests/test_gatekeeper.py:39: AssertionError
+_____ test_format_percent_boundaries_and_exact_values[100-100-False-100%] ______
+
+pos = 100, length = 100, finished = False, expected = '100%'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "pos, length, finished, expected",
+        [
+            (0, 10, False, "  0%"),
+            (5, 10, False, " 50%"),
+            (10, 10, False, "100%"),
+            (10, 10, True, "100%"),
+            (0, 100, False, "  0%"),
+            (1, 100, False, "  1%"),
+            (10, 100, False, " 10%"),
+            (100, 100, False, "100%"),
+        ],
+    )
+    def test_format_percent_boundaries_and_exact_values(pos, length, finished, expected):
+        bar = ProgressBar(range(length), length=length)
+        bar.pos = pos
+        bar.finished = finished
+>       assert bar.format_percent() == expected
+E       AssertionError: assert '101%' == '100%'
+E         
+E         - 100%
+E         ?   ^
+E         + 101%
+E         ?   ^
+
+tests/test_gatekeeper.py:39: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_format_percent_matches_state_and_rules
+FAILED tests/test_gatekeeper.py::test_format_percent_boundaries_and_exact_values[10-10-False-100%]
+FAILED tests/test_gatekeeper.py::test_format_percent_boundaries_and_exact_values[10-10-True-100%]
+FAILED tests/test_gatekeeper.py::test_format_percent_boundaries_and_exact_values[100-100-False-100%]
+4 failed, 6 passed in 0.03s
+
+--- stderr ---
+

@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0058",
+  "seed": 6057,
+  "title": "Add an option to ProgressBar to format or show custom remaining percentage precision",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add support for customizing the percentage decimal precision displayed by progress bars.",
+    "tier2": "Enhance the ProgressBar class to accept a configuration option or method parameter specifying decimal places for percentage rendering, while maintaining standard whole-number integer percentage formatting by default.",
+    "tier3": "Add an optional keyword argument `percent_format` or `show_percent` modifier, or specifically add a `pct_digits` integer parameter (defaulting to 0) to `ProgressBar.__init__`. When `pct_digits` is greater than 0, `ProgressBar.format_pct()` must format the percentage as a float string with the specified number of decimal places (e.g., `54.2%` for 1 digit when `pct = 0.542`). If `pct_digits` is 0, preserve exact existing integer formatting behavior (e.g., ` 54%`)."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:53:47+00:00"
+}

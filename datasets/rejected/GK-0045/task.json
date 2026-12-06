@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0045",
+  "seed": 5106,
+  "title": "Add an option to CliRunner to specify a custom terminal width for tests",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a way to configure a custom terminal width when initializing a CliRunner so that commands formatting output based on width can be tested easily.",
+    "tier2": "Extend the CliRunner constructor to accept an optional `terminal_width` integer parameter. When provided, this width should be used during runner isolation instead of the default fixed width of 80, allowing tests to verify formatting for different screen sizes. If not provided or None, it should fall back to the existing default behavior of 80 characters.",
+    "tier3": "Modify the `CliRunner.__init__` signature in `src/click/testing.py` to accept an optional keyword-only or positional parameter `terminal_width: int | None = None`. Store this parameter as an attribute on the `CliRunner` instance. Inside `CliRunner.isolation`, replace the hardcoded assignment `formatting.FORCED_WIDTH = 80` with `formatting.FORCED_WIDTH = self.terminal_width if self.terminal_width is not None else 80`. If `terminal_width` is passed as a non-integer value or is less than or equal to 0, raise a `ValueError` during initialization."
+  },
+  "target_files": [
+    "src/click/testing.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:42:47+00:00"
+}

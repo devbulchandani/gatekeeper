@@ -1,0 +1,67 @@
+$ docker run --rm --name gk-41056b0f260a --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-kr86nj3l:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.942s
+--- stdout ---
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_____________________ test_eta_format_customization_basic ______________________
+
+    @pytest.mark.tier1
+    def test_eta_format_customization_basic():
+        """Assert that a custom ETA formatter can be provided to the progress bar."""
+        def custom_formatter(eta):
+            return "custom"
+    
+>       bar = ProgressBar(iterable=range(10), eta_format_func=custom_formatter)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ProgressBar.__init__() got an unexpected keyword argument 'eta_format_func'
+
+tests/test_gatekeeper.py:11: TypeError
+_________________________ test_eta_format_usage_logic __________________________
+
+    @pytest.mark.tier2
+    def test_eta_format_usage_logic():
+        """Assert that the progress bar uses the custom formatter when provided."""
+        def custom_formatter(eta):
+            return f"ETA:{int(eta)}"
+    
+>       bar = ProgressBar(iterable=range(10), eta_format_func=custom_formatter)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ProgressBar.__init__() got an unexpected keyword argument 'eta_format_func'
+
+tests/test_gatekeeper.py:20: TypeError
+_______________________ test_eta_format_default_behavior _______________________
+
+    @pytest.mark.tier3
+    def test_eta_format_default_behavior():
+        """Assert default behavior when no custom formatter is provided."""
+        bar = ProgressBar(iterable=range(10))
+>       assert bar.eta_format_func is None
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'eta_format_func'
+
+tests/test_gatekeeper.py:34: AttributeError
+_____________________ test_eta_format_invocation_boundary ______________________
+
+    @pytest.mark.tier3
+    def test_eta_format_invocation_boundary():
+        """Assert the custom formatter is only called when eta_known is True."""
+        call_count = 0
+        def custom_formatter(eta):
+            nonlocal call_count
+            call_count += 1
+            return "test"
+    
+>       bar = ProgressBar(iterable=range(10), eta_format_func=custom_formatter)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ProgressBar.__init__() got an unexpected keyword argument 'eta_format_func'
+
+tests/test_gatekeeper.py:53: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_eta_format_customization_basic - TypeEr...
+FAILED tests/test_gatekeeper.py::test_eta_format_usage_logic - TypeError: Pro...
+FAILED tests/test_gatekeeper.py::test_eta_format_default_behavior - Attribute...
+FAILED tests/test_gatekeeper.py::test_eta_format_invocation_boundary - TypeEr...
+4 failed in 0.03s
+
+--- stderr ---
+

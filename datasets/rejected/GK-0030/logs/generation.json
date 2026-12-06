@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18506,
+      "completion_tokens": 485
+    },
+    "latency_s": 2.757,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 9552,
+      "completion_tokens": 509
+    },
+    "attempts": 1,
+    "notes": "src/click/_termui_impl.py: Add strip_progress option to ProgressBar and remove/replace \\r characters when strip_progress is True. (edit protocol) | src/click/_termui_impl.py review skipped: attempt 1: 1 validation error for EditDraft\nedits\n  List should have at least 1 item after validation, not 0 [type=too_short, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short; attempt 2: edit 1: "
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10254,
+      "completion_tokens": 427
+    },
+    "attempts": 2,
+    "notes": "Generated test suite for progress bar strip_progress feature covering tiers 1, 2, and 3."
+  },
+  "acceptance_criteria": [
+    "ProgressBar accepts a `strip_progress` boolean parameter defaulting to False.",
+    "When `strip_progress=False`, the progress bar writes `\\r` characters as part of its standard rendering output.",
+    "When `strip_progress=True`, all `\\r` characters are filtered out of the rendered progress output written to the target file.",
+    "Default invocation without `strip_progress` exhibits identical behavior to existing versions."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

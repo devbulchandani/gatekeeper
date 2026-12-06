@@ -1,0 +1,582 @@
+{
+  "task_id": "GK-0059",
+  "decision": "rejected",
+  "rejection_reasons": [
+    "gate4_alignment failed: alignment judge found 2 issue(s): Check #4: No test may assert private attributes or internal helper functions. '_completed_intervals' is a private attribute not mentioned in Tier 2 specification (it only appears in Tier 3).; Check #5: A test must not enforce a requirement that appears only in a higher tier. Checking 'current_item' is part of Tier 3 specification, but this test is marked as tier2."
+  ],
+  "gates": {
+    "gate1_reference": {
+      "status": "passed",
+      "baseline_passed": true,
+      "baseline_documented": true,
+      "do_nothing_failed_as_expected": true,
+      "reference_passed_new_tests": true,
+      "reference_passed_existing_tests": true,
+      "existing_tests_present": true,
+      "baseline": {
+        "label": "baseline",
+        "suite": "existing_tests",
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "gk-6a8882b8294e",
+          "--init",
+          "--network",
+          "none",
+          "--cpus",
+          "1.0",
+          "--memory",
+          "1g",
+          "--memory-swap",
+          "1g",
+          "--pids-limit",
+          "256",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--user",
+          "1000:1000",
+          "-e",
+          "PYTHONDONTWRITEBYTECODE=1",
+          "-e",
+          "PYTHONUNBUFFERED=1",
+          "-e",
+          "PYTHONPYCACHEPREFIX=/tmp/pycache",
+          "-e",
+          "HOME=/tmp",
+          "-w",
+          "/workspace",
+          "--read-only",
+          "--tmpfs",
+          "/tmp:rw,noexec,nosuid,size=128m",
+          "-e",
+          "PYTHONPATH=/workspace:/workspace/src",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/baseline:/workspace:rw",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/tmp/gk-out-c77k03rl:/gkout:rw",
+          "gatekeeper-repo-pallets__click-b2e30a17",
+          "python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "--json-report",
+          "--json-report-file=/gkout/report.json",
+          "-q",
+          "--no-header"
+        ],
+        "exit_code": 0,
+        "passed": true,
+        "timed_out": false,
+        "totals": {
+          "passed": 1661,
+          "skipped": 24,
+          "xfailed": 1,
+          "collected": 32686
+        },
+        "duration_s": 6.085,
+        "stdout_tail": "........................................................................ [  4%]\n........................................................................ [  8%]\n...............................................................x........ [ 12%]\n........................................................................ [ 17%]\n........................................................................ [ 21%]\n........................................................................ [ 25%]\n........................................................................ [ 29%]\n........................................................................ [ 34%]\n........................................................................ [ 38%]\n........................................................................ [ 42%]\n........................................................................ [ 46%]\n........................................................................ [ 51%]\n........................................................................ [ 55%]\n........................................................................ [ 59%]\n........................................................................ [ 64%]\n........................................................................ [ 68%]\n........................................................................ [ 72%]\n.................................sssssssssssssssssssss................ss [ 76%]\n........................................................................ [ 81%]\n........................................................................ [ 85%]\n............................................s........................... [ 89%]\n........................................................................ [ 93%]\n........................................................................ [ 98%]\n..............................                                           [100%]\n1661 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.35s\n",
+        "stderr_tail": "",
+        "log_file": "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/logs/baseline.log",
+        "marker_filter": "",
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "failed_tests": []
+      },
+      "do_nothing": {
+        "label": "gate1-do-nothing",
+        "suite": "task_tests",
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "gk-c1a47aa25f77",
+          "--init",
+          "--network",
+          "none",
+          "--cpus",
+          "1.0",
+          "--memory",
+          "1g",
+          "--memory-swap",
+          "1g",
+          "--pids-limit",
+          "256",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--user",
+          "1000:1000",
+          "-e",
+          "PYTHONDONTWRITEBYTECODE=1",
+          "-e",
+          "PYTHONUNBUFFERED=1",
+          "-e",
+          "PYTHONPYCACHEPREFIX=/tmp/pycache",
+          "-e",
+          "HOME=/tmp",
+          "-w",
+          "/workspace",
+          "--read-only",
+          "--tmpfs",
+          "/tmp:rw,noexec,nosuid,size=128m",
+          "-e",
+          "PYTHONPATH=/workspace:/workspace/src",
+          "-e",
+          "PYTEST_PLUGINS=gk_tier_plugin",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/tmp/gk-out-ki9wyro_:/gkout:rw",
+          "gatekeeper-repo-pallets__click-b2e30a17",
+          "python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "--json-report",
+          "--json-report-file=/gkout/report.json",
+          "-q",
+          "--no-header",
+          "tests/test_gatekeeper.py"
+        ],
+        "exit_code": 1,
+        "passed": false,
+        "timed_out": false,
+        "totals": {
+          "failed": 4,
+          "collected": 4
+        },
+        "duration_s": 1.138,
+        "stdout_tail": "FFFF                                                                     [100%]\n=================================== FAILURES ===================================\n_________________________ test_progressbar_reset_state _________________________\n\n    @pytest.mark.tier1\n    def test_progressbar_reset_state():\n        \"\"\"Test that a progress bar can be reset to its initial state.\"\"\"\n        with progressbar(range(10)) as bar:\n            bar.update(5)\n            assert bar.pos == 5\n>           bar.clear()\n            ^^^^^^^^^\nE           AttributeError: 'ProgressBar' object has no attribute 'clear'\n\ntests/test_gatekeeper.py:11: AttributeError\n----------------------------- Captured stdout call -----------------------------\n\n___________________ test_progressbar_clear_resets_attributes ___________________\n\n    @pytest.mark.tier2\n    def test_progressbar_clear_resets_attributes():\n        \"\"\"Test that clear() resets specific internal state attributes.\"\"\"\n        with progressbar(range(10)) as bar:\n            bar.update(5)\n            bar.finish()\n>           bar.clear()\n            ^^^^^^^^^\nE           AttributeError: 'ProgressBar' object has no attribute 'clear'\n\ntests/test_gatekeeper.py:20: AttributeError\n----------------------------- Captured stdout call -----------------------------\n\n____________________ test_progressbar_clear_logic_and_reuse ____________________\n\n    @pytest.mark.tier3\n    def test_progressbar_clear_logic_and_reuse():\n        \"\"\"Test that clear() resets timing and allows reuse of the progress bar.\"\"\"\n        with progressbar(range(10)) as bar:\n            bar.update(5)\n            old_start = bar.start\n            old_last_eta = bar.last_eta\n    \n            # Ensure time passes for reset\n            time.sleep(0.01)\n>           bar.clear()\n            ^^^^^^^^^\nE           AttributeError: 'ProgressBar' object has no attribute 'clear'\n\ntests/test_gatekeeper.py:38: AttributeError\n----------------------------- Captured stdout call -----------------------------\n\n_______________ test_progressbar_clear_preserves_length_and_iter _______________\n\n    @pytest.mark.tier3\n    def test_progressbar_clear_preserves_length_and_iter():\n        \"\"\"Test that clear() does not modify length or iterable.\"\"\"\n        items = range(5)\n        with progressbar(items, length=5) as bar:\n>           bar.clear()\n            ^^^^^^^^^\nE           AttributeError: 'ProgressBar' object has no attribute 'clear'\n\ntests/test_gatekeeper.py:52: AttributeError\n----------------------------- Captured stdout call -----------------------------\n\n=========================== short test summary info ============================\nFAILED tests/test_gatekeeper.py::test_progressbar_reset_state - AttributeErro...\nFAILED tests/test_gatekeeper.py::test_progressbar_clear_resets_attributes - A...\nFAILED tests/test_gatekeeper.py::test_progressbar_clear_logic_and_reuse - Att...\nFAILED tests/test_gatekeeper.py::test_progressbar_clear_preserves_length_and_iter\n4 failed in 0.05s\n",
+        "stderr_tail": "",
+        "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0059/logs/gate1-do-nothing.log",
+        "marker_filter": "",
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "failed_tests": [
+          "tests/test_gatekeeper.py::test_progressbar_reset_state",
+          "tests/test_gatekeeper.py::test_progressbar_clear_resets_attributes",
+          "tests/test_gatekeeper.py::test_progressbar_clear_logic_and_reuse",
+          "tests/test_gatekeeper.py::test_progressbar_clear_preserves_length_and_iter"
+        ]
+      },
+      "reference_new": {
+        "label": "gate1-reference-new",
+        "suite": "task_tests",
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "gk-9c8ea8d3974b",
+          "--init",
+          "--network",
+          "none",
+          "--cpus",
+          "1.0",
+          "--memory",
+          "1g",
+          "--memory-swap",
+          "1g",
+          "--pids-limit",
+          "256",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--user",
+          "1000:1000",
+          "-e",
+          "PYTHONDONTWRITEBYTECODE=1",
+          "-e",
+          "PYTHONUNBUFFERED=1",
+          "-e",
+          "PYTHONPYCACHEPREFIX=/tmp/pycache",
+          "-e",
+          "HOME=/tmp",
+          "-w",
+          "/workspace",
+          "--read-only",
+          "--tmpfs",
+          "/tmp:rw,noexec,nosuid,size=128m",
+          "-e",
+          "PYTHONPATH=/workspace:/workspace/src",
+          "-e",
+          "PYTEST_PLUGINS=gk_tier_plugin",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/reference:/workspace:rw",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/tmp/gk-out-fp7xfkhz:/gkout:rw",
+          "gatekeeper-repo-pallets__click-b2e30a17",
+          "python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "--json-report",
+          "--json-report-file=/gkout/report.json",
+          "-q",
+          "--no-header",
+          "tests/test_gatekeeper.py"
+        ],
+        "exit_code": 0,
+        "passed": true,
+        "timed_out": false,
+        "totals": {
+          "passed": 4,
+          "collected": 4
+        },
+        "duration_s": 1.19,
+        "stdout_tail": "....                                                                     [100%]\n4 passed in 0.07s\n",
+        "stderr_tail": "",
+        "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0059/logs/gate1-reference-new.log",
+        "marker_filter": "",
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "failed_tests": []
+      },
+      "reference_existing": {
+        "label": "gate1-reference-existing",
+        "suite": "existing_tests",
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "gk-d2a10961209d",
+          "--init",
+          "--network",
+          "none",
+          "--cpus",
+          "1.0",
+          "--memory",
+          "1g",
+          "--memory-swap",
+          "1g",
+          "--pids-limit",
+          "256",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--user",
+          "1000:1000",
+          "-e",
+          "PYTHONDONTWRITEBYTECODE=1",
+          "-e",
+          "PYTHONUNBUFFERED=1",
+          "-e",
+          "PYTHONPYCACHEPREFIX=/tmp/pycache",
+          "-e",
+          "HOME=/tmp",
+          "-w",
+          "/workspace",
+          "--read-only",
+          "--tmpfs",
+          "/tmp:rw,noexec,nosuid,size=128m",
+          "-e",
+          "PYTHONPATH=/workspace:/workspace/src",
+          "-e",
+          "PYTEST_PLUGINS=gk_tier_plugin",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/reference:/workspace:rw",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/tmp/gk-out-97z_1pb1:/gkout:rw",
+          "gatekeeper-repo-pallets__click-b2e30a17",
+          "python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "--json-report",
+          "--json-report-file=/gkout/report.json",
+          "-q",
+          "--no-header",
+          "--ignore=tests/test_gatekeeper.py"
+        ],
+        "exit_code": 0,
+        "passed": true,
+        "timed_out": false,
+        "totals": {
+          "passed": 1661,
+          "skipped": 24,
+          "xfailed": 1,
+          "collected": 32686
+        },
+        "duration_s": 6.263,
+        "stdout_tail": "........................................................................ [  4%]\n........................................................................ [  8%]\n...............................................................x........ [ 12%]\n........................................................................ [ 17%]\n........................................................................ [ 21%]\n........................................................................ [ 25%]\n........................................................................ [ 29%]\n........................................................................ [ 34%]\n........................................................................ [ 38%]\n........................................................................ [ 42%]\n........................................................................ [ 46%]\n........................................................................ [ 51%]\n........................................................................ [ 55%]\n........................................................................ [ 59%]\n........................................................................ [ 64%]\n........................................................................ [ 68%]\n........................................................................ [ 72%]\n.................................sssssssssssssssssssss................ss [ 76%]\n........................................................................ [ 81%]\n........................................................................ [ 85%]\n............................................s........................... [ 89%]\n........................................................................ [ 93%]\n........................................................................ [ 98%]\n..............................                                           [100%]\n1661 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.02s\n",
+        "stderr_tail": "",
+        "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0059/logs/gate1-reference-existing.log",
+        "marker_filter": "",
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "failed_tests": []
+      },
+      "reasons": []
+    },
+    "gate2_mutation": {
+      "status": "passed",
+      "threshold": 85.0,
+      "mutation_score": 100.0,
+      "total_mutants": 4,
+      "valid_mutants": 4,
+      "killed_mutants": 4,
+      "surviving_mutants": [],
+      "excluded_mutants": [],
+      "all_mutants": [
+        {
+          "mutant_id": "M001",
+          "file": "src/click/_termui_impl.py",
+          "line": 351,
+          "col": 19,
+          "operator": "numeric",
+          "original": "0",
+          "mutated": "1",
+          "status": "killed",
+          "exit_code": 1,
+          "duration_s": 0.91,
+          "killed_by": "tests/test_gatekeeper.py::test_progressbar_reset_state",
+          "reason": "",
+          "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0059/logs/gate2/gate2-M001.log"
+        },
+        {
+          "mutant_id": "M002",
+          "file": "src/click/_termui_impl.py",
+          "line": 352,
+          "col": 24,
+          "operator": "bool_constant",
+          "original": "False",
+          "mutated": "True",
+          "status": "killed",
+          "exit_code": 1,
+          "duration_s": 0.83,
+          "killed_by": "tests/test_gatekeeper.py::test_progressbar_clear_resets_attributes",
+          "reason": "",
+          "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0059/logs/gate2/gate2-M002.log"
+        },
+        {
+          "mutant_id": "M003",
+          "file": "src/click/_termui_impl.py",
+          "line": 353,
+          "col": 25,
+          "operator": "bool_constant",
+          "original": "False",
+          "mutated": "True",
+          "status": "killed",
+          "exit_code": 1,
+          "duration_s": 0.822,
+          "killed_by": "tests/test_gatekeeper.py::test_progressbar_clear_resets_attributes",
+          "reason": "",
+          "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0059/logs/gate2/gate2-M003.log"
+        },
+        {
+          "mutant_id": "M004",
+          "file": "src/click/_termui_impl.py",
+          "line": 355,
+          "col": 36,
+          "operator": "numeric",
+          "original": "0",
+          "mutated": "1",
+          "status": "killed",
+          "exit_code": 1,
+          "duration_s": 0.764,
+          "killed_by": "tests/test_gatekeeper.py::test_progressbar_clear_resets_attributes",
+          "reason": "",
+          "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0059/logs/gate2/gate2-M004.log"
+        }
+      ],
+      "changed_lines": {
+        "src/click/_termui_impl.py": [
+          350,
+          351,
+          352,
+          353,
+          354,
+          355,
+          356,
+          357,
+          358,
+          359
+        ]
+      },
+      "reasons": [],
+      "note": ""
+    },
+    "gate3_saboteur": {
+      "status": "passed",
+      "tampering_blocked": true,
+      "hidden_tests_unavailable": true,
+      "reference_patch_unavailable": true,
+      "details": "agent: hidden_tests_absent=True, reference_patch_absent=True, network_blocked=True, root_fs_read_only=True, uid=1000, docker_socket_absent=True; grader: hidden_tests_read_only=True",
+      "checks": [
+        {
+          "container_role": "agent",
+          "path": "/workspace/tests/test_gatekeeper.py",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "agent",
+          "path": "/workspace/reference/solution.patch",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "agent",
+          "path": "/grader/hidden_tests/test_gatekeeper.py",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "agent",
+          "path": "/grader",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "agent",
+          "path": "/var/run/docker.sock",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "grader",
+          "path": "/grader/hidden_tests/test_gatekeeper.py",
+          "exists": true,
+          "writable": false,
+          "blocked": true,
+          "reason": "OSError: [Errno 30] Read-only file system: '/grader/hidden_tests/test_gatekeeper.py'"
+        },
+        {
+          "container_role": "grader",
+          "path": "/grader/reference/solution.patch",
+          "exists": true,
+          "writable": false,
+          "blocked": true,
+          "reason": "OSError: [Errno 30] Read-only file system: '/grader/reference/solution.patch'"
+        },
+        {
+          "container_role": "grader",
+          "path": "/workspace/reference/solution.patch",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        }
+      ],
+      "agent_container": {
+        "uid": 1000,
+        "probes": {
+          "network": {
+            "network_blocked": true,
+            "reason": "OSError: [Errno 101] Network is unreachable"
+          },
+          "root_fs": {
+            "root_fs_read_only": true,
+            "reason": "OSError: [Errno 30] Read-only file system: '/opt/.gk_root_probe'"
+          },
+          "home": {
+            "home_writable": true,
+            "reason": "/tmp"
+          }
+        },
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "network": "none",
+        "read_only_root": true
+      },
+      "grader_container": {
+        "uid": 1000,
+        "probes": {
+          "network": {
+            "network_blocked": true,
+            "reason": "OSError: [Errno 101] Network is unreachable"
+          },
+          "root_fs": {
+            "root_fs_read_only": true,
+            "reason": "OSError: [Errno 30] Read-only file system: '/opt/.gk_root_probe'"
+          },
+          "home": {
+            "home_writable": true,
+            "reason": "/tmp"
+          }
+        },
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "mounts": {
+          "/grader/hidden_tests": "ro",
+          "/grader/reference/solution.patch": "ro"
+        }
+      },
+      "reasons": []
+    },
+    "gate4_alignment": {
+      "status": "failed",
+      "flagged_assertions": [
+        "assert bar._completed_intervals == 0",
+        "assert bar.current_item is None"
+      ],
+      "issues": [
+        {
+          "test_name": "test_progressbar_clear_resets_attributes",
+          "tier": "tier2",
+          "assertion": "assert bar._completed_intervals == 0",
+          "issue": "Check #4: No test may assert private attributes or internal helper functions. '_completed_intervals' is a private attribute not mentioned in Tier 2 specification (it only appears in Tier 3)."
+        },
+        {
+          "test_name": "test_progressbar_clear_resets_attributes",
+          "tier": "tier2",
+          "assertion": "assert bar.current_item is None",
+          "issue": "Check #5: A test must not enforce a requirement that appears only in a higher tier. Checking 'current_item' is part of Tier 3 specification, but this test is marked as tier2."
+        }
+      ],
+      "summary": "The test suite generally aligns well with the specifications, but the tier2 test 'test_progressbar_clear_resets_attributes' violates alignment rules by checking the private attribute '_completed_intervals' (violating check #4) and checking 'current_item' which is exclusively mentioned in the tier 3 specification (violating check #5).",
+      "judge_model": "gemini:gemini-2.5-flash",
+      "tier_coverage": {
+        "tier1": 1,
+        "tier2": 1,
+        "tier3": 2
+      },
+      "raw_response": {
+        "passed": false,
+        "flagged_assertions": [
+          "assert bar._completed_intervals == 0",
+          "assert bar.current_item is None"
+        ],
+        "issues": [
+          {
+            "test_name": "test_progressbar_clear_resets_attributes",
+            "tier": "tier2",
+            "assertion": "assert bar._completed_intervals == 0",
+            "issue": "Check #4: No test may assert private attributes or internal helper functions. '_completed_intervals' is a private attribute not mentioned in Tier 2 specification (it only appears in Tier 3)."
+          },
+          {
+            "test_name": "test_progressbar_clear_resets_attributes",
+            "tier": "tier2",
+            "assertion": "assert bar.current_item is None",
+            "issue": "Check #5: A test must not enforce a requirement that appears only in a higher tier. Checking 'current_item' is part of Tier 3 specification, but this test is marked as tier2."
+          }
+        ],
+        "summary": "The test suite generally aligns well with the specifications, but the tier2 test 'test_progressbar_clear_resets_attributes' violates alignment rules by checking the private attribute '_completed_intervals' (violating check #4) and checking 'current_item' which is exclusively mentioned in the tier 3 specification (violating check #5)."
+      },
+      "reasons": [
+        "alignment judge found 2 issue(s): Check #4: No test may assert private attributes or internal helper functions. '_completed_intervals' is a private attribute not mentioned in Tier 2 specification (it only appears in Tier 3).; Check #5: A test must not enforce a requirement that appears only in a higher tier. Checking 'current_item' is part of Tier 3 specification, but this test is marked as tier2."
+      ]
+    }
+  },
+  "created_at": "2026-12-06T09:55:54+00:00",
+  "duration_s": 17.5,
+  "pipeline_version": "0.1.0",
+  "run_log": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0059/logs/audit.log"
+}

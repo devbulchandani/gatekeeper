@@ -1,0 +1,26 @@
+$ docker run --rm --name gk-15ba2f0e9a5a --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/reference:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-cet3ntro:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.723s
+--- stdout ---
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+________________ test_progress_bar_peak_width_strict_properties ________________
+
+    @pytest.mark.tier3
+    def test_progress_bar_peak_width_strict_properties():
+        bar = ProgressBar(iterable=range(10), label="a" * 50)
+        assert bar.peak_width == 0
+    
+        with bar:
+>           assert bar.peak_width >= 50
+E           assert 0 >= 50
+E            +  where 0 = <click._termui_impl.ProgressBar object at 0xffffa253d210>.peak_width
+
+tests/test_gatekeeper.py:27: AssertionError
+----------------------------- Captured stdout call -----------------------------
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progress_bar_peak_width_strict_properties
+1 failed, 2 passed in 0.02s
+
+--- stderr ---
+

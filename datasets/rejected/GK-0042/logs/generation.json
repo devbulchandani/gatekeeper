@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18653,
+      "completion_tokens": 379
+    },
+    "latency_s": 2.357,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18909,
+      "completion_tokens": 329
+    },
+    "attempts": 2,
+    "notes": "src/click/_termui_impl.py: Added the is_finished method to ProgressBar class in src/click/_termui_impl.py as specified. (edit protocol) | src/click/_termui_impl.py review: Ensure is_finished method is properly formatted and meets all acceptance criteria."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10113,
+      "completion_tokens": 324
+    },
+    "attempts": 1,
+    "notes": "Authored independent pytest suite targeting ProgressBar.is_finished() across tiers 1, 2, and 3."
+  },
+  "acceptance_criteria": [
+    "Calling `is_finished()` on a newly initialized `ProgressBar` returns `False`.",
+    "Calling `is_finished()` after calling `bar.finish()` returns `True`.",
+    "When a progress bar iterates through or updates up to its total `length`, calling `is_finished()` returns `True`.",
+    "Calling `is_finished()` when `self.finished` is `False` and `self.length` is not reached returns `False`."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

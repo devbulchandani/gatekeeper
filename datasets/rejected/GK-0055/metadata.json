@@ -1,0 +1,60 @@
+{
+  "task_id": "GK-0055",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "seed": 6036,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T09:51:36+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-pallets__click-b2e30a17",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 18661,
+        "completion_tokens": 479
+      },
+      "latency_s": 2.589,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 9595,
+        "completion_tokens": 556
+      },
+      "attempts": 1
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 10325,
+        "completion_tokens": 488
+      },
+      "attempts": 2
+    }
+  },
+  "notes": [
+    "task generation took 39.2s",
+    "acceptance criteria: [\"ProgressBar accepts the new show_remaining parameter in its constructor with a default value of False.\", \"When show_remaining is False, progress bar output matches the original behavior exactly.\", \"When show_remaining is True and length is specified, the remaining number of items is included in the info section.\", \"When the progress bar is finished, the remaining count is no longer displayed even if show_remaining is True.\", \"If iterable/length has no known length, setting show_remaining to True does not add invalid remaining info.\"]",
+    "reference notes: src/click/_termui_impl.py: Added show_remaining parameter to ProgressBar.__init__, implemented format_remaining, and included remaining count in info_bits when enabled and applicable. (edit protocol) | src/click/_termui_impl.py review skipped: attempt 1: edits produced no change; attempt 2: edits produced no change; attempt 3: edits produced no change",
+    "test notes: Independent pytest suite for testing the remaining steps feature in click progress bars across tiers 1, 2, and 3."
+  ]
+}

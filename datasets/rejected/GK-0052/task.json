@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0052",
+  "seed": 6015,
+  "title": "Add a reset method to ProgressBar to restart iteration and reset pos",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a method to ProgressBar that resets its internal position, completion state, and iterator back to the beginning so it can be reused.",
+    "tier2": "Extend the ProgressBar class in `src/click/_termui_impl.py` with a public `reset()` method. When called, it should reset the internal position `pos` to 0, `finished` to False, `eta_known` to False, and reinitialize or reset the underlying iterator if possible or recreate it from the original iterable provided during construction.",
+    "tier3": "Add a method `reset(self, iterable: cabc.Iterable[V] | None = None) -> None` to the `ProgressBar` class in `src/click/_termui_impl.py`. If `iterable` is provided, update `self.iter = iter(iterable)` and recalculate `self.length` if the iterable has a length hint. If `iterable` is `None`, reset the iterator back to the original iterable or range specified at initialization if available, or keep the existing iterator reset logic. Reset `self.pos = 0`, `self.finished = False`, `self.eta_known = False`, `self._completed_intervals = 0`, `self.avg = []`, `self.start = self.last_eta = time.time()`, and `self.current_item = None`. Calling `reset()` must allow running the progress bar context manager or loop again from zero."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:47:16+00:00"
+}

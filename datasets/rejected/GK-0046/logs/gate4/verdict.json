@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully compliant with the specifications across all tiers. Tier 1 tests check the basic counter reset, Tier 2 tests verify reuse states like `finished`, `_completed_intervals`, and `avg` which are mentioned in Tier 2, and Tier 3 tests perform comprehensive strict state checks matching the explicit requirements listed in Tier 3. There are no violations of private attribute checking, unsupported parameters, or higher-tier leakage."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1356,
+    "completion_tokens": 122
+  }
+}

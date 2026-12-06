@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specifications across all tiers. Tier 1 tests verify the presence and return type of `format_remaining`. Tier 2 tests verify empty string returns under specific finished/length conditions. Tier 3 tests thoroughly validate the behavior described in the Tier 3 specification regarding `eta_known`, ETA formatting, and item count calculations."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1536,
+    "completion_tokens": 106
+  }
+}

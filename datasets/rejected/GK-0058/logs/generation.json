@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18671,
+      "completion_tokens": 466
+    },
+    "latency_s": 3.262,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 19133,
+      "completion_tokens": 713
+    },
+    "attempts": 2,
+    "notes": "src/click/_termui_impl.py: Add pct_digits parameter to ProgressBar.__init__ and update format_pct to support custom decimal precision. (edit protocol) | src/click/_termui_impl.py review: Fixed format_pct() when pct_digits is 0 to preserve exact original integer formatting including the leading space padding (e.g. ' 54%')."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10185,
+      "completion_tokens": 540
+    },
+    "attempts": 1,
+    "notes": "Independent test suite covering Tier 1, 2, and 3 requirements for customizing percentage decimal precision in click progress bars."
+  },
+  "acceptance_criteria": [
+    "ProgressBar accepts a new integer parameter `pct_digits` in its constructor, defaulting to 0.",
+    "When `pct_digits` is 0, format_pct() produces integer percentage strings matching the original implementation.",
+    "When `pct_digits` is set to 1, format_pct() produces strings with one decimal place (e.g. ' 50.0%').",
+    "When `pct_digits` is set to 2, format_pct() produces strings with two decimal places (e.g. ' 50.00%').",
+    "The default behaviour when `pct_digits` is omitted remains entirely unchanged."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

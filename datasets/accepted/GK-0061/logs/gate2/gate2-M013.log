@@ -1,0 +1,55 @@
+$ docker run --rm --name gk-ec2cd2d64b49 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0061-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-mdnndvy_:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.731s
+--- stdout ---
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+______________ test_progressbar_format_rate_empty_or_string_tier2 ______________
+
+    @pytest.mark.tier2
+    def test_progressbar_format_rate_empty_or_string_tier2():
+        bar = ProgressBar([1, 2, 3])
+        # Before any progress / time per iteration zero, should return empty string
+        assert bar.format_rate() == ""
+    
+        # Simulate some progress and elapsed time
+        bar.pos = 5
+        bar.avg = [0.1]
+        rate_str = bar.format_rate()
+>       assert isinstance(rate_str, str)
+E       assert False
+E        +  where False = isinstance(None, str)
+
+tests/test_gatekeeper.py:22: AssertionError
+_________ test_progressbar_format_rate_boundaries_and_formatting_tier3 _________
+
+    @pytest.mark.tier3
+    def test_progressbar_format_rate_boundaries_and_formatting_tier3():
+        # Boundary: pos is 0
+        bar1 = ProgressBar([1, 2, 3])
+        bar1.pos = 0
+        bar1.avg = [0.5]
+        assert bar1.format_rate() == ""
+    
+        # Boundary: time_per_iteration is 0.0
+        bar2 = ProgressBar([1, 2, 3])
+        bar2.pos = 5
+        bar2.avg = [0.0]
+        assert bar2.format_rate() == ""
+    
+        # Non-zero pos and non-zero time_per_iteration
+        bar3 = ProgressBar([1, 2, 3])
+        bar3.pos = 10
+        bar3.avg = [0.2] # time_per_iteration = 0.2 -> rate = 1.0 / 0.2 = 5.0
+>       assert bar3.format_rate() == "5.0it/s"
+E       AssertionError: assert None == '5.0it/s'
+E        +  where None = format_rate()
+E        +    where format_rate = <click._termui_impl.ProgressBar object at 0xffff7da12610>.format_rate
+
+tests/test_gatekeeper.py:44: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_rate_empty_or_string_tier2
+FAILED tests/test_gatekeeper.py::test_progressbar_format_rate_boundaries_and_formatting_tier3
+2 failed, 1 passed in 0.02s
+
+--- stderr ---
+

@@ -1,0 +1,60 @@
+{
+  "task_id": "GK-0050",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "seed": 6001,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T09:46:03+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-pallets__click-b2e30a17",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 18655,
+        "completion_tokens": 541
+      },
+      "latency_s": 2.58,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 19280,
+        "completion_tokens": 629
+      },
+      "attempts": 2
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 10380,
+        "completion_tokens": 565
+      },
+      "attempts": 2
+    }
+  },
+  "notes": [
+    "task generation took 16.8s",
+    "acceptance criteria: [\"Calling `bar.reset()` on an active or finished `ProgressBar` sets `bar.pos` back to 0 and `bar.finished` to False.\", \"Calling `bar.reset(length=50)` updates `bar.length` to 50 while resetting position and timers.\", \"After calling `bar.reset()`, the progress bar can be iterated over again in a new `with` block or loop without retaining old progress.\", \"Calling `bar.reset()` resets `bar.avg` to an empty list and clears `bar.current_item` to None.\", \"Existing usage of ProgressBar without calling `reset()` behaves completely unchanged.\"]",
+    "reference notes: src/click/_termui_impl.py: Added the reset method to ProgressBar class as requested by the specification. (edit protocol) | src/click/_termui_impl.py review: Added proper length/iterable handling to reset method according to the strict specification.",
+    "test notes: Tests cover tier1, tier2, and tier3 requirements for ProgressBar reset functionality including parameterized length updates."
+  ]
+}

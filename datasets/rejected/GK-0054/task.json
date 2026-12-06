@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0054",
+  "seed": 6029,
+  "title": "Add format_elapsed method to ProgressBar to format elapsed execution time",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a method to ProgressBar to format and return the elapsed time since the progress bar started running.",
+    "tier2": "Implement a `format_elapsed(self) -> str` method on the `ProgressBar` class in `src/click/_termui_impl.py`. This method should format the total elapsed time from `self.start` to the current time (`time.time()`) as a string similar to the ETA formatting, supporting hours, minutes, and seconds.",
+    "tier3": "Add the public method `format_elapsed(self) -> str` to the `ProgressBar` class in `src/click/_termui_impl.py`. The method computes the elapsed seconds as `time.time() - self.start`. If the elapsed duration is 1 hour or more (i.e. `t >= 3600` or days > 0 / hours > 0), format it as `{d}d {h:02}:{m:02}:{s:02}` where `d` is days, `h` is hours, `m` is minutes, and `s` is seconds, using `_(\"d\")` for the day label if days > 0, or simply `{hours:02}:{minutes:02}:{seconds:02}` when under an hour, matching the time components layout of `format_eta()`. Specifically, compute total integer seconds `t = int(time.time() - self.start)`, extract `seconds = t % 60`, `t //= 60`, `minutes = t % 60`, `t //= 60`, `hours = t % 24`, `t //= 24` (days). If `t > 0` (days > 0), return `\"{d}{day_label} {h:02}:{m:02}:{s:02}\"`, otherwise return `f\"{hours:02}:{minutes:02}:{seconds:02}\"`. No arguments are accepted besides `self`."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:50:18+00:00"
+}

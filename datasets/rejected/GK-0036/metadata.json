@@ -1,0 +1,60 @@
+{
+  "task_id": "GK-0036",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "seed": 5043,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T09:38:15+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-pallets__click-b2e30a17",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 18596,
+        "completion_tokens": 449
+      },
+      "latency_s": 2.58,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 16763,
+        "completion_tokens": 1736
+      },
+      "attempts": 4
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 10249,
+        "completion_tokens": 649
+      },
+      "attempts": 2
+    }
+  },
+  "notes": [
+    "task generation took 18.8s",
+    "acceptance criteria: [\"Calling `CliRunner.invoke` without `mix_stderr` continues to mix stdout and stderr into `result.output` by default.\", \"Passing `mix_stderr=False` prevents stderr from being written to `result.output_bytes` / `result.output`.\", \"Even when `mix_stderr=False`, `result.stderr` and `result.stderr_bytes` successfully capture all stderr writes.\", \"`CliRunner.__init__` accepts `mix_stderr` as an optional parameter to set the default runner behavior.\", \"`Result` instances correctly expose both separated and combined properties depending on the invocation parameters.\"]",
+    "reference notes: src/click/testing.py: Added optional mix_stderr parameter to CliRunner.__init__ and CliRunner.invoke, defaulting to True, and controlling whether result.output receives stderr streams. (edit protocol) | src/click/testing.py review: Added mix_stderr parameter to StreamMixer and isolation context manager to fully support controlling mixing of stderr when mix_stderr=False.",
+    "test notes: Independent pytest suite verifying the mix_stderr feature in CliRunner across tiers 1, 2, and 3."
+  ]
+}

@@ -1,0 +1,49 @@
+$ docker run --rm --name gk-c67835e7b8a6 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-qsilijxc:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.845s
+--- stdout ---
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+________________________ test_progressbar_elapsed_basic ________________________
+
+    @pytest.mark.tier1
+    def test_progressbar_elapsed_basic():
+        with click.progressbar(range(3)) as bar:
+>           elapsed = bar.elapsed
+                      ^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'elapsed'
+
+tests/test_gatekeeper.py:9: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+______________________ test_progressbar_elapsed_property _______________________
+
+    @pytest.mark.tier2
+    def test_progressbar_elapsed_property():
+        with click.progressbar(range(5)) as bar:
+>           val1 = bar.elapsed
+                   ^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'elapsed'
+
+tests/test_gatekeeper.py:16: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+_______________________ test_progressbar_elapsed_strict ________________________
+
+    @pytest.mark.tier3
+    def test_progressbar_elapsed_strict():
+        with click.progressbar([1, 2, 3]) as bar:
+>           assert hasattr(bar, "elapsed")
+E           AssertionError: assert False
+E            +  where False = hasattr(<click._termui_impl.ProgressBar object at 0xffff85a47e90>, 'elapsed')
+
+tests/test_gatekeeper.py:26: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_elapsed_basic - AttributeEr...
+FAILED tests/test_gatekeeper.py::test_progressbar_elapsed_property - Attribut...
+FAILED tests/test_gatekeeper.py::test_progressbar_elapsed_strict - AssertionE...
+3 failed in 0.02s
+
+--- stderr ---
+

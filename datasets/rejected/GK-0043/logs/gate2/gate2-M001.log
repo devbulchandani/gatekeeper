@@ -1,0 +1,55 @@
+$ docker run --rm --name gk-23d60d039b45 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0043-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-xnbwbrjm:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.01s
+--- stdout ---
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____________________ test_progress_bar_elapsed_time_basic _____________________
+
+    @pytest.mark.tier1
+    def test_progress_bar_elapsed_time_basic():
+        with click.progressbar([1, 2, 3]) as bar:
+            elapsed = bar.elapsed()
+>           assert isinstance(elapsed, float)
+E           assert False
+E            +  where False = isinstance(None, float)
+
+tests/test_gatekeeper.py:8: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+_________________ test_progress_bar_elapsed_method_or_property _________________
+
+    @pytest.mark.tier2
+    def test_progress_bar_elapsed_method_or_property():
+        with click.progressbar([1, 2, 3]) as bar:
+            if callable(bar.elapsed):
+                val = bar.elapsed()
+            else:
+                val = bar.elapsed
+>           assert isinstance(val, float)
+E           assert False
+E            +  where False = isinstance(None, float)
+
+tests/test_gatekeeper.py:18: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+_______________ test_progress_bar_elapsed_signature_and_behavior _______________
+
+    @pytest.mark.tier3
+    def test_progress_bar_elapsed_signature_and_behavior():
+        with click.progressbar([1, 2, 3]) as bar:
+            elapsed_1 = bar.elapsed()
+>           assert isinstance(elapsed_1, float)
+E           assert False
+E            +  where False = isinstance(None, float)
+
+tests/test_gatekeeper.py:25: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progress_bar_elapsed_time_basic - asser...
+FAILED tests/test_gatekeeper.py::test_progress_bar_elapsed_method_or_property
+FAILED tests/test_gatekeeper.py::test_progress_bar_elapsed_signature_and_behavior
+3 failed in 0.04s
+
+--- stderr ---
+

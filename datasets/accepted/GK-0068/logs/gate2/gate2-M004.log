@@ -1,0 +1,37 @@
+$ docker run --rm --name gk-ef56605d4ec1 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0068-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-yfi6kvdr:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.754s
+--- stdout ---
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_progressbar_format_elapsed_timing_and_formatting _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff9b95a390>
+
+    @pytest.mark.tier3
+    def test_progressbar_format_elapsed_timing_and_formatting(monkeypatch):
+        bar = click.progressbar(range(10))
+        # Test initial zero/low elapsed
+        assert bar.format_elapsed() == "00:00:00"
+    
+        # Test simulated elapsed time for hours/minutes/seconds (e.g. 3661 seconds = 01:01:01)
+        original_start = bar.start
+        monkeypatch.setattr(time, "time", lambda: original_start + 3661)
+        assert bar.format_elapsed() == "01:01:01"
+    
+        # Test days formatting when elapsed > 86400 seconds (e.g., 1 day, 2 hours, 3 minutes, 4 seconds)
+        monkeypatch.setattr(time, "time", lambda: original_start + 86400 + 7384)
+>       assert bar.format_elapsed() == "1d 02:03:04"
+E       AssertionError: assert '1d 02:03:27' == '1d 02:03:04'
+E         
+E         - 1d 02:03:04
+E         ?          ^^
+E         + 1d 02:03:27
+E         ?          ^^
+
+tests/test_gatekeeper.py:36: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_timing_and_formatting
+1 failed, 2 passed in 0.02s
+
+--- stderr ---
+

@@ -1,0 +1,86 @@
+$ docker run --rm --name gk-ba8fef4e24bb --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/reference:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-v8zm7l41:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.718s
+--- stdout ---
+..FF.                                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_progressbar_strip_behavior_matrix[True-True-False] ____________
+
+hidden = True, is_atty = True, expect_written = False
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "hidden, is_atty, expect_written",
+        [
+            (True, True, False),
+            (False, False, False),
+            (False, True, True),
+        ],
+    )
+    def test_progressbar_strip_behavior_matrix(hidden, is_atty, expect_written):
+        stream = io.StringIO()
+        bar = click.progressbar(
+            range(3), label="Loading", file=stream, hidden=hidden
+        )
+        bar._is_atty = is_atty
+        bar.entered = True
+        bar._last_line = "some previous line"
+    
+        stream.seek(0)
+        stream.truncate(0)
+    
+        bar.strip()
+    
+        if expect_written:
+            assert stream.getvalue() != ""
+            assert bar._last_line is None
+        else:
+            assert stream.getvalue() == ""
+>           assert bar._last_line is None
+E           AssertionError: assert 'some previous line' is None
+E            +  where 'some previous line' = <click._termui_impl.ProgressBar object at 0xffffa18d7610>._last_line
+
+tests/test_gatekeeper.py:51: AssertionError
+__________ test_progressbar_strip_behavior_matrix[False-False-False] ___________
+
+hidden = False, is_atty = False, expect_written = False
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "hidden, is_atty, expect_written",
+        [
+            (True, True, False),
+            (False, False, False),
+            (False, True, True),
+        ],
+    )
+    def test_progressbar_strip_behavior_matrix(hidden, is_atty, expect_written):
+        stream = io.StringIO()
+        bar = click.progressbar(
+            range(3), label="Loading", file=stream, hidden=hidden
+        )
+        bar._is_atty = is_atty
+        bar.entered = True
+        bar._last_line = "some previous line"
+    
+        stream.seek(0)
+        stream.truncate(0)
+    
+        bar.strip()
+    
+        if expect_written:
+            assert stream.getvalue() != ""
+            assert bar._last_line is None
+        else:
+            assert stream.getvalue() == ""
+>           assert bar._last_line is None
+E           AssertionError: assert 'some previous line' is None
+E            +  where 'some previous line' = <click._termui_impl.ProgressBar object at 0xffffa18e7310>._last_line
+
+tests/test_gatekeeper.py:51: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_strip_behavior_matrix[True-True-False]
+FAILED tests/test_gatekeeper.py::test_progressbar_strip_behavior_matrix[False-False-False]
+2 failed, 3 passed in 0.03s
+
+--- stderr ---
+

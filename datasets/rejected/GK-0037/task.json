@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0037",
+  "seed": 5050,
+  "title": "Add a reset method to ProgressBar to reset its progress and position",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a method to reset the progress bar back to its initial position and unfinished state.",
+    "tier2": "Implement a public `reset()` method on the `ProgressBar` class in `src/click/_termui_impl.py`. When called, it should reset the internal position `pos` to 0, clear any completion intervals and rolling averages, and set `finished` back to `False` so the progress bar can be reused or restarted.",
+    "tier3": "Add a public method `reset(self) -> None` to the `ProgressBar` class defined in `src/click/_termui_impl.py`. The method must set `self.pos = 0`, `self.finished = False`, `self.eta_known = False`, `self.current_item = None`, `self._completed_intervals = 0`, `self.avg = []`, and reset `self.start = self.last_eta = time.time()`. If called on an active progress bar instance, subsequent calls to update or iteration will treat the bar as if it has just been initialized at position 0."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:38:36+00:00"
+}

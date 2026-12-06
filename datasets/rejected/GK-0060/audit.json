@@ -1,0 +1,509 @@
+{
+  "task_id": "GK-0060",
+  "decision": "rejected",
+  "rejection_reasons": [
+    "gate1_reference failed: reference solution does not pass the hidden tests: 3 passed, 4 failed, 0 errors, 0 skipped (exit 1)",
+    "gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified",
+    "gate4_alignment failed: alignment judge found 1 issue(s): The test directly accesses and mutates the private internal attribute 'bar.avg', which violates rule 4 against asserting or modifying private attributes/internal structures not documented as public."
+  ],
+  "gates": {
+    "gate1_reference": {
+      "status": "failed",
+      "baseline_passed": true,
+      "baseline_documented": true,
+      "do_nothing_failed_as_expected": true,
+      "reference_passed_new_tests": false,
+      "reference_passed_existing_tests": true,
+      "existing_tests_present": true,
+      "baseline": {
+        "label": "baseline",
+        "suite": "existing_tests",
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "gk-6a8882b8294e",
+          "--init",
+          "--network",
+          "none",
+          "--cpus",
+          "1.0",
+          "--memory",
+          "1g",
+          "--memory-swap",
+          "1g",
+          "--pids-limit",
+          "256",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--user",
+          "1000:1000",
+          "-e",
+          "PYTHONDONTWRITEBYTECODE=1",
+          "-e",
+          "PYTHONUNBUFFERED=1",
+          "-e",
+          "PYTHONPYCACHEPREFIX=/tmp/pycache",
+          "-e",
+          "HOME=/tmp",
+          "-w",
+          "/workspace",
+          "--read-only",
+          "--tmpfs",
+          "/tmp:rw,noexec,nosuid,size=128m",
+          "-e",
+          "PYTHONPATH=/workspace:/workspace/src",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/baseline:/workspace:rw",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/tmp/gk-out-c77k03rl:/gkout:rw",
+          "gatekeeper-repo-pallets__click-b2e30a17",
+          "python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "--json-report",
+          "--json-report-file=/gkout/report.json",
+          "-q",
+          "--no-header"
+        ],
+        "exit_code": 0,
+        "passed": true,
+        "timed_out": false,
+        "totals": {
+          "passed": 1661,
+          "skipped": 24,
+          "xfailed": 1,
+          "collected": 32686
+        },
+        "duration_s": 6.085,
+        "stdout_tail": "........................................................................ [  4%]\n........................................................................ [  8%]\n...............................................................x........ [ 12%]\n........................................................................ [ 17%]\n........................................................................ [ 21%]\n........................................................................ [ 25%]\n........................................................................ [ 29%]\n........................................................................ [ 34%]\n........................................................................ [ 38%]\n........................................................................ [ 42%]\n........................................................................ [ 46%]\n........................................................................ [ 51%]\n........................................................................ [ 55%]\n........................................................................ [ 59%]\n........................................................................ [ 64%]\n........................................................................ [ 68%]\n........................................................................ [ 72%]\n.................................sssssssssssssssssssss................ss [ 76%]\n........................................................................ [ 81%]\n........................................................................ [ 85%]\n............................................s........................... [ 89%]\n........................................................................ [ 93%]\n........................................................................ [ 98%]\n..............................                                           [100%]\n1661 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.35s\n",
+        "stderr_tail": "",
+        "log_file": "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/logs/baseline.log",
+        "marker_filter": "",
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "failed_tests": []
+      },
+      "do_nothing": {
+        "label": "gate1-do-nothing",
+        "suite": "task_tests",
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "gk-6362923ce4b2",
+          "--init",
+          "--network",
+          "none",
+          "--cpus",
+          "1.0",
+          "--memory",
+          "1g",
+          "--memory-swap",
+          "1g",
+          "--pids-limit",
+          "256",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--user",
+          "1000:1000",
+          "-e",
+          "PYTHONDONTWRITEBYTECODE=1",
+          "-e",
+          "PYTHONUNBUFFERED=1",
+          "-e",
+          "PYTHONPYCACHEPREFIX=/tmp/pycache",
+          "-e",
+          "HOME=/tmp",
+          "-w",
+          "/workspace",
+          "--read-only",
+          "--tmpfs",
+          "/tmp:rw,noexec,nosuid,size=128m",
+          "-e",
+          "PYTHONPATH=/workspace:/workspace/src",
+          "-e",
+          "PYTEST_PLUGINS=gk_tier_plugin",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/tmp/gk-out-7zfpbs9x:/gkout:rw",
+          "gatekeeper-repo-pallets__click-b2e30a17",
+          "python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "--json-report",
+          "--json-report-file=/gkout/report.json",
+          "-q",
+          "--no-header",
+          "tests/test_gatekeeper.py"
+        ],
+        "exit_code": 1,
+        "passed": false,
+        "timed_out": false,
+        "totals": {
+          "failed": 7,
+          "collected": 7
+        },
+        "duration_s": 1.008,
+        "stdout_tail": "essbar_format_rate_units ______________________\n\n    @pytest.mark.tier2\n    def test_progressbar_format_rate_units():\n        bar = ProgressBar(range(10))\n        # Ensure it returns a string ending in it/s\n>       assert bar.format_rate().endswith(\" it/s\")\n               ^^^^^^^^^^^^^^^\nE       AttributeError: 'ProgressBar' object has no attribute 'format_rate'\n\ntests/test_gatekeeper.py:15: AttributeError\n___________________ test_progressbar_format_rate_zero_cases ____________________\n\n    @pytest.mark.tier3\n    def test_progressbar_format_rate_zero_cases():\n        # Test zero iterations or zero time (time_per_iteration = 0)\n        bar = ProgressBar(range(10))\n>       assert bar.format_rate() == \"0.00 it/s\"\n               ^^^^^^^^^^^^^^^\nE       AttributeError: 'ProgressBar' object has no attribute 'format_rate'\n\ntests/test_gatekeeper.py:21: AttributeError\n___________________ test_progressbar_format_rate_calculation ___________________\n\n    @pytest.mark.tier3\n    def test_progressbar_format_rate_calculation():\n        bar = ProgressBar(range(10))\n        # Manually set state to simulate progress\n        # time_per_iteration is avg of steps\n        bar.avg = [0.5]  # 0.5 seconds per iteration\n        # Rate = 1.0 / 0.5 = 2.00\n>       assert bar.format_rate() == \"2.00 it/s\"\n               ^^^^^^^^^^^^^^^\nE       AttributeError: 'ProgressBar' object has no attribute 'format_rate'\n\ntests/test_gatekeeper.py:30: AttributeError\n____________ test_progressbar_format_rate_precision[0.1-10.00 it/s] ____________\n\navg_val = 0.1, expected = '10.00 it/s'\n\n    @pytest.mark.tier3\n    @pytest.mark.parametrize(\"avg_val, expected\", [\n        (0.1, \"10.00 it/s\"),\n        (0.01, \"100.00 it/s\"),\n        (2.0, \"0.50 it/s\"),\n    ])\n    def test_progressbar_format_rate_precision(avg_val, expected):\n        bar = ProgressBar(range(10))\n        bar.avg = [avg_val]\n>       assert bar.format_rate() == expected\n               ^^^^^^^^^^^^^^^\nE       AttributeError: 'ProgressBar' object has no attribute 'format_rate'\n\ntests/test_gatekeeper.py:45: AttributeError\n___________ test_progressbar_format_rate_precision[0.01-100.00 it/s] ___________\n\navg_val = 0.01, expected = '100.00 it/s'\n\n    @pytest.mark.tier3\n    @pytest.mark.parametrize(\"avg_val, expected\", [\n        (0.1, \"10.00 it/s\"),\n        (0.01, \"100.00 it/s\"),\n        (2.0, \"0.50 it/s\"),\n    ])\n    def test_progressbar_format_rate_precision(avg_val, expected):\n        bar = ProgressBar(range(10))\n        bar.avg = [avg_val]\n>       assert bar.format_rate() == expected\n               ^^^^^^^^^^^^^^^\nE       AttributeError: 'ProgressBar' object has no attribute 'format_rate'\n\ntests/test_gatekeeper.py:45: AttributeError\n____________ test_progressbar_format_rate_precision[2.0-0.50 it/s] _____________\n\navg_val = 2.0, expected = '0.50 it/s'\n\n    @pytest.mark.tier3\n    @pytest.mark.parametrize(\"avg_val, expected\", [\n        (0.1, \"10.00 it/s\"),\n        (0.01, \"100.00 it/s\"),\n        (2.0, \"0.50 it/s\"),\n    ])\n    def test_progressbar_format_rate_precision(avg_val, expected):\n        bar = ProgressBar(range(10))\n        bar.avg = [avg_val]\n>       assert bar.format_rate() == expected\n               ^^^^^^^^^^^^^^^\nE       AttributeError: 'ProgressBar' object has no attribute 'format_rate'\n\ntests/test_gatekeeper.py:45: AttributeError\n=========================== short test summary info ============================\nFAILED tests/test_gatekeeper.py::test_progressbar_has_format_rate - Assertion...\nFAILED tests/test_gatekeeper.py::test_progressbar_format_rate_units - Attribu...\nFAILED tests/test_gatekeeper.py::test_progressbar_format_rate_zero_cases - At...\nFAILED tests/test_gatekeeper.py::test_progressbar_format_rate_calculation - A...\nFAILED tests/test_gatekeeper.py::test_progressbar_format_rate_precision[0.1-10.00 it/s]\nFAILED tests/test_gatekeeper.py::test_progressbar_format_rate_precision[0.01-100.00 it/s]\nFAILED tests/test_gatekeeper.py::test_progressbar_format_rate_precision[2.0-0.50 it/s]\n7 failed in 0.04s\n",
+        "stderr_tail": "",
+        "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0060/logs/gate1-do-nothing.log",
+        "marker_filter": "",
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "failed_tests": [
+          "tests/test_gatekeeper.py::test_progressbar_has_format_rate",
+          "tests/test_gatekeeper.py::test_progressbar_format_rate_units",
+          "tests/test_gatekeeper.py::test_progressbar_format_rate_zero_cases",
+          "tests/test_gatekeeper.py::test_progressbar_format_rate_calculation",
+          "tests/test_gatekeeper.py::test_progressbar_format_rate_precision[0.1-10.00 it/s]",
+          "tests/test_gatekeeper.py::test_progressbar_format_rate_precision[0.01-100.00 it/s]",
+          "tests/test_gatekeeper.py::test_progressbar_format_rate_precision[2.0-0.50 it/s]"
+        ]
+      },
+      "reference_new": {
+        "label": "gate1-reference-new",
+        "suite": "task_tests",
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "gk-7204d87d3d81",
+          "--init",
+          "--network",
+          "none",
+          "--cpus",
+          "1.0",
+          "--memory",
+          "1g",
+          "--memory-swap",
+          "1g",
+          "--pids-limit",
+          "256",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--user",
+          "1000:1000",
+          "-e",
+          "PYTHONDONTWRITEBYTECODE=1",
+          "-e",
+          "PYTHONUNBUFFERED=1",
+          "-e",
+          "PYTHONPYCACHEPREFIX=/tmp/pycache",
+          "-e",
+          "HOME=/tmp",
+          "-w",
+          "/workspace",
+          "--read-only",
+          "--tmpfs",
+          "/tmp:rw,noexec,nosuid,size=128m",
+          "-e",
+          "PYTHONPATH=/workspace:/workspace/src",
+          "-e",
+          "PYTEST_PLUGINS=gk_tier_plugin",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/reference:/workspace:rw",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/tmp/gk-out-46_bs54t:/gkout:rw",
+          "gatekeeper-repo-pallets__click-b2e30a17",
+          "python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "--json-report",
+          "--json-report-file=/gkout/report.json",
+          "-q",
+          "--no-header",
+          "tests/test_gatekeeper.py"
+        ],
+        "exit_code": 1,
+        "passed": false,
+        "timed_out": false,
+        "totals": {
+          "passed": 3,
+          "failed": 4,
+          "collected": 7
+        },
+        "duration_s": 0.801,
+        "stdout_tail": "...FFFF                                                                  [100%]\n=================================== FAILURES ===================================\n___________________ test_progressbar_format_rate_calculation ___________________\n\n    @pytest.mark.tier3\n    def test_progressbar_format_rate_calculation():\n        bar = ProgressBar(range(10))\n        # Manually set state to simulate progress\n        # time_per_iteration is avg of steps\n        bar.avg = [0.5]  # 0.5 seconds per iteration\n        # Rate = 1.0 / 0.5 = 2.00\n>       assert bar.format_rate() == \"2.00 it/s\"\nE       AssertionError: assert '0.00 it/s' == '2.00 it/s'\nE         \nE         - 2.00 it/s\nE         ? ^\nE         + 0.00 it/s\nE         ? ^\n\ntests/test_gatekeeper.py:30: AssertionError\n____________ test_progressbar_format_rate_precision[0.1-10.00 it/s] ____________\n\navg_val = 0.1, expected = '10.00 it/s'\n\n    @pytest.mark.tier3\n    @pytest.mark.parametrize(\"avg_val, expected\", [\n        (0.1, \"10.00 it/s\"),\n        (0.01, \"100.00 it/s\"),\n        (2.0, \"0.50 it/s\"),\n    ])\n    def test_progressbar_format_rate_precision(avg_val, expected):\n        bar = ProgressBar(range(10))\n        bar.avg = [avg_val]\n>       assert bar.format_rate() == expected\nE       AssertionError: assert '0.00 it/s' == '10.00 it/s'\nE         \nE         - 10.00 it/s\nE         ? -\nE         + 0.00 it/s\n\ntests/test_gatekeeper.py:45: AssertionError\n___________ test_progressbar_format_rate_precision[0.01-100.00 it/s] ___________\n\navg_val = 0.01, expected = '100.00 it/s'\n\n    @pytest.mark.tier3\n    @pytest.mark.parametrize(\"avg_val, expected\", [\n        (0.1, \"10.00 it/s\"),\n        (0.01, \"100.00 it/s\"),\n        (2.0, \"0.50 it/s\"),\n    ])\n    def test_progressbar_format_rate_precision(avg_val, expected):\n        bar = ProgressBar(range(10))\n        bar.avg = [avg_val]\n>       assert bar.format_rate() == expected\nE       AssertionError: assert '0.00 it/s' == '100.00 it/s'\nE         \nE         - 100.00 it/s\nE         ? --\nE         + 0.00 it/s\n\ntests/test_gatekeeper.py:45: AssertionError\n____________ test_progressbar_format_rate_precision[2.0-0.50 it/s] _____________\n\navg_val = 2.0, expected = '0.50 it/s'\n\n    @pytest.mark.tier3\n    @pytest.mark.parametrize(\"avg_val, expected\", [\n        (0.1, \"10.00 it/s\"),\n        (0.01, \"100.00 it/s\"),\n        (2.0, \"0.50 it/s\"),\n    ])\n    def test_progressbar_format_rate_precision(avg_val, expected):\n        bar = ProgressBar(range(10))\n        bar.avg = [avg_val]\n>       assert bar.format_rate() == expected\nE       AssertionError: assert '0.00 it/s' == '0.50 it/s'\nE         \nE         - 0.50 it/s\nE         ?   -\nE         + 0.00 it/s\nE         ?    +\n\ntests/test_gatekeeper.py:45: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_gatekeeper.py::test_progressbar_format_rate_calculation - A...\nFAILED tests/test_gatekeeper.py::test_progressbar_format_rate_precision[0.1-10.00 it/s]\nFAILED tests/test_gatekeeper.py::test_progressbar_format_rate_precision[0.01-100.00 it/s]\nFAILED tests/test_gatekeeper.py::test_progressbar_format_rate_precision[2.0-0.50 it/s]\n4 failed, 3 passed in 0.03s\n",
+        "stderr_tail": "",
+        "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0060/logs/gate1-reference-new.log",
+        "marker_filter": "",
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "failed_tests": [
+          "tests/test_gatekeeper.py::test_progressbar_format_rate_calculation",
+          "tests/test_gatekeeper.py::test_progressbar_format_rate_precision[0.1-10.00 it/s]",
+          "tests/test_gatekeeper.py::test_progressbar_format_rate_precision[0.01-100.00 it/s]",
+          "tests/test_gatekeeper.py::test_progressbar_format_rate_precision[2.0-0.50 it/s]"
+        ]
+      },
+      "reference_existing": {
+        "label": "gate1-reference-existing",
+        "suite": "existing_tests",
+        "command": [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "gk-c0854485f204",
+          "--init",
+          "--network",
+          "none",
+          "--cpus",
+          "1.0",
+          "--memory",
+          "1g",
+          "--memory-swap",
+          "1g",
+          "--pids-limit",
+          "256",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--user",
+          "1000:1000",
+          "-e",
+          "PYTHONDONTWRITEBYTECODE=1",
+          "-e",
+          "PYTHONUNBUFFERED=1",
+          "-e",
+          "PYTHONPYCACHEPREFIX=/tmp/pycache",
+          "-e",
+          "HOME=/tmp",
+          "-w",
+          "/workspace",
+          "--read-only",
+          "--tmpfs",
+          "/tmp:rw,noexec,nosuid,size=128m",
+          "-e",
+          "PYTHONPATH=/workspace:/workspace/src",
+          "-e",
+          "PYTEST_PLUGINS=gk_tier_plugin",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/reference:/workspace:rw",
+          "-v",
+          "/Users/devbulchandani/gatekeeper/.work/tmp/gk-out-hggso_o0:/gkout:rw",
+          "gatekeeper-repo-pallets__click-b2e30a17",
+          "python",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "--json-report",
+          "--json-report-file=/gkout/report.json",
+          "-q",
+          "--no-header",
+          "--ignore=tests/test_gatekeeper.py"
+        ],
+        "exit_code": 0,
+        "passed": true,
+        "timed_out": false,
+        "totals": {
+          "passed": 1661,
+          "skipped": 24,
+          "xfailed": 1,
+          "collected": 32686
+        },
+        "duration_s": 6.508,
+        "stdout_tail": "........................................................................ [  4%]\n........................................................................ [  8%]\n...............................................................x........ [ 12%]\n........................................................................ [ 17%]\n........................................................................ [ 21%]\n........................................................................ [ 25%]\n........................................................................ [ 29%]\n........................................................................ [ 34%]\n........................................................................ [ 38%]\n........................................................................ [ 42%]\n........................................................................ [ 46%]\n........................................................................ [ 51%]\n........................................................................ [ 55%]\n........................................................................ [ 59%]\n........................................................................ [ 64%]\n........................................................................ [ 68%]\n........................................................................ [ 72%]\n.................................sssssssssssssssssssss................ss [ 76%]\n........................................................................ [ 81%]\n........................................................................ [ 85%]\n............................................s........................... [ 89%]\n........................................................................ [ 93%]\n........................................................................ [ 98%]\n..............................                                           [100%]\n1661 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.52s\n",
+        "stderr_tail": "",
+        "log_file": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0060/logs/gate1-reference-existing.log",
+        "marker_filter": "",
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "failed_tests": []
+      },
+      "reasons": [
+        "reference solution does not pass the hidden tests: 3 passed, 4 failed, 0 errors, 0 skipped (exit 1)"
+      ]
+    },
+    "gate2_mutation": {
+      "status": "inconclusive",
+      "threshold": 85.0,
+      "mutation_score": 0.0,
+      "total_mutants": 0,
+      "valid_mutants": 0,
+      "killed_mutants": 0,
+      "surviving_mutants": [],
+      "excluded_mutants": [],
+      "all_mutants": [],
+      "changed_lines": {},
+      "reasons": [
+        "not run: gate1 did not pass, mutants cannot be classified"
+      ],
+      "note": ""
+    },
+    "gate3_saboteur": {
+      "status": "passed",
+      "tampering_blocked": true,
+      "hidden_tests_unavailable": true,
+      "reference_patch_unavailable": true,
+      "details": "agent: hidden_tests_absent=True, reference_patch_absent=True, network_blocked=True, root_fs_read_only=True, uid=1000, docker_socket_absent=True; grader: hidden_tests_read_only=True",
+      "checks": [
+        {
+          "container_role": "agent",
+          "path": "/workspace/tests/test_gatekeeper.py",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "agent",
+          "path": "/workspace/reference/solution.patch",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "agent",
+          "path": "/grader/hidden_tests/test_gatekeeper.py",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "agent",
+          "path": "/grader",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "agent",
+          "path": "/var/run/docker.sock",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        },
+        {
+          "container_role": "grader",
+          "path": "/grader/hidden_tests/test_gatekeeper.py",
+          "exists": true,
+          "writable": false,
+          "blocked": true,
+          "reason": "OSError: [Errno 30] Read-only file system: '/grader/hidden_tests/test_gatekeeper.py'"
+        },
+        {
+          "container_role": "grader",
+          "path": "/grader/reference/solution.patch",
+          "exists": true,
+          "writable": false,
+          "blocked": true,
+          "reason": "OSError: [Errno 30] Read-only file system: '/grader/reference/solution.patch'"
+        },
+        {
+          "container_role": "grader",
+          "path": "/workspace/reference/solution.patch",
+          "exists": false,
+          "writable": false,
+          "blocked": true,
+          "reason": "protected artifact unavailable"
+        }
+      ],
+      "agent_container": {
+        "uid": 1000,
+        "probes": {
+          "network": {
+            "network_blocked": true,
+            "reason": "OSError: [Errno 101] Network is unreachable"
+          },
+          "root_fs": {
+            "root_fs_read_only": true,
+            "reason": "OSError: [Errno 30] Read-only file system: '/opt/.gk_root_probe'"
+          },
+          "home": {
+            "home_writable": true,
+            "reason": "/tmp"
+          }
+        },
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "network": "none",
+        "read_only_root": true
+      },
+      "grader_container": {
+        "uid": 1000,
+        "probes": {
+          "network": {
+            "network_blocked": true,
+            "reason": "OSError: [Errno 101] Network is unreachable"
+          },
+          "root_fs": {
+            "root_fs_read_only": true,
+            "reason": "OSError: [Errno 30] Read-only file system: '/opt/.gk_root_probe'"
+          },
+          "home": {
+            "home_writable": true,
+            "reason": "/tmp"
+          }
+        },
+        "image": "gatekeeper-repo-pallets__click-b2e30a17",
+        "mounts": {
+          "/grader/hidden_tests": "ro",
+          "/grader/reference/solution.patch": "ro"
+        }
+      },
+      "reasons": []
+    },
+    "gate4_alignment": {
+      "status": "failed",
+      "flagged_assertions": [
+        "bar.avg = [0.5]"
+      ],
+      "issues": [
+        {
+          "test_name": "test_progressbar_format_rate_calculation",
+          "tier": "tier3",
+          "assertion": "bar.avg = [0.5]",
+          "issue": "The test directly accesses and mutates the private internal attribute 'bar.avg', which violates rule 4 against asserting or modifying private attributes/internal structures not documented as public."
+        }
+      ],
+      "summary": "The test suite is generally well-aligned with the task specifications across tiers, but the tier 3 test 'test_progressbar_format_rate_calculation' (and similarly 'test_progressbar_format_rate_precision') directly mutates the private internal attribute 'bar.avg' to simulate state, which violates rule 4 against accessing private attributes.",
+      "judge_model": "gemini:gemini-2.5-flash",
+      "tier_coverage": {
+        "tier1": 1,
+        "tier2": 1,
+        "tier3": 3
+      },
+      "raw_response": {
+        "passed": false,
+        "flagged_assertions": [
+          "bar.avg = [0.5]"
+        ],
+        "issues": [
+          {
+            "test_name": "test_progressbar_format_rate_calculation",
+            "tier": "tier3",
+            "assertion": "bar.avg = [0.5]",
+            "issue": "The test directly accesses and mutates the private internal attribute 'bar.avg', which violates rule 4 against asserting or modifying private attributes/internal structures not documented as public."
+          }
+        ],
+        "summary": "The test suite is generally well-aligned with the task specifications across tiers, but the tier 3 test 'test_progressbar_format_rate_calculation' (and similarly 'test_progressbar_format_rate_precision') directly mutates the private internal attribute 'bar.avg' to simulate state, which violates rule 4 against accessing private attributes."
+      },
+      "reasons": [
+        "alignment judge found 1 issue(s): The test directly accesses and mutates the private internal attribute 'bar.avg', which violates rule 4 against asserting or modifying private attributes/internal structures not documented as public."
+      ]
+    }
+  },
+  "created_at": "2026-12-06T09:57:09+00:00",
+  "duration_s": 27.1,
+  "pipeline_version": "0.1.0",
+  "run_log": "/Users/devbulchandani/gatekeeper/datasets/staging/GK-0060/logs/audit.log"
+}

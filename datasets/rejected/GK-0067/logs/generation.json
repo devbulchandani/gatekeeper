@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18680,
+      "completion_tokens": 409
+    },
+    "latency_s": 2.997,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 9516,
+      "completion_tokens": 440
+    },
+    "attempts": 1,
+    "notes": "src/click/_termui_impl.py: Add public peak_width property and track maximum line length encountered during rendering. (edit protocol) | src/click/_termui_impl.py review skipped: attempt 1: edits produced no change; attempt 2: edits produced no change; attempt 3: model output contained invalid JSON: Expecting ',' delimiter: line 6 column 77 (char 336)"
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10144,
+      "completion_tokens": 340
+    },
+    "attempts": 1,
+    "notes": "Tests implemented following the tier discipline for the ProgressBar peak_width feature."
+  },
+  "acceptance_criteria": [
+    "ProgressBar instances have a public peak_width property returning an integer.",
+    "When a ProgressBar is created, peak_width starts at 0 or matches initial tracking conditions before any rendering.",
+    "As ProgressBar renders progress lines of varying lengths, peak_width correctly tracks and retains the maximum line length encountered.",
+    "Calling render_progress or updating the progress bar updates peak_width if the new rendered line is wider than previous ones.",
+    "The default behavior of ProgressBar when peak_width is not explicitly queried remains completely unchanged."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

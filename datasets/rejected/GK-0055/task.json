@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0055",
+  "seed": 6036,
+  "title": "Add an option to ProgressBar to show or hide remaining iterations",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add support for showing the number of remaining steps in progress bars.",
+    "tier2": "Add a show_remaining boolean parameter to ProgressBar that, when enabled alongside a known length, appends the count of remaining items to the progress information bits.",
+    "tier3": "Modify the `ProgressBar.__init__` method in `src/click/_termui_impl.py` to accept a new optional keyword argument `show_remaining: bool = False`. Add a helper method `format_remaining(self) -> str` to `ProgressBar` that returns a string representation of the remaining steps (e.g. `remaining: int = self.length - self.pos` when `self.length is not None`, otherwise `\"\"`). When `show_remaining` is True and `self.length is not None` and not `self.finished`, include `self.format_remaining()` in the rendered info bits (separated by `self.info_sep`). If `self.length` is None or `self.finished`, `format_remaining()` must return an empty string. The default behavior when `show_remaining` is not specified must preserve existing output exactly."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:50:59+00:00"
+}

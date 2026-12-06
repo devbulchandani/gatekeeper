@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0059",
+  "seed": 6064,
+  "title": "Add a clear method to ProgressBar to reset progress position and timers",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a method to ProgressBar to reset its progress state, including position counters, start times, and completion intervals, so it can be reused.",
+    "tier2": "Implement a `clear()` method on the `ProgressBar` class in `src/click/_termui_impl.py`. When called, this method should reset the internal position `pos` to 0, reset `finished` to `False`, reset `eta_known` to `False`, reset internal timing attributes (`start` and `last_eta`) to the current timestamp, and clear completed intervals and rolling averages.",
+    "tier3": "Add a public method `clear(self) -> None` to the `ProgressBar` class in `src/click/_termui_impl.py`. Specifically, executing `bar.clear()` must perform the following state updates: set `self.pos = 0`, set `self.finished = False`, set `self.eta_known = False`, set `self.current_item = None`, set `self._completed_intervals = 0`, reset `self.start` and `self.last_eta` to `time.time()`, and clear `self.avg` by setting it to an empty list `[]`. Calling `clear()` must not modify `self.length` or `self.iter`. If `bar.clear()` is called while the progress bar is active or finished, subsequent updates or generator iterations will treat the progress bar as if it were newly initialized at position zero."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:54:46+00:00"
+}

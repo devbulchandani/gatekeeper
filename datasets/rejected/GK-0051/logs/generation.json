@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18655,
+      "completion_tokens": 605
+    },
+    "latency_s": 3.054,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 9675,
+      "completion_tokens": 879
+    },
+    "attempts": 1,
+    "notes": "src/click/_termui_impl.py: Added show_elapsed parameter to ProgressBar.__init__, implemented format_elapsed(), and updated format_progress_line() to include elapsed time when show_elapsed is True. (edit protocol) | src/click/_termui_impl.py review skipped: attempt 1: edits produced no change; attempt 2: edits produced no change; attempt 3: edits produced no change"
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10363,
+      "completion_tokens": 591
+    },
+    "attempts": 2,
+    "notes": "Tests for ProgressBar show_elapsed and format_elapsed across tiers 1, 2, and 3."
+  },
+  "acceptance_criteria": [
+    "ProgressBar accepts the `show_elapsed` parameter in its constructor, defaulting to False.",
+    "Calling `bar.format_elapsed()` returns a formatted string representing the elapsed time since the progress bar was created.",
+    "When `show_elapsed=True`, the elapsed time string is included in the rendered progress line output.",
+    "When `show_elapsed=False` (default), the progress bar output remains identical to existing behavior without elapsed time info.",
+    "The format of `format_elapsed()` correctly uses MM:SS for durations under an hour and HH:MM:SS for durations of an hour or more."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

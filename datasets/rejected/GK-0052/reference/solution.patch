@@ -1,0 +1,43 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index fadae94..616e0cd 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -111,6 +111,8 @@ class ProgressBar(t.Generic[V]):
+             if length is None:
+                 raise TypeError("iterable or length is required")
+             iterable = t.cast("cabc.Iterable[V]", range(length))
++        self._original_iterable = iterable
++        self._original_length = length
+         self.iter: cabc.Iterable[V] = iter(iterable)
+         self.length = length
+         self.pos: int = 0
+@@ -347,6 +349,29 @@ class ProgressBar(t.Generic[V]):
+             self.render_progress()
+             self._completed_intervals = 0
+ 
++    def reset(self, iterable: cabc.Iterable[V] | None = None) -> None:
++        if iterable is not None:
++            self._original_iterable = iterable
++            from operator import length_hint
++            length = length_hint(iterable, -1)
++            if length == -1:
++                length = None
++            self._original_length = length
++        else:
++            iterable = self._original_iterable
++            length = self._original_length
++
++        self.iter = iter(iterable)
++        self.length = length
++        self.pos = 0
++        self.finished = False
++        self.eta_known = False
++        self._completed_intervals = 0
++        self.avg = []
++        self.start = self.last_eta = time.time()
++        self.current_item = None
++        self.entered = False
++
+     def finish(self) -> None:
+         self.eta_known = False
+         self.current_item = None

@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully compliant with the specification across all tiers. Tier 1 correctly checks for the existence and return type of the method; Tier 2 validates core conditional states like eta_known and finished; Tier 3 expands edge cases and active formatting behavior without asserting any unstated requirements, internal helper functions, or undocumented behaviors. All checks passed successfully."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1472,
+    "completion_tokens": 104
+  }
+}

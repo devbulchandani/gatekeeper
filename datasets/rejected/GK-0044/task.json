@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0044",
+  "seed": 5099,
+  "title": "Add format_remaining method to ProgressBar",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a new method to ProgressBar that formats the remaining time or items left in the progress bar.",
+    "tier2": "Implement a `format_remaining` method on the `ProgressBar` class that computes and returns a formatted string representing either the estimated time remaining or the number of remaining steps/items depending on whether a length is known and progress has started. If the bar is finished or has no length, return an empty string or standard representation.",
+    "tier3": "Add a public method `format_remaining(self) -> str` to the `ProgressBar` class in `src/click/_termui_impl.py`. When `self.finished` is True or `self.length` is None, the method must return `\"\"`. Otherwise, if `self.eta_known` is True and `self.eta` > 0, it must return the formatted string representation of the remaining time using the same formatting logic as `format_eta()`. If `self.eta_known` is False or `self.eta` <= 0 (e.g. before enough iterations have occurred to estimate time), it may return an empty string or formatted item count string (`str(self.length - self.pos)`). Specifically, if `self.eta_known` is True, it returns `self.format_eta()`, and otherwise returns `str(self.length - self.pos)` if `self.length is not None` else `\"\"`."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:42:27+00:00"
+}

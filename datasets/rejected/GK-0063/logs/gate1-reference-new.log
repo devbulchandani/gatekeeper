@@ -1,0 +1,59 @@
+$ docker run --rm --name gk-4f05551e1616 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/reference:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-bhtalkcz:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.744s
+--- stdout ---
+.FF.                                                                     [100%]
+=================================== FAILURES ===================================
+_________________________ test_eta_format_usage_logic __________________________
+
+    @pytest.mark.tier2
+    def test_eta_format_usage_logic():
+        """Assert that the progress bar uses the custom formatter when provided."""
+        def custom_formatter(eta):
+            return f"ETA:{int(eta)}"
+    
+        bar = ProgressBar(iterable=range(10), eta_format_func=custom_formatter)
+        bar.eta_known = True
+        # Manually set eta to a known value
+        bar.last_eta = 0
+        bar.start = -10.0
+        bar.pos = 5
+    
+        # The format_eta method should return the result of the custom function
+>       assert bar.format_eta() == "ETA:10"
+E       AssertionError: assert 'ETA:0' == 'ETA:10'
+E         
+E         - ETA:10
+E         ?     -
+E         + ETA:0
+
+tests/test_gatekeeper.py:28: AssertionError
+_______________________ test_eta_format_default_behavior _______________________
+
+    @pytest.mark.tier3
+    def test_eta_format_default_behavior():
+        """Assert default behavior when no custom formatter is provided."""
+        bar = ProgressBar(iterable=range(10))
+        assert bar.eta_format_func is None
+    
+        bar.eta_known = True
+        bar.last_eta = 0
+        bar.start = -10.0
+        bar.pos = 5
+    
+        # Default formatting logic (e.g., '00:00:05')
+>       assert bar.format_eta() == "00:00:05"
+E       AssertionError: assert '00:00:00' == '00:00:05'
+E         
+E         - 00:00:05
+E         ?        ^
+E         + 00:00:00
+E         ?        ^
+
+tests/test_gatekeeper.py:42: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_eta_format_usage_logic - AssertionError...
+FAILED tests/test_gatekeeper.py::test_eta_format_default_behavior - Assertion...
+2 failed, 2 passed in 0.03s
+
+--- stderr ---
+

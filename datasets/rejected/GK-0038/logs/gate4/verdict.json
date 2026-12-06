@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specification across all three tiers. Tier 1 correctly checks that `format_elapsed()` returns a non-empty string. Tier 2 verifies the existence and return type of the public helper method `format_elapsed`. Tier 3 properly exercises the exact formatting requirements, boundaries, and values specified in the strict tier using monkeypatching for time, matching the rules of `format_eta()` as stated in the text."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1470,
+    "completion_tokens": 125
+  }
+}

@@ -1,0 +1,22 @@
+$ docker run --rm --name gk-075bb72e5015 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/reference:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-k5i1avl8:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=2.455s
+--- stdout ---
+.....F.                                                                  [100%]
+=================================== FAILURES ===================================
+_________________ test_tier3_render_progress_line_with_elapsed _________________
+
+    @pytest.mark.tier3
+    def test_tier3_render_progress_line_with_elapsed():
+        bar = ProgressBar([1, 2, 3], show_elapsed=True, length=3)
+        bar.start = time.time() - 10
+        line = bar.format_progress_line()
+>       assert "00:10" in line
+E       AssertionError: assert '00:10' in ''
+
+tests/test_gatekeeper.py:40: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_tier3_render_progress_line_with_elapsed
+1 failed, 6 passed in 0.36s
+
+--- stderr ---
+

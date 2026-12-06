@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test module aligns perfectly with the specifications across all three tiers. Tier 1 tests verify the existence and callability of `format_elapsed`. Tier 2 tests check that it returns a string and handles basic formatting appropriately. Tier 3 tests thoroughly cover time breakdowns (seconds, minutes, hours, and days) matching `format_eta`, and check that calling the method does not modify internal progress states, fully adhering to the strict tier requirements."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1502,
+    "completion_tokens": 122
+  }
+}

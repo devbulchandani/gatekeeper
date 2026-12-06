@@ -1,0 +1,56 @@
+$ docker run --rm --name gk-f64d7149bced --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-bplcj506:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.907s
+--- stdout ---
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+________________________ test_progress_bar_reset_basic _________________________
+
+    @pytest.mark.tier1
+    def test_progress_bar_reset_basic():
+        bar = click.progressbar(range(10))
+        bar.pos = 5
+        bar.finished = True
+>       bar.reset()
+        ^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'reset'
+
+tests/test_gatekeeper.py:10: AttributeError
+____________________ test_progress_bar_reset_clears_metrics ____________________
+
+    @pytest.mark.tier2
+    def test_progress_bar_reset_clears_metrics():
+        bar = click.progressbar(range(10))
+        bar.pos = 5
+        bar.finished = True
+        bar._completed_intervals = 3
+        bar.avg = [0.1, 0.2]
+>       bar.reset()
+        ^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'reset'
+
+tests/test_gatekeeper.py:22: AttributeError
+___________________ test_progress_bar_reset_full_attributes ____________________
+
+    @pytest.mark.tier3
+    def test_progress_bar_reset_full_attributes():
+        bar = click.progressbar(range(10))
+        bar.pos = 8
+        bar.finished = True
+        bar.eta_known = True
+        bar.current_item = 5
+        bar._completed_intervals = 2
+        bar.avg = [0.5]
+    
+>       bar.reset()
+        ^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'reset'
+
+tests/test_gatekeeper.py:39: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progress_bar_reset_basic - AttributeErr...
+FAILED tests/test_gatekeeper.py::test_progress_bar_reset_clears_metrics - Att...
+FAILED tests/test_gatekeeper.py::test_progress_bar_reset_full_attributes - At...
+3 failed in 0.03s
+
+--- stderr ---
+

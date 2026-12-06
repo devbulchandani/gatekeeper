@@ -1,0 +1,77 @@
+$ docker run --rm --name gk-66aee8f15d36 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0065-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-rp3k9ys_:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.071s
+--- stdout ---
+.FF.F.                                                                   [100%]
+=================================== FAILURES ===================================
+___________________ test_progressbar_format_remaining_states ___________________
+
+    @pytest.mark.tier2
+    def test_progressbar_format_remaining_states():
+        bar = click.progressbar(range(10), length=10)
+        # When eta_known is False or finished is True, should return empty string
+        bar.eta_known = False
+        bar.finished = False
+>       assert bar.format_remaining() == ""
+E       AssertionError: assert '00:00:00' == ''
+E         
+E         + 00:00:00
+
+tests/test_gatekeeper.py:17: AssertionError
+________ test_progressbar_format_remaining_edge_cases[False-False-True] ________
+
+eta_known = False, finished = False, expected_empty = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "eta_known, finished, expected_empty",
+        [
+            (False, False, True),
+            (False, True, True),
+            (True, True, True),
+        ],
+    )
+    def test_progressbar_format_remaining_edge_cases(eta_known, finished, expected_empty):
+        bar = click.progressbar(range(10), length=10)
+        bar.eta_known = eta_known
+        bar.finished = finished
+        res = bar.format_remaining()
+        if expected_empty:
+>           assert res == ""
+E           AssertionError: assert '00:00:00' == ''
+E             
+E             + 00:00:00
+
+tests/test_gatekeeper.py:38: AssertionError
+_________ test_progressbar_format_remaining_edge_cases[True-True-True] _________
+
+eta_known = True, finished = True, expected_empty = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "eta_known, finished, expected_empty",
+        [
+            (False, False, True),
+            (False, True, True),
+            (True, True, True),
+        ],
+    )
+    def test_progressbar_format_remaining_edge_cases(eta_known, finished, expected_empty):
+        bar = click.progressbar(range(10), length=10)
+        bar.eta_known = eta_known
+        bar.finished = finished
+        res = bar.format_remaining()
+        if expected_empty:
+>           assert res == ""
+E           AssertionError: assert '00:00:00' == ''
+E             
+E             + 00:00:00
+
+tests/test_gatekeeper.py:38: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_remaining_states - A...
+FAILED tests/test_gatekeeper.py::test_progressbar_format_remaining_edge_cases[False-False-True]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_remaining_edge_cases[True-True-True]
+3 failed, 3 passed in 0.03s
+
+--- stderr ---
+

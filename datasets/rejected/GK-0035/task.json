@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0035",
+  "seed": 5036,
+  "title": "Add format_percent method to ProgressBar",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Expose a method on ProgressBar to format the completion percentage string independently.",
+    "tier2": "Add a public method `format_percent(self) -> str` to the `ProgressBar` class in `src/click/_termui_impl.py` that formats and returns the completion percentage string according to the progress bar's current state and rules, matching what is used in the progress line.",
+    "tier3": "Add the method `format_percent(self) -> str` to the `ProgressBar` class in `src/click/_termui_impl.py`. The method must take no arguments other than `self` and return a string representing the current percentage (e.g. `\"  0%\"`, `\" 50%\"`, `\"100%\"`). Specifically, it must reuse or replicate the exact logic currently implemented in `format_pct(self)`, returning `f\"{int(self.pct * 100): 4}%\"[1:]` or equivalent formatting logic consistent with existing percentage rendering. If `self.pct` is calculated, it respects whether the bar is finished or its current position relative to length."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:37:34+00:00"
+}

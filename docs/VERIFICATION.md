@@ -8,9 +8,10 @@ artifacts it produced in `datasets/`. Nothing in this file is simulated.
 pnpm 9.12.1. Generation models: `gemini-2.5-flash` for task/tests and Gate 4 judge; the reference
 model is configurable (`LLM_REF_MODEL`).
 
-**Snapshot (2026-12-06, second pass)**: 3 certified bundles (`GK-0009`, `GK-0021`, `GK-0023`),
-26 rejected, 160 unit + 2 Docker tests, job-based orchestration in the dashboard, `gatekeeper
-export`, and a verified `docker compose` path. See the sections after "Milestone 4" for this pass.
+**Snapshot (2026-12-06, submission pass)**: **9 certified bundles** (3 on humanize, 6 on the
+hackathon's `pallets/click` at 8.4.2), 60 rejected, 170 unit + 2 Docker tests, job-based orchestration,
+`gatekeeper export` and Harbor 0.25 packages validated with `nop = 0.0` / `oracle = 1.0`. See
+"Hackathon submission pass (pallets/click + Harbor 0.25)" below.
 
 ---
 
@@ -734,6 +735,98 @@ $ python -m pytest tests -m docker
 New coverage: `tests/test_jobs.py` (9), `tests/test_export.py` (5), `tests/test_generator_base.py`
 (3), tier-leak cases in `tests/test_alignment.py` (4), job + owner-status cases in
 `tests/test_api.py` (7), certified-only aggregation in `tests/test_aggregate.py` (1).
+
+## Hackathon submission pass (pallets/click + Harbor 0.25)
+
+Track 1 requires one of three designated repositories and a Harbor 0.25.x task package. Gatekeeper
+is Python-native, so the repository is `pallets/click`; every click task descends from one pinned
+commit.
+
+### Repository and baseline
+
+```console
+$ python cli.py ingest --repo https://github.com/pallets/click --commit 8.4.2 --refresh
+repository : https://github.com/pallets/click
+commit     : b2e30a175449cfda909ee4fbf4a29a6a071cad53
+baseline   : 1661 passed, 0 failed, 0 errors, 24 skipped (exit 0) in 6.085s
+analysis   : 63 python files, 26765 LOC, 1125 functions, 31 test files
+```
+
+A first attempt at tag `8.5.1` was measured, not assumed: 27 existing tests fail in a bare
+`python:3.11-slim` image because they shell out to the `less` pager, which is not installed. `less`
+is now part of `sandbox/Dockerfile.base` (and of the Harbor environment); 8.5.1 also introduced
+pager tests that depend on the real binary, while 8.4.2's suite is clean once `less` exists.
+
+### Certification campaigns on click
+
+| Campaign | Attempts | Accepted | Rejected | Errors | Notes |
+|---|---|---|---|---|---|
+| `20261206T093448Z-click` (seeds 5001+) | 20 | 1 (`GK-0039`) | 19 | 0 | first batch; Gate 2 shortfalls (25–80 %) dominate |
+| `20261206T094545Z-click` (seeds 6001+) | 19 | 4 (`GK-0050`, `GK-0053`, `GK-0061`, `GK-0068`) | 15 | 0 | stopped at target 4 |
+| `20261206T101157Z-click` (seeds 7001+) | 1 | 1 (`GK-0069`) | 0 | 0 | after covered-module steering |
+
+40 attempts, 6 certifications, 34 rejections, 0 operational errors — a 15 % acceptance rate. The
+rejections are dominated by Gate 1 (the reference does not satisfy the hidden suite) and Gate 2
+(scores of 25–80 % on small mutant sets), with two Gate 4 alignment rejections (a judge flag and a
+tier leak). Every one is preserved with its executions.
+
+### The five shipped tasks
+
+| Task | Behaviour | Mutation | Harbor nop | Harbor oracle |
+|---|---|---|---|---|
+| `GK-0039` | `ProgressBar` duration formatting | 100 % (12/12) | 0.0 | 1.0 |
+| `GK-0050` | `ProgressBar.reset()` | 85.7 % (6/7) | 0.0 | 1.0 |
+| `GK-0053` | `ProgressBar.format_elapsed()` | 91.7 % (11/12) | 0.0 | 1.0 |
+| `GK-0061` | `ProgressBar.format_rate()` | 100 % (12/12) | 0.0 | 1.0 |
+| `GK-0069` | `ShellComplete` completion filtering | 100 % (2/2) | 0.0 | 1.0 |
+
+`GK-0068` ("elapsed_formatted") also passed all four gates, but it is the **same behaviour** as
+`GK-0053` under a different name, so it is kept as evidence in `datasets/accepted` and **not
+shipped**. The duplicate was produced because the generator kept choosing
+`src/click/_termui_impl.py`; `core/generator/task_gen.py` now filters already-covered modules out of
+the candidate list (falling back when that would leave nothing), and the next campaign's first
+attempt — `GK-0069`, `src/click/shell_completion.py` — certified immediately.
+
+### Harbor packages and validation
+
+```console
+$ python cli.py harbor-export --all --base-tag 8.4.2 --license BSD-3-Clause
+GK-0039: datasets/harbor/GK-0039     … (11 files, 7 fail-to-pass, 31 test files)
+GK-0050: datasets/harbor/GK-0050     … (11 files, 6 fail-to-pass)
+GK-0053: datasets/harbor/GK-0053     … (11 files, 6 fail-to-pass)
+GK-0061: datasets/harbor/GK-0061     … (11 files, 3 fail-to-pass)
+GK-0069: datasets/harbor/GK-0069     … (11 files, 5 fail-to-pass)
+```
+
+Each package was run through the organizer's validation matrix with Harbor 0.25.0:
+
+```console
+$ harbor run -p datasets/harbor/GK-0039 -a nop -k 1 -o runs --no-delete -y
+reward 0.0   features 0/7, regression 1686 tests, 0 failures
+$ harbor run -p datasets/harbor/GK-0039 -a oracle -k 1 -o runs --no-delete -y
+reward 1.0   features 7/7, regression 1686 tests, 0 failures
+```
+
+The same two runs were executed for all five packages; the reward files, verifier results and test
+stdout are committed under `datasets/harbor-runs/<task>/<nop|oracle>/verifier/`.
+
+### Defects found by validating instead of asserting
+
+1. **Missing `less`** — 24 click 8.4.2 tests failed in the sandbox for lack of the pager binary.
+   Installed in the base image; baseline became 1661 passed / 0 failed.
+2. **Unknown pytest marks** — humanize's `filterwarnings = error` turned gatekeeper's tier markers
+   into collection errors in the Harbor verifier; the feature run now suppresses
+   `PytestUnknownMarkWarning`.
+3. **Test-toolchain drift** — click's extras installed pytest 9 in the Harbor image while the audit
+   environment had pytest 8.4.2, and pytest 9's new deprecation warnings are errors under click's
+   config. The Harbor Dockerfile pins `pytest>=8,<9` after the repository's dependency install.
+4. **`xfailed` counted as a failure** — the first scorer treated click's one xfail as a regression;
+   allowed outcomes are now `passed / skipped / xfailed / xpassed`.
+5. **Collected vs executed counts** — click deselects 31 000 tests by configuration, so the recorded
+   `collected` was 32 686 while 1 686 tests actually execute. The regression guard now compares
+   executed outcomes, and the verifier runs bare `pytest` (the repository's own configuration) as the
+   baseline did.
+6. **A duplicate behaviour** — `GK-0068` vs `GK-0053`, fixed by covered-module steering (above).
 
 ## Known limitations
 

@@ -1,0 +1,101 @@
+$ docker run --rm --name gk-9ae417ce9eb1 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-snejxat3:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=2.841s
+--- stdout ---
+FFFFFF.                                                                  [100%]
+=================================== FAILURES ===================================
+_______________________ test_tier1_elapsed_time_support ________________________
+
+    @pytest.mark.tier1
+    def test_tier1_elapsed_time_support():
+>       bar = ProgressBar([1, 2, 3], show_elapsed=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ProgressBar.__init__() got an unexpected keyword argument 'show_elapsed'
+
+tests/test_gatekeeper.py:7: TypeError
+_________________ test_tier2_show_elapsed_parameter_and_helper _________________
+
+    @pytest.mark.tier2
+    def test_tier2_show_elapsed_parameter_and_helper():
+        bar_default = ProgressBar([1, 2, 3])
+>       assert bar_default.show_elapsed is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'show_elapsed'
+
+tests/test_gatekeeper.py:13: AttributeError
+___________ test_tier3_format_elapsed_boundaries_and_values[5-00:05] ___________
+
+elapsed_seconds = 5, expected_format_pattern = '00:05'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds, expected_format_pattern",
+        [
+            (5, "00:05"),
+            (65, "01:05"),
+            (3665, "01:01:05"),
+        ],
+    )
+    def test_tier3_format_elapsed_boundaries_and_values(elapsed_seconds, expected_format_pattern):
+>       bar = ProgressBar([1, 2, 3], show_elapsed=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ProgressBar.__init__() got an unexpected keyword argument 'show_elapsed'
+
+tests/test_gatekeeper.py:30: TypeError
+__________ test_tier3_format_elapsed_boundaries_and_values[65-01:05] ___________
+
+elapsed_seconds = 65, expected_format_pattern = '01:05'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds, expected_format_pattern",
+        [
+            (5, "00:05"),
+            (65, "01:05"),
+            (3665, "01:01:05"),
+        ],
+    )
+    def test_tier3_format_elapsed_boundaries_and_values(elapsed_seconds, expected_format_pattern):
+>       bar = ProgressBar([1, 2, 3], show_elapsed=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ProgressBar.__init__() got an unexpected keyword argument 'show_elapsed'
+
+tests/test_gatekeeper.py:30: TypeError
+________ test_tier3_format_elapsed_boundaries_and_values[3665-01:01:05] ________
+
+elapsed_seconds = 3665, expected_format_pattern = '01:01:05'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds, expected_format_pattern",
+        [
+            (5, "00:05"),
+            (65, "01:05"),
+            (3665, "01:01:05"),
+        ],
+    )
+    def test_tier3_format_elapsed_boundaries_and_values(elapsed_seconds, expected_format_pattern):
+>       bar = ProgressBar([1, 2, 3], show_elapsed=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ProgressBar.__init__() got an unexpected keyword argument 'show_elapsed'
+
+tests/test_gatekeeper.py:30: TypeError
+_________________ test_tier3_render_progress_line_with_elapsed _________________
+
+    @pytest.mark.tier3
+    def test_tier3_render_progress_line_with_elapsed():
+>       bar = ProgressBar([1, 2, 3], show_elapsed=True, length=3)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ProgressBar.__init__() got an unexpected keyword argument 'show_elapsed'
+
+tests/test_gatekeeper.py:37: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_tier1_elapsed_time_support - TypeError:...
+FAILED tests/test_gatekeeper.py::test_tier2_show_elapsed_parameter_and_helper
+FAILED tests/test_gatekeeper.py::test_tier3_format_elapsed_boundaries_and_values[5-00:05]
+FAILED tests/test_gatekeeper.py::test_tier3_format_elapsed_boundaries_and_values[65-01:05]
+FAILED tests/test_gatekeeper.py::test_tier3_format_elapsed_boundaries_and_values[3665-01:01:05]
+FAILED tests/test_gatekeeper.py::test_tier3_render_progress_line_with_elapsed
+6 failed, 1 passed in 0.09s
+
+--- stderr ---
+

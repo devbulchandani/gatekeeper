@@ -1,0 +1,31 @@
+{
+  "campaign_id": "20261206T101157Z-click",
+  "repository": "https://github.com/pallets/click",
+  "started_at": "2026-12-06T10:11:57+00:00",
+  "finished_at": "2026-12-06T10:14:00+00:00",
+  "attempts_requested": 40,
+  "target_accepted": 1,
+  "accepted": 1,
+  "rejected": 0,
+  "errors": 0,
+  "attempts": [
+    {
+      "index": 1,
+      "seed": 7001,
+      "task_id": "GK-0069",
+      "decision": "accepted",
+      "gates": {
+        "gate1_reference": "passed",
+        "gate2_mutation": "passed",
+        "gate3_saboteur": "passed",
+        "gate4_alignment": "passed"
+      },
+      "rejection_reasons": [],
+      "duration_s": 123.2,
+      "error": "",
+      "title": "Add an option to ShellComplete to filter out or ignore specific completion items"
+    }
+  ],
+  "stopped_reason": "reached target of 1 accepted task(s)",
+  "pipeline_version": "0.1.0"
+}

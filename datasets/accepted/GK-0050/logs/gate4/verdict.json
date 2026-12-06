@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite fully adheres to the task specifications across all tiers. Tier 1 tests check basic resetting of position and finished status. Tier 2 tests check additional properties like eta and avg. Tier 3 tests thoroughly cover the length parameter, internal state resetting (like _completed_intervals, eta_known, current_item), and complete reusability of the progress bar object. No unstated requirements, signatures, or private attribute violations were found."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1519,
+    "completion_tokens": 123
+  }
+}

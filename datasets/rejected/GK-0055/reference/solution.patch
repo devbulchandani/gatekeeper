@@ -1,0 +1,38 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index fadae94..33a7c34 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -73,8 +73,10 @@ class ProgressBar(t.Generic[V]):
+         color: bool | None = None,
+         update_min_steps: int = 1,
+         width: int = 30,
++        show_remaining: bool = False,
+     ) -> None:
+         self.fill_char = fill_char
++        self.show_remaining = show_remaining
+         self.empty_char = empty_char
+         self.bar_template = bar_template
+         self.info_sep = info_sep
+@@ -204,6 +206,11 @@ class ProgressBar(t.Generic[V]):
+             pos += f"/{self.length}"
+         return pos
+ 
++    def format_remaining(self) -> str:
++        if self.length is not None and not self.finished:
++            return str(self.length - self.pos)
++        return ""
++
+     def format_pct(self) -> str:
+         return f"{int(self.pct * 100): 4}%"[1:]
+ 
+@@ -239,6 +246,10 @@ class ProgressBar(t.Generic[V]):
+             info_bits.append(self.format_pct())
+         if self.show_eta and self.eta_known and not self.finished:
+             info_bits.append(self.format_eta())
++        if self.show_remaining and self.length is not None and not self.finished:
++            remaining = self.format_remaining()
++            if remaining:
++                info_bits.append(remaining)
+         if self.item_show_func is not None:
+             item_info = self.item_show_func(self.current_item)
+             if item_info is not None:

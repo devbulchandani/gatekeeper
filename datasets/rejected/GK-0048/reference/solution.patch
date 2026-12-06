@@ -1,0 +1,39 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 19fae4a..b93c474 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -379,6 +379,34 @@ class CliRunner:
+         self.catch_exceptions = catch_exceptions
+         self.capture = capture
+ 
++    def peek_input(self) -> bytes:
++        """Return the unread bytes content of the input stream without
++        consuming it.
++
++        .. versionadded:: 8.4.0
++        """
++        stream = sys.stdin
++        buffer: t.Any = None
++        if isinstance(stream, _NamedTextIOWrapper):
++            buffer = stream.buffer
++        elif hasattr(stream, "read"):
++            buffer = stream
++        
++        if buffer is not None:
++            if isinstance(buffer, EchoingStdin):
++                buffer = buffer._input
++            if hasattr(buffer, "tell") and hasattr(buffer, "read") and hasattr(buffer, "seek"):
++                try:
++                    pos = buffer.tell()
++                    content = buffer.read()
++                    buffer.seek(pos)
++                    if isinstance(content, str):
++                        content = content.encode(self.charset)
++                    return t.cast(bytes, content)
++                except (IOError, OSError, (AttributeError, TypeError)):
++                    pass
++        return b""
++
+     def get_default_prog_name(self, cli: Command) -> str:
+         """Given a command object it will return the default program name
+         for it.  The default is the `name` attribute or ``"root"`` if not

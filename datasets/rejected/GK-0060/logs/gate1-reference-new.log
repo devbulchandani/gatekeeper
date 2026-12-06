@@ -1,0 +1,96 @@
+$ docker run --rm --name gk-7204d87d3d81 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/reference:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-46_bs54t:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.801s
+--- stdout ---
+...FFFF                                                                  [100%]
+=================================== FAILURES ===================================
+___________________ test_progressbar_format_rate_calculation ___________________
+
+    @pytest.mark.tier3
+    def test_progressbar_format_rate_calculation():
+        bar = ProgressBar(range(10))
+        # Manually set state to simulate progress
+        # time_per_iteration is avg of steps
+        bar.avg = [0.5]  # 0.5 seconds per iteration
+        # Rate = 1.0 / 0.5 = 2.00
+>       assert bar.format_rate() == "2.00 it/s"
+E       AssertionError: assert '0.00 it/s' == '2.00 it/s'
+E         
+E         - 2.00 it/s
+E         ? ^
+E         + 0.00 it/s
+E         ? ^
+
+tests/test_gatekeeper.py:30: AssertionError
+____________ test_progressbar_format_rate_precision[0.1-10.00 it/s] ____________
+
+avg_val = 0.1, expected = '10.00 it/s'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("avg_val, expected", [
+        (0.1, "10.00 it/s"),
+        (0.01, "100.00 it/s"),
+        (2.0, "0.50 it/s"),
+    ])
+    def test_progressbar_format_rate_precision(avg_val, expected):
+        bar = ProgressBar(range(10))
+        bar.avg = [avg_val]
+>       assert bar.format_rate() == expected
+E       AssertionError: assert '0.00 it/s' == '10.00 it/s'
+E         
+E         - 10.00 it/s
+E         ? -
+E         + 0.00 it/s
+
+tests/test_gatekeeper.py:45: AssertionError
+___________ test_progressbar_format_rate_precision[0.01-100.00 it/s] ___________
+
+avg_val = 0.01, expected = '100.00 it/s'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("avg_val, expected", [
+        (0.1, "10.00 it/s"),
+        (0.01, "100.00 it/s"),
+        (2.0, "0.50 it/s"),
+    ])
+    def test_progressbar_format_rate_precision(avg_val, expected):
+        bar = ProgressBar(range(10))
+        bar.avg = [avg_val]
+>       assert bar.format_rate() == expected
+E       AssertionError: assert '0.00 it/s' == '100.00 it/s'
+E         
+E         - 100.00 it/s
+E         ? --
+E         + 0.00 it/s
+
+tests/test_gatekeeper.py:45: AssertionError
+____________ test_progressbar_format_rate_precision[2.0-0.50 it/s] _____________
+
+avg_val = 2.0, expected = '0.50 it/s'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("avg_val, expected", [
+        (0.1, "10.00 it/s"),
+        (0.01, "100.00 it/s"),
+        (2.0, "0.50 it/s"),
+    ])
+    def test_progressbar_format_rate_precision(avg_val, expected):
+        bar = ProgressBar(range(10))
+        bar.avg = [avg_val]
+>       assert bar.format_rate() == expected
+E       AssertionError: assert '0.00 it/s' == '0.50 it/s'
+E         
+E         - 0.50 it/s
+E         ?   -
+E         + 0.00 it/s
+E         ?    +
+
+tests/test_gatekeeper.py:45: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_rate_calculation - A...
+FAILED tests/test_gatekeeper.py::test_progressbar_format_rate_precision[0.1-10.00 it/s]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_rate_precision[0.01-100.00 it/s]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_rate_precision[2.0-0.50 it/s]
+4 failed, 3 passed in 0.03s
+
+--- stderr ---
+

@@ -1,0 +1,23 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index fadae94..6222de9 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -204,6 +204,9 @@ class ProgressBar(t.Generic[V]):
+             pos += f"/{self.length}"
+         return pos
+ 
++    def format_percent(self) -> str:
++        return f"{int(self.pct * 100): 4}%"[1:]
++
+     def format_pct(self) -> str:
+         return f"{int(self.pct * 100): 4}%"[1:]
+ 
+@@ -236,7 +239,7 @@ class ProgressBar(t.Generic[V]):
+         if self.show_pos:
+             info_bits.append(self.format_pos())
+         if show_percent:
+-            info_bits.append(self.format_pct())
++            info_bits.append(self.format_percent())
+         if self.show_eta and self.eta_known and not self.finished:
+             info_bits.append(self.format_eta())
+         if self.item_show_func is not None:

@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18659,
+      "completion_tokens": 452
+    },
+    "latency_s": 2.147,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 19223,
+      "completion_tokens": 1310
+    },
+    "attempts": 3,
+    "notes": "src/click/_termui_impl.py: Added format_elapsed method to ProgressBar class using time.time() - self.start and the same time breakdown and formatting style as format_eta. (edit protocol) | src/click/_termui_impl.py review: Add format_elapsed method to ProgressBar using the same time breakdown formatting as format_eta."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10182,
+      "completion_tokens": 586
+    },
+    "attempts": 1,
+    "notes": "Tests the newly requested public method format_elapsed on ProgressBar across tiers 1, 2, and 3, covering existence, formatting output, time breakdown parameters, and state preservation."
+  },
+  "acceptance_criteria": [
+    "ProgressBar instances provide a format_elapsed method returning a string.",
+    "The returned string format matches the time breakdown style used in format_eta.",
+    "Elapsed time correctly increases as time passes during progress bar iteration.",
+    "Calling format_elapsed does not alter the progress bar position, finished status, or ETA calculations.",
+    "Existing ProgressBar formatting behavior without format_elapsed remains unchanged."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

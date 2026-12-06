@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0056",
+  "seed": 6043,
+  "title": "Add show_elapsed property or option to ProgressBar to toggle showing elapsed time",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add an option to ProgressBar to optionally display the elapsed time alongside the ETA and progress information.",
+    "tier2": "Extend the ProgressBar class in `src/click/_termui_impl.py` to support an optional parameter `show_elapsed: bool = False` during initialization, and make it include the formatted elapsed time in the progress output when enabled.",
+    "tier3": "Update the `ProgressBar.__init__` method in `src/click/_termui_impl.py` to accept a new keyword argument `show_elapsed: bool = False` (defaulting to `False`). Store this as `self.show_elapsed`. Add a helper method `format_elapsed(self) -> str` that computes the elapsed time from `self.start` to `time.time()` and returns it formatted as either `[d]d [h]h:mm:ss` or `hh:mm:ss` (matching `format_eta` formatting convention or a clean string representation). When `self.show_elapsed` is `True`, append the result of `self.format_elapsed()` to `info_bits` in `format_progress_line()`, separating it using `self.info_sep` alongside other info bits."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:51:50+00:00"
+}

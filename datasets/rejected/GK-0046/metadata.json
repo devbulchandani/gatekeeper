@@ -1,0 +1,60 @@
+{
+  "task_id": "GK-0046",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "seed": 5113,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T09:43:23+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-pallets__click-b2e30a17",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 18657,
+        "completion_tokens": 487
+      },
+      "latency_s": 3.246,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 19109,
+        "completion_tokens": 482
+      },
+      "attempts": 2
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 10207,
+        "completion_tokens": 408
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 8.2s",
+    "acceptance criteria: [\"Calling `bar.clear()` on a ProgressBar instance resets `bar.pos` to 0.\", \"Calling `bar.clear()` sets `bar.finished` to False even if the bar was marked finished.\", \"Calling `bar.clear()` empties `bar.avg` back to an empty list.\", \"Calling `bar.clear()` resets `bar._completed_intervals` to 0.\", \"ProgressBar iteration and updating function normally without calling clear when the method is not invoked (preserving default behavior).\"]",
+    "reference notes: src/click/_termui_impl.py: Add clear method to ProgressBar class meeting all acceptance criteria. (edit protocol) | src/click/_termui_impl.py review: Ensure clear returns None explicitly as specified.",
+    "test notes: Tests cover tier1, tier2, and tier3 specifications for ProgressBar.clear() method."
+  ]
+}

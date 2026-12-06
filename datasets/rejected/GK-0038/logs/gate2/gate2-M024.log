@@ -1,0 +1,30 @@
+$ docker run --rm --name gk-36c80d283464 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0038-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-xq2cei5p:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.683s
+--- stdout ---
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_progressbar_format_elapsed_boundaries_and_values _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffbd7f6110>
+
+    @pytest.mark.tier3
+    def test_progressbar_format_elapsed_boundaries_and_values(monkeypatch):
+        with progressbar(range(10), length=10) as bar:
+            # Test initial zero elapsed time
+            monkeypatch.setattr(time, "time", lambda: bar.start)
+>           assert bar.format_elapsed() == "00:00:00"
+E           AssertionError: assert '0d 00:00:00' == '00:00:00'
+E             
+E             - 00:00:00
+E             + 0d 00:00:00
+E             ? +++
+
+tests/test_gatekeeper.py:26: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_boundaries_and_values
+1 failed, 2 passed in 0.02s
+
+--- stderr ---
+

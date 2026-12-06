@@ -1,0 +1,18 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index fadae94..40fcfb0 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -159,6 +159,13 @@ class ProgressBar(t.Generic[V]):
+         self.file.write(AFTER_BAR)
+         self.file.flush()
+ 
++    @property
++    def elapsed(self) -> float:
++        """The live time difference between the current time and the
++        instance's creation/start time in seconds.
++        """
++        return time.time() - self.start
++
+     @property
+     def pct(self) -> float:
+         if self.finished:

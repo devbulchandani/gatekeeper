@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0032",
+  "seed": 5015,
+  "title": "Add strip_ansi parameter to Result.output and related properties",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add an option to control whether ANSI escape sequences are stripped from captured test results.",
+    "tier2": "Extend the Result class in click.testing so that properties like output, stdout, and stderr can optionally return strings with ANSI escape sequences stripped out, while preserving existing behavior by default.",
+    "tier3": "Add a boolean parameter `strip_ansi: bool = False` to `Result.output`, `Result.stdout`, and `Result.stderr` properties or helper methods, or alternatively support filtering. Specifically, update `Result.output`, `Result.stdout`, and `Result.stderr` to accept an optional boolean keyword argument `strip_ansi` (defaulting to `False`), which when set to `True` applies `_compat.strip_ansi()` to the decoded string before returning it. If `strip_ansi=False`, the existing decoded and newline-normalized string must be returned unchanged."
+  },
+  "target_files": [
+    "src/click/testing.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:35:46+00:00"
+}

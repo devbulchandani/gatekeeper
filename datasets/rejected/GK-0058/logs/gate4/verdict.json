@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite correctly aligns with all three tiers of the task specification. Tier 1 tests verify basic progress bar percentage formatting capability, Tier 2 tests check the configuration option for decimal places while maintaining integer formatting by default, and Tier 3 tests thoroughly validate `pct_digits` functionality across various precision levels and default behaviors without assuming unstated error types, private attributes, or higher-tier requirements in lower-tier tests."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1437,
+    "completion_tokens": 117
+  }
+}

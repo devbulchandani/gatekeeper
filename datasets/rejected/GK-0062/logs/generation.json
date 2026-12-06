@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18709,
+      "completion_tokens": 444
+    },
+    "latency_s": 2.814,
+    "attempts": 2,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 15788,
+      "completion_tokens": 520
+    },
+    "attempts": 2,
+    "notes": "src/click/testing.py: Added the public reset() method to CliRunner and initialized self.env as a mutable dictionary copy. (edit protocol) | src/click/testing.py review: Reinitialize self.env as a new empty dictionary in reset() to ensure self.env is completely reset rather than cleared in-place, satisfying all strict specs regarding baseline/default state reset."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10199,
+      "completion_tokens": 446
+    },
+    "attempts": 1,
+    "notes": "Tests cover Tier 1, Tier 2, and Tier 3 requirements for CliRunner reset method."
+  },
+  "acceptance_criteria": [
+    "CliRunner has a public reset() method that takes no arguments and returns None.",
+    "Calling runner.reset() clears any environment variables accumulated or overridden during previous invoke calls.",
+    "Subsequent invocations after runner.reset() operate with a clean environment free of prior overrides.",
+    "The default behaviour of CliRunner without calling reset() remains completely unchanged.",
+    "Properties such as charset and capture mode remain intact and unaffected after calling reset()."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

@@ -1,0 +1,58 @@
+$ docker run --rm --name gk-94a2e76278ef --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0059-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-4f5uknjw:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.764s
+--- stdout ---
+.FF.                                                                     [100%]
+=================================== FAILURES ===================================
+___________________ test_progressbar_clear_resets_attributes ___________________
+
+    @pytest.mark.tier2
+    def test_progressbar_clear_resets_attributes():
+        """Test that clear() resets specific internal state attributes."""
+        with progressbar(range(10)) as bar:
+            bar.update(5)
+            bar.finish()
+            bar.clear()
+            assert bar.pos == 0
+            assert bar.finished is False
+            assert bar.eta_known is False
+            assert bar.avg == []
+>           assert bar._completed_intervals == 0
+E           assert 1 == 0
+E            +  where 1 = <click._termui_impl.ProgressBar object at 0xffff80a1e390>._completed_intervals
+
+tests/test_gatekeeper.py:25: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+____________________ test_progressbar_clear_logic_and_reuse ____________________
+
+    @pytest.mark.tier3
+    def test_progressbar_clear_logic_and_reuse():
+        """Test that clear() resets timing and allows reuse of the progress bar."""
+        with progressbar(range(10)) as bar:
+            bar.update(5)
+            old_start = bar.start
+            old_last_eta = bar.last_eta
+    
+            # Ensure time passes for reset
+            time.sleep(0.01)
+            bar.clear()
+    
+            assert bar.start >= old_start
+            assert bar.last_eta >= old_last_eta
+    
+            # Verify reuse
+            bar.update(2)
+>           assert bar.pos == 2
+E           assert 3 == 2
+E            +  where 3 = <click._termui_impl.ProgressBar object at 0xffff8076be10>.pos
+
+tests/test_gatekeeper.py:45: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_clear_resets_attributes - a...
+FAILED tests/test_gatekeeper.py::test_progressbar_clear_logic_and_reuse - ass...
+2 failed, 2 passed in 0.04s
+
+--- stderr ---
+

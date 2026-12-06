@@ -1,0 +1,143 @@
+$ docker run --rm --name gk-510e02ab4597 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/reference:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-i_e4rrqw:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.838s
+--- stdout ---
+FFFF...                                                                  [100%]
+=================================== FAILURES ===================================
+__________________ test_progress_bar_remaining_steps_support ___________________
+
+    @pytest.mark.tier1
+    def test_progress_bar_remaining_steps_support():
+>       with progressbar(range(5), show_remaining=True) as bar:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'show_remaining'
+
+tests/test_gatekeeper.py:8: TypeError
+__________________ test_progress_bar_show_remaining_parameter __________________
+
+    @pytest.mark.tier2
+    def test_progress_bar_show_remaining_parameter():
+        import io
+        buf = io.StringIO()
+>       with progressbar(range(3), show_remaining=True, file=buf, color=False) as bar:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'show_remaining'
+
+tests/test_gatekeeper.py:16: TypeError
+__________ test_format_remaining_empty_conditions[False-5-False-True] __________
+
+show_remaining = False, length = 5, finished = False, expected_empty = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "show_remaining,length,finished,expected_empty",
+        [
+            (False, 5, False, True),
+            (True, None, False, True),
+            (True, 5, True, True),
+        ],
+    )
+    def test_format_remaining_empty_conditions(show_remaining, length, finished, expected_empty):
+        bar = ProgressBar(range(5) if length is not None else None, length=length, show_remaining=show_remaining)
+        bar.finished = finished
+>       assert bar.format_remaining() == ""
+E       AssertionError: assert '5' == ''
+E         
+E         + 5
+
+tests/test_gatekeeper.py:34: AssertionError
+_________ test_format_remaining_empty_conditions[True-None-False-True] _________
+
+show_remaining = True, length = None, finished = False, expected_empty = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "show_remaining,length,finished,expected_empty",
+        [
+            (False, 5, False, True),
+            (True, None, False, True),
+            (True, 5, True, True),
+        ],
+    )
+    def test_format_remaining_empty_conditions(show_remaining, length, finished, expected_empty):
+>       bar = ProgressBar(range(5) if length is not None else None, length=length, show_remaining=show_remaining)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <click._termui_impl.ProgressBar object at 0xffff8c3979d0>
+iterable = None, length = None, fill_char = '#', empty_char = ' '
+bar_template = '%(bar)s', info_sep = '  ', hidden = False, show_eta = True
+show_percent = None, show_pos = False, item_show_func = None, label = None
+file = <_io.TextIOWrapper name="<_io.FileIO name=6 mode='rb+' closefd=True>" mode='r+' encoding='utf-8'>
+color = None, update_min_steps = 1, width = 30, show_remaining = True
+
+    def __init__(
+        self,
+        iterable: cabc.Iterable[V] | None,
+        length: int | None = None,
+        fill_char: str = "#",
+        empty_char: str = " ",
+        bar_template: str = "%(bar)s",
+        info_sep: str = "  ",
+        hidden: bool = False,
+        show_eta: bool = True,
+        show_percent: bool | None = None,
+        show_pos: bool = False,
+        item_show_func: t.Callable[[V | None], str | None] | None = None,
+        label: str | None = None,
+        file: t.TextIO | None = None,
+        color: bool | None = None,
+        update_min_steps: int = 1,
+        width: int = 30,
+        show_remaining: bool = False,
+    ) -> None:
+        self.fill_char = fill_char
+        self.show_remaining = show_remaining
+        self.empty_char = empty_char
+        self.bar_template = bar_template
+        self.info_sep = info_sep
+        self.hidden = hidden
+        self.show_eta = show_eta
+        self.show_percent = show_percent
+        self.show_pos = show_pos
+        self.item_show_func = item_show_func
+        self.label: str = label or ""
+    
+        if file is None:
+            file = _default_text_stdout()
+    
+            # There are no standard streams attached to write to. For example,
+            # pythonw on Windows.
+            if file is None:
+                file = StringIO()
+    
+        self.file = file
+        self.color = color
+        self.update_min_steps = update_min_steps
+        self._completed_intervals = 0
+        self.width: int = width
+        self.autowidth: bool = width == 0
+    
+        if length is None:
+            from operator import length_hint
+    
+            length = length_hint(iterable, -1)
+    
+            if length == -1:
+                length = None
+        if iterable is None:
+            if length is None:
+>               raise TypeError("iterable or length is required")
+E               TypeError: iterable or length is required
+
+src/click/_termui_impl.py:114: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progress_bar_remaining_steps_support - ...
+FAILED tests/test_gatekeeper.py::test_progress_bar_show_remaining_parameter
+FAILED tests/test_gatekeeper.py::test_format_remaining_empty_conditions[False-5-False-True]
+FAILED tests/test_gatekeeper.py::test_format_remaining_empty_conditions[True-None-False-True]
+4 failed, 3 passed in 0.04s
+
+--- stderr ---
+

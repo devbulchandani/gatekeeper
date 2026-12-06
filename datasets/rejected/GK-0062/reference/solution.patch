@@ -1,0 +1,21 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 19fae4a..98eda94 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -374,11 +374,15 @@ class CliRunner:
+                 f"capture={capture!r} is not supported on Windows. Use 'sys'."
+             )
+         self.charset = charset
+-        self.env = env or {}
++        self.env = dict(env) if env is not None else {}
+         self.echo_stdin = echo_stdin
+         self.catch_exceptions = catch_exceptions
+         self.capture = capture
+ 
++    def reset(self) -> None:
++        """Clears environment variable overrides set during previous runs."""
++        self.env = {}
++
+     def get_default_prog_name(self, cli: Command) -> str:
+         """Given a command object it will return the default program name
+         for it.  The default is the `name` attribute or ``"root"`` if not

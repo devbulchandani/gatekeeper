@@ -1,0 +1,64 @@
+$ docker run --rm --name gk-621182b16aa1 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0040-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-q59iibfj:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.771s
+--- stdout ---
+.....FF.                                                                 [100%]
+=================================== FAILURES ===================================
+___________ test_progressbar_format_elapsed_breakdown[3665-01:01:05] ___________
+
+elapsed_seconds = 3665, expected = '01:01:05'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds, expected",
+        [
+            (0, "00:00:00"),
+            (5, "00:00:05"),
+            (65, "00:01:05"),
+            (3665, "01:01:05"),
+            (90065, "1d 01:01:05"),
+        ],
+    )
+    def test_progressbar_format_elapsed_breakdown(elapsed_seconds, expected):
+        bar = click.progressbar(range(5))
+        bar.start = time.time() - elapsed_seconds
+>       assert bar.format_elapsed() == expected
+E       AssertionError: assert '01:00:05' == '01:01:05'
+E         
+E         - 01:01:05
+E         ?     ^
+E         + 01:00:05
+E         ?     ^
+
+tests/test_gatekeeper.py:37: AssertionError
+_________ test_progressbar_format_elapsed_breakdown[90065-1d 01:01:05] _________
+
+elapsed_seconds = 90065, expected = '1d 01:01:05'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds, expected",
+        [
+            (0, "00:00:00"),
+            (5, "00:00:05"),
+            (65, "00:01:05"),
+            (3665, "01:01:05"),
+            (90065, "1d 01:01:05"),
+        ],
+    )
+    def test_progressbar_format_elapsed_breakdown(elapsed_seconds, expected):
+        bar = click.progressbar(range(5))
+        bar.start = time.time() - elapsed_seconds
+>       assert bar.format_elapsed() == expected
+E       AssertionError: assert '1d 00:36:05' == '1d 01:01:05'
+E         
+E         - 1d 01:01:05
+E         + 1d 00:36:05
+
+tests/test_gatekeeper.py:37: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_breakdown[3665-01:01:05]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_breakdown[90065-1d 01:01:05]
+2 failed, 6 passed in 0.08s
+
+--- stderr ---
+

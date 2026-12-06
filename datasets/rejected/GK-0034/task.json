@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0034",
+  "seed": 5029,
+  "title": "Add a clear method to ProgressBar to reset its progress state",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a method to ProgressBar that allows resetting its current position and finished state back to the initial values.",
+    "tier2": "Users frequently want to reuse progress bar instances or restart a progress sequence without re-instantiating the object. Add a `clear` or `reset` method on the `ProgressBar` class in `src/click/_termui_impl.py` that resets `pos` to 0, sets `finished` to False, clears timing/eta averages, and resets completion intervals so it can be iterated or updated again.",
+    "tier3": "Add a public method named `reset()` to the `ProgressBar` class in `src/click/_termui_impl.py`. The method signature must be `def reset(self) -> None:`. When called, it must set `self.pos = 0`, `self.finished = False`, `self.eta_known = False`, `self.current_item = None`, `self._completed_intervals = 0`, clear `self.avg` (set it to an empty list `[]`), and update `self.start = self.last_eta = time.time()`. It must also reset `self._last_line = None` so that progress rendering correctly redraws upon subsequent updates. Calling `reset()` on an active progress bar must successfully re-initialize its tracking attributes for reuse."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:37:06+00:00"
+}

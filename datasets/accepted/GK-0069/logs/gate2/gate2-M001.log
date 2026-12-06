@@ -1,0 +1,153 @@
+$ docker run --rm --name gk-1f6e058f2a72 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0069-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-jj_saxw7:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.81s
+--- stdout ---
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+______________________ test_filter_completion_items_basic ______________________
+
+    @pytest.mark.tier1
+    def test_filter_completion_items_basic():
+        @click.command()
+        @click.option("--foo")
+        @click.option("--bar")
+        def cli(foo, bar):
+            pass
+    
+        # Filtering completion items using a custom predicate function
+        comp = BashComplete(cli, {}, "cli", "CLI_COMPLETE", item_filter=lambda item: "foo" in item.value)
+        items = comp.get_completions([], "--")
+>       assert all("foo" in item.value for item in items)
+E       assert False
+E        +  where False = all(<generator object test_filter_completion_items_basic.<locals>.<genexpr> at 0xffffa2586a80>)
+
+tests/test_gatekeeper.py:17: AssertionError
+__________ test_shell_complete_subclasses_accept_filter[BashComplete] __________
+
+shell_cls = <class 'click.shell_completion.BashComplete'>
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "shell_cls",
+        [
+            BashComplete,
+            ZshComplete,
+            FishComplete,
+        ],
+    )
+    def test_shell_complete_subclasses_accept_filter(shell_cls):
+        @click.command()
+        @click.option("--alpha")
+        @click.option("--beta")
+        def cli(alpha, beta):
+            pass
+    
+        comp = shell_cls(cli, {}, "cli", "CLI_COMPLETE", item_filter=lambda item: item.value == "--alpha")
+        items = comp.get_completions([], "--")
+        values = [item.value for item in items]
+        assert "--alpha" in values
+>       assert "--beta" not in values
+E       AssertionError: assert '--beta' not in ['--alpha', '--beta', '--help']
+
+tests/test_gatekeeper.py:40: AssertionError
+__________ test_shell_complete_subclasses_accept_filter[ZshComplete] ___________
+
+shell_cls = <class 'click.shell_completion.ZshComplete'>
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "shell_cls",
+        [
+            BashComplete,
+            ZshComplete,
+            FishComplete,
+        ],
+    )
+    def test_shell_complete_subclasses_accept_filter(shell_cls):
+        @click.command()
+        @click.option("--alpha")
+        @click.option("--beta")
+        def cli(alpha, beta):
+            pass
+    
+        comp = shell_cls(cli, {}, "cli", "CLI_COMPLETE", item_filter=lambda item: item.value == "--alpha")
+        items = comp.get_completions([], "--")
+        values = [item.value for item in items]
+        assert "--alpha" in values
+>       assert "--beta" not in values
+E       AssertionError: assert '--beta' not in ['--alpha', '--beta', '--help']
+
+tests/test_gatekeeper.py:40: AssertionError
+__________ test_shell_complete_subclasses_accept_filter[FishComplete] __________
+
+shell_cls = <class 'click.shell_completion.FishComplete'>
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "shell_cls",
+        [
+            BashComplete,
+            ZshComplete,
+            FishComplete,
+        ],
+    )
+    def test_shell_complete_subclasses_accept_filter(shell_cls):
+        @click.command()
+        @click.option("--alpha")
+        @click.option("--beta")
+        def cli(alpha, beta):
+            pass
+    
+        comp = shell_cls(cli, {}, "cli", "CLI_COMPLETE", item_filter=lambda item: item.value == "--alpha")
+        items = comp.get_completions([], "--")
+        values = [item.value for item in items]
+        assert "--alpha" in values
+>       assert "--beta" not in values
+E       AssertionError: assert '--beta' not in ['--alpha', '--beta', '--help']
+
+tests/test_gatekeeper.py:40: AssertionError
+_____________ test_shell_complete_constructor_and_default_behavior _____________
+
+    @pytest.mark.tier3
+    def test_shell_complete_constructor_and_default_behavior():
+        @click.command()
+        @click.option("--one")
+        @click.option("--two")
+        def cli(one, two):
+            pass
+    
+        # Verify default parameter value (item_filter is None or not provided) preserves exact existing behaviour
+        comp_default = ShellComplete(cli, {}, "cli", "CLI_COMPLETE")
+        assert comp_default.item_filter is None
+    
+        # Verify explicit item_filter stored as self.item_filter
+        filt = lambda item: True
+        comp_custom = ShellComplete(cli, {}, "cli", "CLI_COMPLETE", item_filter=filt)
+        assert comp_custom.item_filter is filt
+    
+>       items = comp_default.get_completions([], "--")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/shell_completion.py:310: in get_completions
+    completions = [item for item in completions if self.item_filter(item)]
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0xffffa29d4730>
+
+>   completions = [item for item in completions if self.item_filter(item)]
+                                                   ^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not callable
+
+src/click/shell_completion.py:310: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_filter_completion_items_basic - assert ...
+FAILED tests/test_gatekeeper.py::test_shell_complete_subclasses_accept_filter[BashComplete]
+FAILED tests/test_gatekeeper.py::test_shell_complete_subclasses_accept_filter[ZshComplete]
+FAILED tests/test_gatekeeper.py::test_shell_complete_subclasses_accept_filter[FishComplete]
+FAILED tests/test_gatekeeper.py::test_shell_complete_constructor_and_default_behavior
+5 failed in 0.03s
+
+--- stderr ---
+

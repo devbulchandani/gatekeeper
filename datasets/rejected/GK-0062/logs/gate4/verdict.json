@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specifications across all three tiers. Tier 1 test correctly checks basic functionality after a reset. Tier 2 test verifies that charset and capture settings are preserved across a reset, matching the explicit requirement in Tier 2. Tier 3 test checks the exact return type (None), signature (no extra arguments), and the environment variable clearing behavior specified in Tier 3 without making assumptions about private attributes or undocumented requirements."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1358,
+    "completion_tokens": 123
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18663,
+      "completion_tokens": 471
+    },
+    "latency_s": 3.009,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 9566,
+      "completion_tokens": 1000
+    },
+    "attempts": 1,
+    "notes": "src/click/_termui_impl.py: Added show_elapsed argument and property to ProgressBar, implemented format_elapsed, and appended it to info_bits in format_progress_line when enabled. (edit protocol) | src/click/_termui_impl.py review skipped: attempt 1: 1 validation error for EditDraft\nedits\n  List should have at least 1 item after validation, not 0 [type=too_short, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short; attempt 2: edit 1: "
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10202,
+      "completion_tokens": 957
+    },
+    "attempts": 1,
+    "notes": "Clean-room test module implementing pytest tests for the ProgressBar show_elapsed feature across tiers 1, 2, and 3 as specified."
+  },
+  "acceptance_criteria": [
+    "ProgressBar accepts the `show_elapsed` parameter during initialization, defaulting to False.",
+    "When `show_elapsed=False` (default), calling ProgressBar without this parameter maintains identical output behaviour to before.",
+    "When `show_elapsed=True`, the formatted elapsed time appears in the rendered progress line output.",
+    "The `format_elapsed` method returns a properly formatted string representing elapsed execution time."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

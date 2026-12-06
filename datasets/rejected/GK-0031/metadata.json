@@ -1,0 +1,60 @@
+{
+  "task_id": "GK-0031",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "seed": 5008,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T09:35:23+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-pallets__click-b2e30a17",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 18538,
+        "completion_tokens": 536
+      },
+      "latency_s": 3.109,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 16011,
+        "completion_tokens": 960
+      },
+      "attempts": 2
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 10308,
+        "completion_tokens": 563
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 9.6s",
+    "acceptance criteria: [\"CliRunner.invoke accepts a new keyword argument `strip_progress: bool` defaulting to `False`.\", \"When `strip_progress=False` (default), invocation output preserves raw carriage returns and progress bar characters exactly as before.\", \"When `strip_progress=True`, carriage return characters and carriage-return-separated progress bar frames are stripped from the resulting Result output.\", \"The returned Result object correctly reflects the stripped output across stdout, stderr, and output properties.\", \"Existing tests for CliRunner.invoke pass without modification.\"]",
+    "reference notes: src/click/testing.py: Add strip_progress option to CliRunner.invoke and implement progress bar sequence and carriage return stripping when strip_progress=True. (edit protocol) | src/click/testing.py review: Improve progress bar stripping logic to handle carriage returns properly without flattening all multiline outputs incorrectly.",
+    "test notes: Tests cover Tier 1, Tier 2, and Tier 3 requirements for CliRunner.invoke with strip_progress."
+  ]
+}

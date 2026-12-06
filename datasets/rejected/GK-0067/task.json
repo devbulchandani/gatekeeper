@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0067",
+  "seed": 6120,
+  "title": "Add a peak_width property or tracking to ProgressBar for tracking maximum width",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a property or method to the ProgressBar class to track the peak or maximum rendering width reached during progress rendering.",
+    "tier2": "Enhance ProgressBar so that it records the maximum width or maximum line length encountered during its lifecycle or rendering, exposing it via a public read-only property or method named peak_width.",
+    "tier3": "Add a public property named `peak_width` to the `ProgressBar` class in `src/click/_termui_impl.py`. The `peak_width` property must return an integer representing the maximum line length (`term_len(line)`) or maximum `max_width` seen by the progress bar instance during its rendering lifecycle. If the progress bar has not been rendered yet or has no width/content, `peak_width` should return 0 or the initial `max_width` if set."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T10:06:03+00:00"
+}

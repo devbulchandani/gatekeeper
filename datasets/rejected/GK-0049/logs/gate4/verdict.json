@@ -1,0 +1,22 @@
+{
+  "verdict": {
+    "passed": false,
+    "flagged_assertions": [
+      "assert not bar.entered"
+    ],
+    "issues": [
+      {
+        "test_name": "test_progressbar_elapsed_properties",
+        "tier": "tier3",
+        "assertion": "assert not bar.entered",
+        "issue": "The assertion checks an internal attribute 'entered' on the ProgressBar instance, which violates Rule 4 (No test may assert private attributes, internal helper functions, module layout, or log text)."
+      }
+    ],
+    "summary": "The test suite is mostly well-aligned with the specifications across the three tiers. However, the tier3 test 'test_progressbar_elapsed_properties' asserts the value of an internal/private attribute ('bar.entered'), which violates rule 4 against checking internal attributes."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1190,
+    "completion_tokens": 188
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18657,
+      "completion_tokens": 382
+    },
+    "latency_s": 2.742,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18958,
+      "completion_tokens": 379
+    },
+    "attempts": 3,
+    "notes": "src/click/_termui_impl.py: Added public read-only elapsed property to ProgressBar returning float calculated as time.time() - self.start. (edit protocol) | src/click/_termui_impl.py review: Added docstring to the elapsed property on ProgressBar to fully satisfy the specification while preserving all functionality and tests."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10241,
+      "completion_tokens": 295
+    },
+    "attempts": 2,
+    "notes": "Tests for the new elapsed property on ProgressBar across tiers 1, 2, and 3."
+  },
+  "acceptance_criteria": [
+    "ProgressBar instances expose an 'elapsed' property returning a float.",
+    "Accessing bar.elapsed multiple times in succession yields non-decreasing float values representing seconds.",
+    "The elapsed time increases after sleeping or performing work inside the progress bar context.",
+    "Default progress bar behavior and existing helper methods remain unaffected when 'elapsed' is not accessed."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

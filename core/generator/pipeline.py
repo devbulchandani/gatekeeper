@@ -108,12 +108,15 @@ def _generate_llm(
     work_dir: Path,
     started: float,
 ) -> GeneratedBundle:
-    previous_titles = [
-        bundle.task.title
-        for bundle in store.all_bundles()
+    previous = [
+        bundle.task for bundle in store.all_bundles()
         if bundle.task.repository.url == workspace.record.repository.url
     ]
-    draft_result = generate_task_spec(client, workspace, seed=seed, avoid_titles=previous_titles)
+    previous_titles = [task.title for task in previous]
+    previous_files = sorted({path for task in previous for path in task.target_files})
+    draft_result = generate_task_spec(
+        client, workspace, seed=seed, avoid_titles=previous_titles, avoid_files=previous_files
+    )
     draft = draft_result.value
 
     task = TaskSpec(

@@ -1,0 +1,56 @@
+$ docker run --rm --name gk-faeeb4688a80 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-gyhqg1m3:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.828s
+--- stdout ---
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_______________________ test_progress_bar_reset_counter ________________________
+
+    @pytest.mark.tier1
+    def test_progress_bar_reset_counter():
+        with click.progressbar([1, 2, 3]) as bar:
+            bar.update(2)
+            assert bar.pos == 2
+>           bar.clear()
+            ^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'clear'
+
+tests/test_gatekeeper.py:9: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+________________________ test_progress_bar_reuse_states ________________________
+
+    @pytest.mark.tier2
+    def test_progress_bar_reuse_states():
+        with click.progressbar([1, 2, 3], length=3) as bar:
+            bar.update(3)
+            assert bar.finished is True
+>           bar.clear()
+            ^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'clear'
+
+tests/test_gatekeeper.py:17: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+__________________ test_progress_bar_clear_full_strict_reset ___________________
+
+    @pytest.mark.tier3
+    def test_progress_bar_clear_full_strict_reset():
+        with click.progressbar([10, 20], length=2) as bar:
+            bar.update(2, current_item=20)
+            bar.finish()
+            assert bar.finished is True
+>           assert bar.current_item == 20
+E           assert None == 20
+E            +  where None = <click._termui_impl.ProgressBar object at 0xffffb21dff90>.current_item
+
+tests/test_gatekeeper.py:29: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progress_bar_reset_counter - AttributeE...
+FAILED tests/test_gatekeeper.py::test_progress_bar_reuse_states - AttributeEr...
+FAILED tests/test_gatekeeper.py::test_progress_bar_clear_full_strict_reset - ...
+3 failed in 0.03s
+
+--- stderr ---
+

@@ -1,0 +1,11 @@
+audit GK-0051 started 2026-12-06T09:46:50+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 failed
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+running gate4 (prompt/test alignment)
+gate4 failed
+decision: rejected (21.6s)
+ - gate1_reference failed: reference solution does not pass the hidden tests: 6 passed, 1 failed, 0 errors, 0 skipped (exit 1)
+ - gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified
+ - gate4_alignment failed: tier interface leak: tier1 test test_tier1_elapsed_time_support calls with keyword 'show_elapsed', which only a higher tier documents (test_tier1_elapsed_time_support:7)

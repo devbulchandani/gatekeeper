@@ -1,0 +1,11 @@
+audit GK-0066 started 2026-12-06T10:05:24+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 passed
+running gate2 (diff-scoped mutation testing)
+gate2 passed (score=100.0% 8/8)
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+running gate4 (prompt/test alignment)
+gate4 failed
+decision: rejected (18.3s)
+ - gate4_alignment failed: alignment judge found 1 issue(s): The test directly accesses and mutates the private/internal attribute 'avg' of the ProgressBar class, which violates Rule 4 (No test may assert private attributes, internal helper functions, module layout, or log text).

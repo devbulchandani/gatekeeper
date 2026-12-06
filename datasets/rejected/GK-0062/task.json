@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0062",
+  "seed": 6085,
+  "title": "Add a reset method to CliRunner for clearing environment state between test invocations",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a method to CliRunner that resets its stored environmental variables and state between invocations.",
+    "tier2": "Implement a public reset method on the CliRunner class that clears or resets internal configuration fields such as the stored environment overrides, allowing a runner instance to start fresh without creating a new runner object. Calling it should reset environment state completely while preserving initial charset and capture settings.",
+    "tier3": "Add a public method `reset(self) -> None` to the `CliRunner` class in `src/click/testing.py`. When called, this method must clear or reset `self.env` to an empty dictionary or its initial baseline state so that subsequent invocations do not retain environment variable overrides set during previous runs. It should accept no arguments besides `self` and return `None`. If `self.env` was initialized with custom values, `reset()` clears the overrides dictionary back to empty or its default base state. Calling `invoke()` after `reset()` must not inherit environment variables from prior `invoke()` calls that passed `env` overrides."
+  },
+  "target_files": [
+    "src/click/testing.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:59:29+00:00"
+}

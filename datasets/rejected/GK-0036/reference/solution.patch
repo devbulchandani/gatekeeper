@@ -1,0 +1,95 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 19fae4a..24765d9 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -147,10 +147,10 @@ class StreamMixer:
+     stdout: BytesIOCopy
+     stderr: BytesIOCopy
+ 
+-    def __init__(self) -> None:
++    def __init__(self, mix_stderr: bool = True) -> None:
+         self.output = io.BytesIO()
+         self.stdout = BytesIOCopy(copy_to=self.output)
+-        self.stderr = BytesIOCopy(copy_to=self.output)
++        self.stderr = BytesIOCopy(copy_to=self.output if mix_stderr else io.BytesIO())
+ 
+ 
+ class _NamedTextIOWrapper(io.TextIOWrapper):
+@@ -356,6 +356,7 @@ class CliRunner:
+     echo_stdin: bool
+     catch_exceptions: bool
+     capture: CaptureMode
++    mix_stderr: bool
+ 
+     def __init__(
+         self,
+@@ -364,6 +365,7 @@ class CliRunner:
+         echo_stdin: bool = False,
+         catch_exceptions: bool = True,
+         capture: CaptureMode = "sys",
++        mix_stderr: bool = True,
+     ) -> None:
+         if capture not in {"sys", "fd"}:
+             raise ValueError(
+@@ -378,6 +380,7 @@ class CliRunner:
+         self.echo_stdin = echo_stdin
+         self.catch_exceptions = catch_exceptions
+         self.capture = capture
++        self.mix_stderr = mix_stderr
+ 
+     def get_default_prog_name(self, cli: Command) -> str:
+         """Given a command object it will return the default program name
+@@ -401,6 +404,7 @@ class CliRunner:
+         input: str | bytes | t.IO[t.Any] | None = None,
+         env: cabc.Mapping[str, str | None] | None = None,
+         color: bool = False,
++        mix_stderr: bool | None = None,
+     ) -> cabc.Generator[tuple[io.BytesIO, io.BytesIO, io.BytesIO]]:
+         """A context manager that sets up the isolation for invoking of a
+         command line tool.  This sets up `<stdin>` with the given input data
+@@ -440,7 +444,9 @@ class CliRunner:
+ 
+         env = self.make_env(env)
+ 
+-        stream_mixer = StreamMixer()
++        if mix_stderr is None:
++            mix_stderr = self.mix_stderr
++        stream_mixer = StreamMixer(mix_stderr=mix_stderr)
+ 
+         if self.echo_stdin:
+             bytes_input = echo_input = t.cast(
+@@ -601,6 +607,7 @@ class CliRunner:
+         env: cabc.Mapping[str, str | None] | None = None,
+         catch_exceptions: bool | None = None,
+         color: bool = False,
++        mix_stderr: bool | None = None,
+         **extra: t.Any,
+     ) -> Result:
+         """Invokes a command in an isolated environment.  The arguments are
+@@ -649,6 +656,8 @@ class CliRunner:
+         exc_info = None
+         if catch_exceptions is None:
+             catch_exceptions = self.catch_exceptions
++        if mix_stderr is None:
++            mix_stderr = self.mix_stderr
+ 
+         # Set up fd capture before isolation replaces sys.stdout and sys.stderr.
+         cap_out: _FDCapture | None = None
+@@ -663,7 +672,7 @@ class CliRunner:
+             except OSError:
+                 cap_out = cap_err = None
+ 
+-        with self.isolation(input=input, env=env, color=color) as outstreams:
++        with self.isolation(input=input, env=env, color=color, mix_stderr=mix_stderr) as outstreams:
+             # Point the captured streams' fileno() at the saved (original)
+             # fd so that C-level consumers like faulthandler keep working
+             # while fd 1/2 are redirected to the capture tmpfile.
+@@ -725,7 +734,7 @@ class CliRunner:
+ 
+                 stdout = outstreams[0].getvalue()
+                 stderr = outstreams[1].getvalue()
+-                output = outstreams[2].getvalue()
++                output = outstreams[2].getvalue() if mix_stderr else stdout
+ 
+         return Result(
+             runner=self,

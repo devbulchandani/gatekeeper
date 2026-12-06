@@ -1,0 +1,300 @@
+$ docker run --rm --name gk-50f5ecc8b5e4 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-z7zqdtmq:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.93s
+--- stdout ---
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+___________________ test_progress_bar_format_remaining_basic ___________________
+
+    @pytest.mark.tier1
+    def test_progress_bar_format_remaining_basic():
+        bar = ProgressBar([1, 2, 3])
+>       assert hasattr(bar, "format_remaining")
+E       AssertionError: assert False
+E        +  where False = hasattr(<click._termui_impl.ProgressBar object at 0xffffa9009290>, 'format_remaining')
+
+tests/test_gatekeeper.py:7: AssertionError
+______ test_progress_bar_format_remaining_empty_cases[None-False-0-True] _______
+
+length = None, finished = False, pos = 0, expected_empty = True
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "length, finished, pos, expected_empty",
+        [
+            (None, False, 0, True),
+            (3, True, 3, True),
+        ],
+    )
+    def test_progress_bar_format_remaining_empty_cases(length, finished, pos, expected_empty):
+>       bar = ProgressBar(None, length=length)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <click._termui_impl.ProgressBar object at 0xffffa900ee50>
+iterable = None, length = None, fill_char = '#', empty_char = ' '
+bar_template = '%(bar)s', info_sep = '  ', hidden = False, show_eta = True
+show_percent = None, show_pos = False, item_show_func = None, label = None
+file = <_io.TextIOWrapper name="<_io.FileIO name=6 mode='rb+' closefd=True>" mode='r+' encoding='utf-8'>
+color = None, update_min_steps = 1, width = 30
+
+    def __init__(
+        self,
+        iterable: cabc.Iterable[V] | None,
+        length: int | None = None,
+        fill_char: str = "#",
+        empty_char: str = " ",
+        bar_template: str = "%(bar)s",
+        info_sep: str = "  ",
+        hidden: bool = False,
+        show_eta: bool = True,
+        show_percent: bool | None = None,
+        show_pos: bool = False,
+        item_show_func: t.Callable[[V | None], str | None] | None = None,
+        label: str | None = None,
+        file: t.TextIO | None = None,
+        color: bool | None = None,
+        update_min_steps: int = 1,
+        width: int = 30,
+    ) -> None:
+        self.fill_char = fill_char
+        self.empty_char = empty_char
+        self.bar_template = bar_template
+        self.info_sep = info_sep
+        self.hidden = hidden
+        self.show_eta = show_eta
+        self.show_percent = show_percent
+        self.show_pos = show_pos
+        self.item_show_func = item_show_func
+        self.label: str = label or ""
+    
+        if file is None:
+            file = _default_text_stdout()
+    
+            # There are no standard streams attached to write to. For example,
+            # pythonw on Windows.
+            if file is None:
+                file = StringIO()
+    
+        self.file = file
+        self.color = color
+        self.update_min_steps = update_min_steps
+        self._completed_intervals = 0
+        self.width: int = width
+        self.autowidth: bool = width == 0
+    
+        if length is None:
+            from operator import length_hint
+    
+            length = length_hint(iterable, -1)
+    
+            if length == -1:
+                length = None
+        if iterable is None:
+            if length is None:
+>               raise TypeError("iterable or length is required")
+E               TypeError: iterable or length is required
+
+src/click/_termui_impl.py:112: TypeError
+________ test_progress_bar_format_remaining_empty_cases[3-True-3-True] _________
+
+length = 3, finished = True, pos = 3, expected_empty = True
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "length, finished, pos, expected_empty",
+        [
+            (None, False, 0, True),
+            (3, True, 3, True),
+        ],
+    )
+    def test_progress_bar_format_remaining_empty_cases(length, finished, pos, expected_empty):
+        bar = ProgressBar(None, length=length)
+        bar.finished = finished
+        bar.pos = pos
+>       res = bar.format_remaining()
+              ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_remaining'
+
+tests/test_gatekeeper.py:22: AttributeError
+________ test_progress_bar_format_remaining_strict[3-True-False-0.0-0-] ________
+
+length = 3, finished = True, eta_known = False, eta_val = 0.0, pos = 0
+expected = ''
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "length, finished, eta_known, eta_val, pos, expected",
+        [
+            (3, True, False, 0.0, 0, ""),
+            (None, False, False, 0.0, 0, ""),
+            (10, False, True, 45.0, 2, "00:00:45"),
+            (10, False, False, 0.0, 3, "7"),
+        ],
+    )
+    def test_progress_bar_format_remaining_strict(length, finished, eta_known, eta_val, pos, expected):
+        bar = ProgressBar(None, length=length)
+        bar.finished = finished
+        bar.eta_known = eta_known
+        bar.pos = pos
+        if eta_known:
+            bar.avg = [eta_val / (length - pos)] if (length - pos) > 0 else [0.0]
+>       res = bar.format_remaining()
+              ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_remaining'
+
+tests/test_gatekeeper.py:43: AttributeError
+______ test_progress_bar_format_remaining_strict[None-False-False-0.0-0-] ______
+
+length = None, finished = False, eta_known = False, eta_val = 0.0, pos = 0
+expected = ''
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "length, finished, eta_known, eta_val, pos, expected",
+        [
+            (3, True, False, 0.0, 0, ""),
+            (None, False, False, 0.0, 0, ""),
+            (10, False, True, 45.0, 2, "00:00:45"),
+            (10, False, False, 0.0, 3, "7"),
+        ],
+    )
+    def test_progress_bar_format_remaining_strict(length, finished, eta_known, eta_val, pos, expected):
+>       bar = ProgressBar(None, length=length)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <click._termui_impl.ProgressBar object at 0xffffa8d78190>
+iterable = None, length = None, fill_char = '#', empty_char = ' '
+bar_template = '%(bar)s', info_sep = '  ', hidden = False, show_eta = True
+show_percent = None, show_pos = False, item_show_func = None, label = None
+file = <_io.TextIOWrapper name="<_io.FileIO name=6 mode='rb+' closefd=True>" mode='r+' encoding='utf-8'>
+color = None, update_min_steps = 1, width = 30
+
+    def __init__(
+        self,
+        iterable: cabc.Iterable[V] | None,
+        length: int | None = None,
+        fill_char: str = "#",
+        empty_char: str = " ",
+        bar_template: str = "%(bar)s",
+        info_sep: str = "  ",
+        hidden: bool = False,
+        show_eta: bool = True,
+        show_percent: bool | None = None,
+        show_pos: bool = False,
+        item_show_func: t.Callable[[V | None], str | None] | None = None,
+        label: str | None = None,
+        file: t.TextIO | None = None,
+        color: bool | None = None,
+        update_min_steps: int = 1,
+        width: int = 30,
+    ) -> None:
+        self.fill_char = fill_char
+        self.empty_char = empty_char
+        self.bar_template = bar_template
+        self.info_sep = info_sep
+        self.hidden = hidden
+        self.show_eta = show_eta
+        self.show_percent = show_percent
+        self.show_pos = show_pos
+        self.item_show_func = item_show_func
+        self.label: str = label or ""
+    
+        if file is None:
+            file = _default_text_stdout()
+    
+            # There are no standard streams attached to write to. For example,
+            # pythonw on Windows.
+            if file is None:
+                file = StringIO()
+    
+        self.file = file
+        self.color = color
+        self.update_min_steps = update_min_steps
+        self._completed_intervals = 0
+        self.width: int = width
+        self.autowidth: bool = width == 0
+    
+        if length is None:
+            from operator import length_hint
+    
+            length = length_hint(iterable, -1)
+    
+            if length == -1:
+                length = None
+        if iterable is None:
+            if length is None:
+>               raise TypeError("iterable or length is required")
+E               TypeError: iterable or length is required
+
+src/click/_termui_impl.py:112: TypeError
+___ test_progress_bar_format_remaining_strict[10-False-True-45.0-2-00:00:45] ___
+
+length = 10, finished = False, eta_known = True, eta_val = 45.0, pos = 2
+expected = '00:00:45'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "length, finished, eta_known, eta_val, pos, expected",
+        [
+            (3, True, False, 0.0, 0, ""),
+            (None, False, False, 0.0, 0, ""),
+            (10, False, True, 45.0, 2, "00:00:45"),
+            (10, False, False, 0.0, 3, "7"),
+        ],
+    )
+    def test_progress_bar_format_remaining_strict(length, finished, eta_known, eta_val, pos, expected):
+        bar = ProgressBar(None, length=length)
+        bar.finished = finished
+        bar.eta_known = eta_known
+        bar.pos = pos
+        if eta_known:
+            bar.avg = [eta_val / (length - pos)] if (length - pos) > 0 else [0.0]
+>       res = bar.format_remaining()
+              ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_remaining'
+
+tests/test_gatekeeper.py:43: AttributeError
+______ test_progress_bar_format_remaining_strict[10-False-False-0.0-3-7] _______
+
+length = 10, finished = False, eta_known = False, eta_val = 0.0, pos = 3
+expected = '7'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "length, finished, eta_known, eta_val, pos, expected",
+        [
+            (3, True, False, 0.0, 0, ""),
+            (None, False, False, 0.0, 0, ""),
+            (10, False, True, 45.0, 2, "00:00:45"),
+            (10, False, False, 0.0, 3, "7"),
+        ],
+    )
+    def test_progress_bar_format_remaining_strict(length, finished, eta_known, eta_val, pos, expected):
+        bar = ProgressBar(None, length=length)
+        bar.finished = finished
+        bar.eta_known = eta_known
+        bar.pos = pos
+        if eta_known:
+            bar.avg = [eta_val / (length - pos)] if (length - pos) > 0 else [0.0]
+>       res = bar.format_remaining()
+              ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_remaining'
+
+tests/test_gatekeeper.py:43: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progress_bar_format_remaining_basic - A...
+FAILED tests/test_gatekeeper.py::test_progress_bar_format_remaining_empty_cases[None-False-0-True]
+FAILED tests/test_gatekeeper.py::test_progress_bar_format_remaining_empty_cases[3-True-3-True]
+FAILED tests/test_gatekeeper.py::test_progress_bar_format_remaining_strict[3-True-False-0.0-0-]
+FAILED tests/test_gatekeeper.py::test_progress_bar_format_remaining_strict[None-False-False-0.0-0-]
+FAILED tests/test_gatekeeper.py::test_progress_bar_format_remaining_strict[10-False-True-45.0-2-00:00:45]
+FAILED tests/test_gatekeeper.py::test_progress_bar_format_remaining_strict[10-False-False-0.0-3-7]
+7 failed in 0.05s
+
+--- stderr ---
+

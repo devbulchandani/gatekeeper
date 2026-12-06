@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0043",
+  "seed": 5092,
+  "title": "Add an elapsed time property or method to ProgressBar",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a way to retrieve the total elapsed time in seconds from a progress bar instance.",
+    "tier2": "Expose a new public method or property on the `ProgressBar` class in `src/click/_termui_impl.py` that calculates and returns the total elapsed time in seconds from the start of the progress bar.",
+    "tier3": "Add a method `elapsed(self) -> float` (or a property or method returning float) to the `ProgressBar` class in `src/click/_termui_impl.py`. It must return the difference between the current time (`time.time()`) and the progress bar's `start` time attribute as a floating point number representing seconds elapsed since creation or initialization."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:42:04+00:00"
+}

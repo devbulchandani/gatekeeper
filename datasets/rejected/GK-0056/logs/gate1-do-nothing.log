@@ -1,0 +1,96 @@
+$ docker run --rm --name gk-ca618e928ab6 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-u4vit1xt:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.826s
+--- stdout ---
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_________________ test_progress_bar_elapsed_time_option_basic __________________
+
+    @pytest.mark.tier1
+    def test_progress_bar_elapsed_time_option_basic():
+        # Tier 1: Add an option to ProgressBar to optionally display the elapsed time alongside the ETA and progress information.
+>       bar = click.progressbar(range(5), show_elapsed=True, file=click.get_text_stream("stderr"))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'show_elapsed'
+
+tests/test_gatekeeper.py:9: TypeError
+_____________ test_progress_bar_show_elapsed_parameter_and_default _____________
+
+    @pytest.mark.tier2
+    def test_progress_bar_show_elapsed_parameter_and_default():
+        # Tier 2: Extend the ProgressBar class to support an optional parameter show_elapsed: bool = False during initialization, and make it include the formatted elapsed time in the progress output when enabled.
+        # Verify default is False and output is identical to before
+        bar_default = click.progressbar(range(3), file=click.get_text_stream("stderr"))
+>       assert bar_default.show_elapsed is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'show_elapsed'
+
+tests/test_gatekeeper.py:22: AttributeError
+_________ test_progress_bar_strict_signature_and_defaults[False-False] _________
+
+show_elapsed = False, expected_default = False
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "show_elapsed,expected_default",
+        [
+            (False, False),
+            (True, True),
+        ],
+    )
+    def test_progress_bar_strict_signature_and_defaults(show_elapsed, expected_default):
+        # Tier 3: Update ProgressBar.__init__ to accept show_elapsed: bool = False (defaulting to False), store as self.show_elapsed.
+>       bar = click.progressbar(range(2), show_elapsed=show_elapsed, file=click.get_text_stream("stderr"))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'show_elapsed'
+
+tests/test_gatekeeper.py:45: TypeError
+__________ test_progress_bar_strict_signature_and_defaults[True-True] __________
+
+show_elapsed = True, expected_default = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "show_elapsed,expected_default",
+        [
+            (False, False),
+            (True, True),
+        ],
+    )
+    def test_progress_bar_strict_signature_and_defaults(show_elapsed, expected_default):
+        # Tier 3: Update ProgressBar.__init__ to accept show_elapsed: bool = False (defaulting to False), store as self.show_elapsed.
+>       bar = click.progressbar(range(2), show_elapsed=show_elapsed, file=click.get_text_stream("stderr"))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'show_elapsed'
+
+tests/test_gatekeeper.py:45: TypeError
+______________________ test_format_elapsed_helper_method _______________________
+
+    @pytest.mark.tier3
+    def test_format_elapsed_helper_method():
+        # Tier 3: Add a helper method format_elapsed(self) -> str that computes elapsed time and returns it formatted.
+>       bar = click.progressbar(range(2), show_elapsed=True, file=click.get_text_stream("stderr"))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'show_elapsed'
+
+tests/test_gatekeeper.py:52: TypeError
+_________________ test_format_progress_line_with_show_elapsed __________________
+
+    @pytest.mark.tier3
+    def test_format_progress_line_with_show_elapsed():
+        # Tier 3: When self.show_elapsed is True, append result of format_elapsed() to info_bits in format_progress_line(), separating using self.info_sep.
+>       bar = click.progressbar(range(2), show_elapsed=True, info_sep="---", label="test", file=click.get_text_stream("stderr"))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: progressbar() got an unexpected keyword argument 'show_elapsed'
+
+tests/test_gatekeeper.py:64: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progress_bar_elapsed_time_option_basic
+FAILED tests/test_gatekeeper.py::test_progress_bar_show_elapsed_parameter_and_default
+FAILED tests/test_gatekeeper.py::test_progress_bar_strict_signature_and_defaults[False-False]
+FAILED tests/test_gatekeeper.py::test_progress_bar_strict_signature_and_defaults[True-True]
+FAILED tests/test_gatekeeper.py::test_format_elapsed_helper_method - TypeErro...
+FAILED tests/test_gatekeeper.py::test_format_progress_line_with_show_elapsed
+6 failed in 0.03s
+
+--- stderr ---
+

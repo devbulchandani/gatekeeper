@@ -165,10 +165,19 @@ is the source of truth; every artifact is Pydantic-validated on write and read.
 
 ## 7. Honest results and known limitations
 
-* **Yield is low.** On click, one 20-attempt campaign certified 1 task; the dominant rejection reasons
-  were Gate 2 mutation scores just below 85 % and Gate 1 reference/test mismatches. A second campaign
-  added more; the exact numbers are in `docs/VERIFICATION.md`. A low yield is the auditor working as
-  designed, and it is the number a campaign exists to report.
+* **Yield is low.** On click, 40 attempts produced 6 certifications (15 %), with 34 rejections and no
+  operational errors: the dominant reasons were Gate 1 reference/test mismatches and Gate 2 mutation
+  scores just below 85 %. A low yield is the auditor working as designed, and it is the number a
+  campaign exists to report.
+* **Task diversity needed a mechanism, not a hope.** The first five certifications clustered in
+  `src/click/_termui_impl.py`, and two of them implemented the *same* behaviour under different names.
+  The generator now removes already-covered modules from its candidate list (with a fallback); the
+  shipped fifth behaviour lives in `src/click/shell_completion.py`. The duplicate bundle is retained as
+  evidence and not shipped.
+* **Harbor packages were validated, not assumed.** All five run through `harbor run -a nop` (0.0) and
+  `-a oracle` (1.0); the validation exposed six environment-level defects (missing `less`, pytest 9 vs 8,
+  unknown markers, xfail handling, collected-vs-executed counts, duplicate behaviour) that are now
+  fixed and recorded in `docs/VERIFICATION.md`.
 * **Certified tasks cluster on additive optional arguments.** They are realistic and solvable, but they
   are not the hardest possible tasks. The specificity curve on the earlier humanize portfolio is flat
   at 100 % for two models, and the documentation says so rather than claiming sensitivity.

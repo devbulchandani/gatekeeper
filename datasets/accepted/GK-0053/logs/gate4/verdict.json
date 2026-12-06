@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specifications across all tiers. Tier 1 tests verify the basic existence and return type of `format_elapsed`. Tier 2 tests check duration formatting. Tier 3 tests validate exact strict formatting patterns (such as HH:MM:SS and day-based strings) and ensure no side effects on internal state, perfectly matching the requirements defined in Tier 3 without overreaching or making assumptions about undocumented internal details."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1474,
+    "completion_tokens": 123
+  }
+}

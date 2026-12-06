@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0038",
+  "seed": 5057,
+  "title": "Add a duration format helper property or method to ProgressBar for formatted elapsed time",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a way to format the elapsed time of a ProgressBar as a human-readable duration string.",
+    "tier2": "Implement a public helper method or property on the ProgressBar class named `format_elapsed` that returns a formatted string representation of the total elapsed time since the progress bar started, matching the time formatting style used by ETA.",
+    "tier3": "Add a method `format_elapsed(self) -> str` to the `ProgressBar` class in `src/click/_termui_impl.py`. The method must compute the total elapsed time from `self.start` to the current time (`time.time()`), and format it as `HH:MM:SS` or `d [day_label] HH:MM:SS` when days > 0, following the exact same formatting rules and localized day label as `format_eta()`. If called before the progress bar is active or when elapsed is zero, it should format accordingly (e.g., `00:00:00`)."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:39:04+00:00"
+}

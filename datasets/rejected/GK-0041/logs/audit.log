@@ -1,0 +1,10 @@
+audit GK-0041 started 2026-12-06T09:41:29+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 failed
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+running gate4 (prompt/test alignment)
+gate4 passed
+decision: rejected (9.6s)
+ - gate1_reference failed: hidden tests already pass on the untouched starter repository: the feature may exist already, or the tests do not exercise it
+ - gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified

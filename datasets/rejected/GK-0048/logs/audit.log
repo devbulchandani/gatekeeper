@@ -1,0 +1,10 @@
+audit GK-0048 started 2026-12-06T09:44:14+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 failed
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+running gate4 (prompt/test alignment)
+gate4 passed
+decision: rejected (11.0s)
+ - gate1_reference failed: reference solution does not pass the hidden tests: 1 passed, 2 failed, 0 errors, 0 skipped (exit 1)
+ - gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified

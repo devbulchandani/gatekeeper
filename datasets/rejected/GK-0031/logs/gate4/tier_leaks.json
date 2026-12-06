@@ -1,0 +1,8 @@
+[
+  {
+    "test_name": "test_cli_runner_invoke_accepts_strip_progress",
+    "tier": "tier1",
+    "keyword": "strip_progress",
+    "location": "test_cli_runner_invoke_accepts_strip_progress:14"
+  }
+]

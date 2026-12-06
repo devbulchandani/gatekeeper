@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0049",
+  "seed": 5134,
+  "title": "Add an elapsed property or method to ProgressBar to track running time",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a property to the ProgressBar class that exposes the total time elapsed since the progress bar started or was entered.",
+    "tier2": "Add an elapsed property to the ProgressBar class in src/click/_termui_impl.py that returns a float representing the number of seconds elapsed from when the progress bar started (using self.start). It should be accessible on active and finished progress bars.",
+    "tier3": "Implement a public read-only property named `elapsed` on the `ProgressBar` class in `src/click/_termui_impl.py`. The property must return a `float` value calculated as `time.time() - self.start`. When accessed on a `ProgressBar` instance, it must reflect the live time difference between the current time and the instance's creation/start time. It must not modify internal state or raise exceptions when called within or outside a context manager block."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:44:28+00:00"
+}

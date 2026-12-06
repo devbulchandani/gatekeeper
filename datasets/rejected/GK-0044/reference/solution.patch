@@ -1,0 +1,18 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index fadae94..9695974 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -198,6 +198,13 @@ class ProgressBar(t.Generic[V]):
+                 return f"{hours:02}:{minutes:02}:{seconds:02}"
+         return ""
+ 
++    def format_remaining(self) -> str:
++        if self.finished or self.length is None:
++            return ""
++        if self.eta_known:
++            return self.format_eta()
++        return str(self.length - self.pos) if self.length is not None else ""
++
+     def format_pos(self) -> str:
+         pos = str(self.pos)
+         if self.length is not None:

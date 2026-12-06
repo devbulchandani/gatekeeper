@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18672,
+      "completion_tokens": 459
+    },
+    "latency_s": 3.318,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18993,
+      "completion_tokens": 822
+    },
+    "attempts": 2,
+    "notes": "src/click/_termui_impl.py: Add format_remaining method to ProgressBar class in src/click/_termui_impl.py (edit protocol) | src/click/_termui_impl.py review: Added the format_remaining method containing identical time formatting logic to format_eta() without calling format_eta() directly."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10187,
+      "completion_tokens": 506
+    },
+    "attempts": 1,
+    "notes": "Independent acceptance test suite for ProgressBar.format_remaining adhering strictly to tiered specifications."
+  },
+  "acceptance_criteria": [
+    "ProgressBar instances possess a public method named format_remaining.",
+    "Calling format_remaining when eta_known is False or finished is True returns an empty string.",
+    "Calling format_remaining when eta_known is True and finished is False returns a correctly formatted time string.",
+    "Existing ProgressBar formatting behavior and eta handling remain completely unchanged when format_remaining is not called."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

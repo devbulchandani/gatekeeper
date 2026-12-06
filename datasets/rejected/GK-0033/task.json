@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0033",
+  "seed": 5022,
+  "title": "Add a strip_ansi parameter to ProgressBar",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Allow ProgressBar to optionally strip ANSI color codes from its rendered output and label strings.",
+    "tier2": "Add an optional keyword parameter `strip_ansi: bool | None = None` to the `ProgressBar` class constructor. When `strip_ansi` is True, any ANSI color or style escape sequences in the rendered progress line and label are removed before writing to the output stream. If `strip_ansi` is None (the default), ANSI codes are preserved or stripped according to the stream's color settings or TTY status.",
+    "tier3": "Modify the `ProgressBar.__init__` method in `src/click/_termui_impl.py` to accept a new keyword argument `strip_ansi: bool | None = None`. Store this parameter on the instance as `self.strip_ansi`. In `ProgressBar.render_progress`, `ProgressBar.format_progress_line`, or wherever output or labels are prepared/written, if `self.strip_ansi` is True, invoke `strip_ansi(text)` on the resulting line or label strings before writing them to `self.file`. If `self.strip_ansi` is False or None, preserve ANSI sequences as per existing logic. If `self.strip_ansi` is True, it must take precedence over autodetection and force stripping of all ANSI sequences from the progress output."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T09:36:46+00:00"
+}

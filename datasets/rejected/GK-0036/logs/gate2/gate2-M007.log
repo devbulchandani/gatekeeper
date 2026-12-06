@@ -1,0 +1,139 @@
+$ docker run --rm --name gk-85765d2d66c1 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0036-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-u23e0zpd:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.687s
+--- stdout ---
+FFF.F.F.                                                                 [100%]
+=================================== FAILURES ===================================
+____________________ test_runner_mix_stderr_isolation_basic ____________________
+
+    @pytest.mark.tier1
+    def test_runner_mix_stderr_isolation_basic():
+        @click.command()
+        def cli():
+            click.echo("out message")
+            click.echo("err message", err=True)
+    
+        runner = CliRunner()
+        result = runner.invoke(cli)
+        assert "out message" in result.output
+>       assert "err message" in result.output
+E       AssertionError: assert 'err message' in 'out message\n'
+E        +  where 'out message\n' = <Result okay>.output
+
+tests/test_gatekeeper.py:15: AssertionError
+_____________________ test_runner_invoke_mix_stderr_option _____________________
+
+    @pytest.mark.tier2
+    def test_runner_invoke_mix_stderr_option():
+        @click.command()
+        def cli():
+            click.echo("out message")
+            click.echo("err message", err=True)
+    
+        runner = CliRunner()
+        result_mixed = runner.invoke(cli, mix_stderr=True)
+        assert "out message" in result_mixed.output
+>       assert "err message" in result_mixed.output
+E       AssertionError: assert 'err message' in 'out message\n'
+E        +  where 'out message\n' = <Result okay>.output
+
+tests/test_gatekeeper.py:27: AssertionError
+________ test_cli_runner_mix_stderr_strict_combination[True-True-True] _________
+
+init_mix = True, invoke_mix = True, expected_in_output = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("init_mix,invoke_mix,expected_in_output", [
+        (True, True, True),
+        (True, False, False),
+        (False, True, True),
+        (False, False, False),
+        (True, None, True),
+        (False, None, False),
+    ])
+    def test_cli_runner_mix_stderr_strict_combination(init_mix, invoke_mix, expected_in_output):
+        @click.command()
+        def cli():
+            click.echo("stdout_text")
+            click.echo("stderr_text", err=True)
+    
+        runner = CliRunner(mix_stderr=init_mix)
+        kwargs = {} if invoke_mix is None else {"mix_stderr": invoke_mix}
+        result = runner.invoke(cli, **kwargs)
+    
+        assert "stdout_text" in result.output
+        if expected_in_output:
+>           assert "stderr_text" in result.output
+E           AssertionError: assert 'stderr_text' in 'stdout_text\n'
+E            +  where 'stdout_text\n' = <Result okay>.output
+
+tests/test_gatekeeper.py:55: AssertionError
+________ test_cli_runner_mix_stderr_strict_combination[False-True-True] ________
+
+init_mix = False, invoke_mix = True, expected_in_output = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("init_mix,invoke_mix,expected_in_output", [
+        (True, True, True),
+        (True, False, False),
+        (False, True, True),
+        (False, False, False),
+        (True, None, True),
+        (False, None, False),
+    ])
+    def test_cli_runner_mix_stderr_strict_combination(init_mix, invoke_mix, expected_in_output):
+        @click.command()
+        def cli():
+            click.echo("stdout_text")
+            click.echo("stderr_text", err=True)
+    
+        runner = CliRunner(mix_stderr=init_mix)
+        kwargs = {} if invoke_mix is None else {"mix_stderr": invoke_mix}
+        result = runner.invoke(cli, **kwargs)
+    
+        assert "stdout_text" in result.output
+        if expected_in_output:
+>           assert "stderr_text" in result.output
+E           AssertionError: assert 'stderr_text' in 'stdout_text\n'
+E            +  where 'stdout_text\n' = <Result okay>.output
+
+tests/test_gatekeeper.py:55: AssertionError
+________ test_cli_runner_mix_stderr_strict_combination[True-None-True] _________
+
+init_mix = True, invoke_mix = None, expected_in_output = True
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("init_mix,invoke_mix,expected_in_output", [
+        (True, True, True),
+        (True, False, False),
+        (False, True, True),
+        (False, False, False),
+        (True, None, True),
+        (False, None, False),
+    ])
+    def test_cli_runner_mix_stderr_strict_combination(init_mix, invoke_mix, expected_in_output):
+        @click.command()
+        def cli():
+            click.echo("stdout_text")
+            click.echo("stderr_text", err=True)
+    
+        runner = CliRunner(mix_stderr=init_mix)
+        kwargs = {} if invoke_mix is None else {"mix_stderr": invoke_mix}
+        result = runner.invoke(cli, **kwargs)
+    
+        assert "stdout_text" in result.output
+        if expected_in_output:
+>           assert "stderr_text" in result.output
+E           AssertionError: assert 'stderr_text' in 'stdout_text\n'
+E            +  where 'stdout_text\n' = <Result okay>.output
+
+tests/test_gatekeeper.py:55: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_runner_mix_stderr_isolation_basic - Ass...
+FAILED tests/test_gatekeeper.py::test_runner_invoke_mix_stderr_option - Asser...
+FAILED tests/test_gatekeeper.py::test_cli_runner_mix_stderr_strict_combination[True-True-True]
+FAILED tests/test_gatekeeper.py::test_cli_runner_mix_stderr_strict_combination[False-True-True]
+FAILED tests/test_gatekeeper.py::test_cli_runner_mix_stderr_strict_combination[True-None-True]
+5 failed, 3 passed in 0.03s
+
+--- stderr ---
+

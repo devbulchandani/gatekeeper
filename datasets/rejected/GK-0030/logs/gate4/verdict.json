@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specifications across all tiers. Tier 1 tests correctly check basic carriage return stripping behaviour; Tier 2 parameterizes the test for both True and False values of `strip_progress`; and Tier 3 checks the internal attribute `self.strip_progress` as explicitly demanded by the Tier 3 specification. No undocumented requirements, internal functions, or out-of-tier constraints are assumed."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1413,
+    "completion_tokens": 119
+  }
+}

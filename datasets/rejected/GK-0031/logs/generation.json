@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18538,
+      "completion_tokens": 536
+    },
+    "latency_s": 3.109,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16011,
+      "completion_tokens": 960
+    },
+    "attempts": 2,
+    "notes": "src/click/testing.py: Add strip_progress option to CliRunner.invoke and implement progress bar sequence and carriage return stripping when strip_progress=True. (edit protocol) | src/click/testing.py review: Improve progress bar stripping logic to handle carriage returns properly without flattening all multiline outputs incorrectly."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10308,
+      "completion_tokens": 563
+    },
+    "attempts": 1,
+    "notes": "Tests cover Tier 1, Tier 2, and Tier 3 requirements for CliRunner.invoke with strip_progress."
+  },
+  "acceptance_criteria": [
+    "CliRunner.invoke accepts a new keyword argument `strip_progress: bool` defaulting to `False`.",
+    "When `strip_progress=False` (default), invocation output preserves raw carriage returns and progress bar characters exactly as before.",
+    "When `strip_progress=True`, carriage return characters and carriage-return-separated progress bar frames are stripped from the resulting Result output.",
+    "The returned Result object correctly reflects the stripped output across stdout, stderr, and output properties.",
+    "Existing tests for CliRunner.invoke pass without modification."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

@@ -1,0 +1,166 @@
+$ docker run --rm --name gk-70d105491515 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0039-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-x0x86d3a:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.745s
+--- stdout ---
+.FFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+________________ test_progressbar_format_duration_output_format ________________
+
+    @pytest.mark.tier2
+    def test_progressbar_format_duration_output_format():
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - 5
+>           assert bar.format_duration() == "00:00:05"
+E           AssertionError: assert '41586d 19:19:59' == '00:00:05'
+E             
+E             - 00:00:05
+E             + 41586d 19:19:59
+
+tests/test_gatekeeper.py:18: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+______________ test_progressbar_format_duration_rules[5-00:00:05] ______________
+
+elapsed_seconds = 5, expected = '00:00:05'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds,expected",
+        [
+            (5, "00:00:05"),
+            (3661, "01:01:01"),
+            (86400, "1d 00:00:00"),
+            (90061, "1d 01:01:01"),
+            (172800, "2d 00:00:00"),
+        ],
+    )
+    def test_progressbar_format_duration_rules(elapsed_seconds, expected):
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - elapsed_seconds
+>           assert bar.format_duration() == expected
+E           AssertionError: assert '41586d 19:19:59' == '00:00:05'
+E             
+E             - 00:00:05
+E             + 41586d 19:19:59
+
+tests/test_gatekeeper.py:35: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+____________ test_progressbar_format_duration_rules[3661-01:01:01] _____________
+
+elapsed_seconds = 3661, expected = '01:01:01'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds,expected",
+        [
+            (5, "00:00:05"),
+            (3661, "01:01:01"),
+            (86400, "1d 00:00:00"),
+            (90061, "1d 01:01:01"),
+            (172800, "2d 00:00:00"),
+        ],
+    )
+    def test_progressbar_format_duration_rules(elapsed_seconds, expected):
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - elapsed_seconds
+>           assert bar.format_duration() == expected
+E           AssertionError: assert '41586d 18:19:03' == '01:01:01'
+E             
+E             - 01:01:01
+E             + 41586d 18:19:03
+
+tests/test_gatekeeper.py:35: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+__________ test_progressbar_format_duration_rules[86400-1d 00:00:00] ___________
+
+elapsed_seconds = 86400, expected = '1d 00:00:00'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds,expected",
+        [
+            (5, "00:00:05"),
+            (3661, "01:01:01"),
+            (86400, "1d 00:00:00"),
+            (90061, "1d 01:01:01"),
+            (172800, "2d 00:00:00"),
+        ],
+    )
+    def test_progressbar_format_duration_rules(elapsed_seconds, expected):
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - elapsed_seconds
+>           assert bar.format_duration() == expected
+E           AssertionError: assert '41585d 19:20:04' == '1d 00:00:00'
+E             
+E             - 1d 00:00:00
+E             + 41585d 19:20:04
+
+tests/test_gatekeeper.py:35: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+__________ test_progressbar_format_duration_rules[90061-1d 01:01:01] ___________
+
+elapsed_seconds = 90061, expected = '1d 01:01:01'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds,expected",
+        [
+            (5, "00:00:05"),
+            (3661, "01:01:01"),
+            (86400, "1d 00:00:00"),
+            (90061, "1d 01:01:01"),
+            (172800, "2d 00:00:00"),
+        ],
+    )
+    def test_progressbar_format_duration_rules(elapsed_seconds, expected):
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - elapsed_seconds
+>           assert bar.format_duration() == expected
+E           AssertionError: assert '41585d 18:19:03' == '1d 01:01:01'
+E             
+E             - 1d 01:01:01
+E             + 41585d 18:19:03
+
+tests/test_gatekeeper.py:35: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+__________ test_progressbar_format_duration_rules[172800-2d 00:00:00] __________
+
+elapsed_seconds = 172800, expected = '2d 00:00:00'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds,expected",
+        [
+            (5, "00:00:05"),
+            (3661, "01:01:01"),
+            (86400, "1d 00:00:00"),
+            (90061, "1d 01:01:01"),
+            (172800, "2d 00:00:00"),
+        ],
+    )
+    def test_progressbar_format_duration_rules(elapsed_seconds, expected):
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - elapsed_seconds
+>           assert bar.format_duration() == expected
+E           AssertionError: assert '41584d 19:20:04' == '2d 00:00:00'
+E             
+E             - 2d 00:00:00
+E             + 41584d 19:20:04
+
+tests/test_gatekeeper.py:35: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_output_format
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_rules[5-00:00:05]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_rules[3661-01:01:01]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_rules[86400-1d 00:00:00]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_rules[90061-1d 01:01:01]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_rules[172800-2d 00:00:00]
+6 failed, 1 passed in 0.03s
+
+--- stderr ---
+

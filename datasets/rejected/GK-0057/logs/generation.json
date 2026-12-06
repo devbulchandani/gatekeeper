@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 18707,
+      "completion_tokens": 473
+    },
+    "latency_s": 3.405,
+    "attempts": 2,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 19144,
+      "completion_tokens": 470
+    },
+    "attempts": 3,
+    "notes": "src/click/_termui_impl.py: Added frozen parameter to ProgressBar.__init__, set self.frozen attribute, and updated render_progress to return immediately when self.frozen is True. (edit protocol) | src/click/_termui_impl.py review: Ensure frozen is checked first in render_progress so that it immediately returns without writing or rendering if self.frozen is True."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10326,
+      "completion_tokens": 692
+    },
+    "attempts": 2,
+    "notes": "Independent pytest suite covering tier 1, tier 2, and tier 3 behaviors for progress bar freezing in click."
+  },
+  "acceptance_criteria": [
+    "A ProgressBar instantiated without `frozen` defaults to `frozen=False` and renders normally upon updates.",
+    "Setting `bar.frozen = True` prevents `render_progress` from writing output to `bar.file` even when `bar.update()` or `bar.make_step()` is called.",
+    "Setting `bar.frozen = False` after it was frozen allows subsequent updates to render progress output again.",
+    "Passing `frozen=True` in `ProgressBar.__init__` starts the progress bar in the frozen state.",
+    "Iterating over a frozen progress bar via context manager or iterator respects the frozen state and produces no console rendering updates while frozen."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

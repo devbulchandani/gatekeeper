@@ -1,0 +1,169 @@
+$ docker run --rm --name gk-b9e4bf62299b --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-3ewezn5_:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.84s
+--- stdout ---
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+____________________ test_progressbar_format_elapsed_exists ____________________
+
+    @pytest.mark.tier1
+    def test_progressbar_format_elapsed_exists():
+        bar = click.progressbar(range(5))
+>       assert hasattr(bar, "format_elapsed")
+E       AssertionError: assert False
+E        +  where False = hasattr(<click._termui_impl.ProgressBar object at 0xffffae7a3d50>, 'format_elapsed')
+
+tests/test_gatekeeper.py:10: AssertionError
+________________ test_progressbar_format_elapsed_string_format _________________
+
+    @pytest.mark.tier2
+    def test_progressbar_format_elapsed_string_format():
+        bar = click.progressbar(range(5))
+        bar.start = time.time() - 65  # 1 minute and 5 seconds elapsed
+>       res = bar.format_elapsed()
+              ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_elapsed'
+
+tests/test_gatekeeper.py:18: AttributeError
+____________ test_progressbar_format_elapsed_breakdown[0-00:00:00] _____________
+
+elapsed_seconds = 0, expected = '00:00:00'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds, expected",
+        [
+            (0, "00:00:00"),
+            (5, "00:00:05"),
+            (65, "00:01:05"),
+            (3665, "01:01:05"),
+            (90065, "1d 01:01:05"),
+        ],
+    )
+    def test_progressbar_format_elapsed_breakdown(elapsed_seconds, expected):
+        bar = click.progressbar(range(5))
+        bar.start = time.time() - elapsed_seconds
+>       assert bar.format_elapsed() == expected
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_elapsed'
+
+tests/test_gatekeeper.py:37: AttributeError
+____________ test_progressbar_format_elapsed_breakdown[5-00:00:05] _____________
+
+elapsed_seconds = 5, expected = '00:00:05'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds, expected",
+        [
+            (0, "00:00:00"),
+            (5, "00:00:05"),
+            (65, "00:01:05"),
+            (3665, "01:01:05"),
+            (90065, "1d 01:01:05"),
+        ],
+    )
+    def test_progressbar_format_elapsed_breakdown(elapsed_seconds, expected):
+        bar = click.progressbar(range(5))
+        bar.start = time.time() - elapsed_seconds
+>       assert bar.format_elapsed() == expected
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_elapsed'
+
+tests/test_gatekeeper.py:37: AttributeError
+____________ test_progressbar_format_elapsed_breakdown[65-00:01:05] ____________
+
+elapsed_seconds = 65, expected = '00:01:05'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds, expected",
+        [
+            (0, "00:00:00"),
+            (5, "00:00:05"),
+            (65, "00:01:05"),
+            (3665, "01:01:05"),
+            (90065, "1d 01:01:05"),
+        ],
+    )
+    def test_progressbar_format_elapsed_breakdown(elapsed_seconds, expected):
+        bar = click.progressbar(range(5))
+        bar.start = time.time() - elapsed_seconds
+>       assert bar.format_elapsed() == expected
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_elapsed'
+
+tests/test_gatekeeper.py:37: AttributeError
+___________ test_progressbar_format_elapsed_breakdown[3665-01:01:05] ___________
+
+elapsed_seconds = 3665, expected = '01:01:05'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds, expected",
+        [
+            (0, "00:00:00"),
+            (5, "00:00:05"),
+            (65, "00:01:05"),
+            (3665, "01:01:05"),
+            (90065, "1d 01:01:05"),
+        ],
+    )
+    def test_progressbar_format_elapsed_breakdown(elapsed_seconds, expected):
+        bar = click.progressbar(range(5))
+        bar.start = time.time() - elapsed_seconds
+>       assert bar.format_elapsed() == expected
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_elapsed'
+
+tests/test_gatekeeper.py:37: AttributeError
+_________ test_progressbar_format_elapsed_breakdown[90065-1d 01:01:05] _________
+
+elapsed_seconds = 90065, expected = '1d 01:01:05'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds, expected",
+        [
+            (0, "00:00:00"),
+            (5, "00:00:05"),
+            (65, "00:01:05"),
+            (3665, "01:01:05"),
+            (90065, "1d 01:01:05"),
+        ],
+    )
+    def test_progressbar_format_elapsed_breakdown(elapsed_seconds, expected):
+        bar = click.progressbar(range(5))
+        bar.start = time.time() - elapsed_seconds
+>       assert bar.format_elapsed() == expected
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_elapsed'
+
+tests/test_gatekeeper.py:37: AttributeError
+____________ test_progressbar_format_elapsed_does_not_modify_state _____________
+
+    @pytest.mark.tier3
+    def test_progressbar_format_elapsed_does_not_modify_state():
+        bar = click.progressbar(range(10), length=10)
+        bar.start = time.time() - 10
+        pos_before = bar.pos
+        finished_before = bar.finished
+        eta_before = bar.eta
+    
+>       res1 = bar.format_elapsed()
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'format_elapsed'
+
+tests/test_gatekeeper.py:48: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_exists - Ass...
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_string_format
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_breakdown[0-00:00:00]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_breakdown[5-00:00:05]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_breakdown[65-00:01:05]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_breakdown[3665-01:01:05]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_breakdown[90065-1d 01:01:05]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_does_not_modify_state
+8 failed in 0.09s
+
+--- stderr ---
+

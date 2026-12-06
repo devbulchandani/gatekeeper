@@ -1,0 +1,38 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index fadae94..ecefd05 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -73,7 +73,9 @@ class ProgressBar(t.Generic[V]):
+         color: bool | None = None,
+         update_min_steps: int = 1,
+         width: int = 30,
++        strip_progress: bool = False,
+     ) -> None:
++        self.strip_progress = strip_progress
+         self.fill_char = fill_char
+         self.empty_char = empty_char
+         self.bar_template = bar_template
+@@ -156,7 +158,10 @@ class ProgressBar(t.Generic[V]):
+     def render_finish(self) -> None:
+         if self.hidden or not self._is_atty:
+             return
+-        self.file.write(AFTER_BAR)
++        out = AFTER_BAR
++        if self.strip_progress:
++            out = out.replace("\r", "")
++        self.file.write(out)
+         self.file.flush()
+ 
+     @property
+@@ -296,7 +301,10 @@ class ProgressBar(t.Generic[V]):
+ 
+         if line != self._last_line:
+             self._last_line = line
+-            echo(line, file=self.file, color=self.color, nl=False)
++            out = line
++            if self.strip_progress:
++                out = out.replace("\r", "")
++            echo(out, file=self.file, color=self.color, nl=False)
+             self.file.flush()
+ 
+     def make_step(self, n_steps: int) -> None:

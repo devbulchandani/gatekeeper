@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0066",
+  "seed": 6113,
+  "title": "Add format_rate_per_minute method to ProgressBar for calculating and formatting current iteration speed per minute",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a method to ProgressBar that calculates and formats the current iteration speed per minute.",
+    "tier2": "Implement a public method format_rate_per_minute on the ProgressBar class that calculates the rate of items processed per minute based on the current average time per iteration and returns it as a formatted string.",
+    "tier3": "Add the method format_rate_per_minute(self) -> str to the ProgressBar class in src/click/_termui_impl.py. The method should return a string representing the current rate per minute (calculated as 60.0 divided by self.time_per_iteration if self.time_per_iteration > 0, otherwise 0.0), formatted as a string with unit suffix '/min' (e.g., '120.0/min' or '0.0/min'). If self.time_per_iteration is zero or there are no average samples yet, it should return '0.0/min'."
+  },
+  "target_files": [
+    "src/click/_termui_impl.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T10:04:31+00:00"
+}

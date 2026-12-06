@@ -1,0 +1,60 @@
+{
+  "task_id": "GK-0043",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "seed": 5092,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T09:42:10+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-pallets__click-b2e30a17",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 18658,
+        "completion_tokens": 373
+      },
+      "latency_s": 2.326,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 18859,
+        "completion_tokens": 265
+      },
+      "attempts": 2
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 10099,
+        "completion_tokens": 363
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 8.2s",
+    "acceptance criteria: [\"Calling `bar.elapsed()` (or accessing `bar.elapsed` if implemented as a property) on an active ProgressBar instance returns a float value >= 0.0.\", \"The elapsed time increases monotonically as time passes or as steps are executed.\", \"When a progress bar finishes, the elapsed time remains accessible and reflects the total duration.\", \"The default behaviour and existing attributes of ProgressBar are completely unaffected by this addition.\"]",
+    "reference notes: src/click/_termui_impl.py: Add elapsed time property to ProgressBar returning the floating-point difference between time.time() and self.start. (edit protocol) | src/click/_termui_impl.py review: Converted elapsed from a property to a method elapsed(self) -> float on ProgressBar as requested by the strict specification.",
+    "test notes: Tests for the new elapsed method on ProgressBar across tier levels."
+  ]
+}

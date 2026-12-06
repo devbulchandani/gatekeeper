@@ -1,0 +1,38 @@
+$ docker run --rm --name gk-300e4cddf68f --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0068-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-yo3nt59a:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.8s
+--- stdout ---
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+____________________ test_progressbar_format_elapsed_method ____________________
+
+    @pytest.mark.tier2
+    def test_progressbar_format_elapsed_method():
+        bar = click.progressbar(range(10))
+        result = bar.format_elapsed()
+        assert isinstance(result, str)
+>       assert "00:00:0" in result or "00:00:" in result
+E       AssertionError: assert ('00:00:0' in '41586d 20:15:24' or '00:00:' in '41586d 20:15:24')
+
+tests/test_gatekeeper.py:20: AssertionError
+____________ test_progressbar_format_elapsed_timing_and_formatting _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffb774ded0>
+
+    @pytest.mark.tier3
+    def test_progressbar_format_elapsed_timing_and_formatting(monkeypatch):
+        bar = click.progressbar(range(10))
+        # Test initial zero/low elapsed
+>       assert bar.format_elapsed() == "00:00:00"
+E       AssertionError: assert '41586d 20:15:24' == '00:00:00'
+E         
+E         - 00:00:00
+E         + 41586d 20:15:24
+
+tests/test_gatekeeper.py:27: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_method - Ass...
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_timing_and_formatting
+2 failed, 1 passed in 0.03s
+
+--- stderr ---
+

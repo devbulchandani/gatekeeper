@@ -1,0 +1,33 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index fadae94..780ef4d 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -73,6 +73,7 @@ class ProgressBar(t.Generic[V]):
+         color: bool | None = None,
+         update_min_steps: int = 1,
+         width: int = 30,
++        pct_digits: int = 0,
+     ) -> None:
+         self.fill_char = fill_char
+         self.empty_char = empty_char
+@@ -96,6 +97,7 @@ class ProgressBar(t.Generic[V]):
+         self.file = file
+         self.color = color
+         self.update_min_steps = update_min_steps
++        self.pct_digits = pct_digits
+         self._completed_intervals = 0
+         self.width: int = width
+         self.autowidth: bool = width == 0
+@@ -205,7 +207,11 @@ class ProgressBar(t.Generic[V]):
+         return pos
+ 
+     def format_pct(self) -> str:
+-        return f"{int(self.pct * 100): 4}%"[1:]
++        if self.pct_digits > 0:
++            pct_val = f"{self.pct * 100:.{self.pct_digits}f}%"
++            width = 4 + self.pct_digits
++            return f"{pct_val:>{width}}"
++        return f"{int(self.pct * 100): 4}%"
+ 
+     def format_bar(self) -> str:
+         if self.length is not None:

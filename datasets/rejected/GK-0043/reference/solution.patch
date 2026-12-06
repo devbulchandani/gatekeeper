@@ -1,0 +1,14 @@
+diff --git a/src/click/_termui_impl.py b/src/click/_termui_impl.py
+index fadae94..9566ac6 100644
+--- a/src/click/_termui_impl.py
++++ b/src/click/_termui_impl.py
+@@ -165,6 +165,9 @@ class ProgressBar(t.Generic[V]):
+             return 1.0
+         return min(self.pos / (float(self.length or 1) or 1), 1.0)
+ 
++    def elapsed(self) -> float:
++        return time.time() - self.start
++
+     @property
+     def time_per_iteration(self) -> float:
+         if not self.avg:

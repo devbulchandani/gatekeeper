@@ -1,0 +1,97 @@
+$ docker run --rm --name gk-b698df9f252f --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-j7dp4vb7:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.944s
+--- stdout ---
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_______________________ test_custom_terminal_width_basic _______________________
+
+    @pytest.mark.tier1
+    def test_custom_terminal_width_basic():
+        @click.command()
+        def cli():
+            click.echo(click.formatting.FORCED_WIDTH)
+    
+>       runner = CliRunner(terminal_width=100)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: CliRunner.__init__() got an unexpected keyword argument 'terminal_width'
+
+tests/test_gatekeeper.py:11: TypeError
+____________________ test_terminal_width_default_and_custom ____________________
+
+    @pytest.mark.tier2
+    def test_terminal_width_default_and_custom():
+        @click.command()
+        def cli():
+            click.echo(click.formatting.FORCED_WIDTH)
+    
+        # Default fallback when not provided
+        runner_default = CliRunner()
+        result_default = runner_default.invoke(cli)
+        assert result_default.exit_code == 0
+        assert "80" in result_default.output
+    
+        # Custom integer provided
+>       runner_custom = CliRunner(terminal_width=120)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: CliRunner.__init__() got an unexpected keyword argument 'terminal_width'
+
+tests/test_gatekeeper.py:29: TypeError
+______________ test_invalid_terminal_width_raises_value_error[0] _______________
+
+invalid_width = 0
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("invalid_width", [0, -1, -5, "100"])
+    def test_invalid_terminal_width_raises_value_error(invalid_width):
+        with pytest.raises(ValueError):
+>           CliRunner(terminal_width=invalid_width)
+E           TypeError: CliRunner.__init__() got an unexpected keyword argument 'terminal_width'
+
+tests/test_gatekeeper.py:38: TypeError
+______________ test_invalid_terminal_width_raises_value_error[-1] ______________
+
+invalid_width = -1
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("invalid_width", [0, -1, -5, "100"])
+    def test_invalid_terminal_width_raises_value_error(invalid_width):
+        with pytest.raises(ValueError):
+>           CliRunner(terminal_width=invalid_width)
+E           TypeError: CliRunner.__init__() got an unexpected keyword argument 'terminal_width'
+
+tests/test_gatekeeper.py:38: TypeError
+______________ test_invalid_terminal_width_raises_value_error[-5] ______________
+
+invalid_width = -5
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("invalid_width", [0, -1, -5, "100"])
+    def test_invalid_terminal_width_raises_value_error(invalid_width):
+        with pytest.raises(ValueError):
+>           CliRunner(terminal_width=invalid_width)
+E           TypeError: CliRunner.__init__() got an unexpected keyword argument 'terminal_width'
+
+tests/test_gatekeeper.py:38: TypeError
+_____________ test_invalid_terminal_width_raises_value_error[100] ______________
+
+invalid_width = '100'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize("invalid_width", [0, -1, -5, "100"])
+    def test_invalid_terminal_width_raises_value_error(invalid_width):
+        with pytest.raises(ValueError):
+>           CliRunner(terminal_width=invalid_width)
+E           TypeError: CliRunner.__init__() got an unexpected keyword argument 'terminal_width'
+
+tests/test_gatekeeper.py:38: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_custom_terminal_width_basic - TypeError...
+FAILED tests/test_gatekeeper.py::test_terminal_width_default_and_custom - Typ...
+FAILED tests/test_gatekeeper.py::test_invalid_terminal_width_raises_value_error[0]
+FAILED tests/test_gatekeeper.py::test_invalid_terminal_width_raises_value_error[-1]
+FAILED tests/test_gatekeeper.py::test_invalid_terminal_width_raises_value_error[-5]
+FAILED tests/test_gatekeeper.py::test_invalid_terminal_width_raises_value_error[100]
+6 failed in 0.03s
+
+--- stderr ---
+

@@ -1,0 +1,28 @@
+$ docker run --rm --name gk-6d6d1e00e581 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0036-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-8be57ua3:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.807s
+--- stdout ---
+F.......                                                                 [100%]
+=================================== FAILURES ===================================
+____________________ test_runner_mix_stderr_isolation_basic ____________________
+
+    @pytest.mark.tier1
+    def test_runner_mix_stderr_isolation_basic():
+        @click.command()
+        def cli():
+            click.echo("out message")
+            click.echo("err message", err=True)
+    
+        runner = CliRunner()
+        result = runner.invoke(cli)
+        assert "out message" in result.output
+>       assert "err message" in result.output
+E       AssertionError: assert 'err message' in 'out message\n'
+E        +  where 'out message\n' = <Result okay>.output
+
+tests/test_gatekeeper.py:15: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_runner_mix_stderr_isolation_basic - Ass...
+1 failed, 7 passed in 0.02s
+
+--- stderr ---
+
