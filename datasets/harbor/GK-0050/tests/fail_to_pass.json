@@ -1,0 +1,8 @@
+[
+  "tests/test_gatekeeper.py::test_progressbar_reset_basic",
+  "tests/test_gatekeeper.py::test_progressbar_reset_thorough",
+  "tests/test_gatekeeper.py::test_progressbar_reset_strict_parameters[None-10]",
+  "tests/test_gatekeeper.py::test_progressbar_reset_strict_parameters[50-50]",
+  "tests/test_gatekeeper.py::test_progressbar_reset_strict_parameters[1-1]",
+  "tests/test_gatekeeper.py::test_progressbar_reset_reusability"
+]

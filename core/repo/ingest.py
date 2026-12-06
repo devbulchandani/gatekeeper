@@ -214,15 +214,32 @@ class RepoIngestor:
             return None
 
     # -- ingestion -----------------------------------------------------------
-    def ingest(self, url: str, *, refresh: bool = False, skip_baseline: bool = False) -> RepoWorkspace:
+    def ingest(
+        self,
+        url: str,
+        *,
+        refresh: bool = False,
+        skip_baseline: bool = False,
+        commit: str | None = None,
+    ) -> RepoWorkspace:
         if not url or not isinstance(url, str):
             raise IngestError("a repository URL or local git path is required")
         self.runner.require_available()
         root = self.workbench(url)
         with repo_lock(root):
-            return self._ingest_locked(url, root, refresh=refresh, skip_baseline=skip_baseline)
+            return self._ingest_locked(
+                url, root, refresh=refresh, skip_baseline=skip_baseline, commit=commit
+            )
 
-    def _ingest_locked(self, url: str, root: Path, *, refresh: bool, skip_baseline: bool) -> "RepoWorkspace":
+    def _ingest_locked(
+        self,
+        url: str,
+        root: Path,
+        *,
+        refresh: bool,
+        skip_baseline: bool,
+        commit: str | None = None,
+    ) -> "RepoWorkspace":
         root.mkdir(parents=True, exist_ok=True)
         repo_dir = root / "repo"
         prepared_dir = root / "prepared"
@@ -233,6 +250,14 @@ class RepoIngestor:
         if not (repo_dir / ".git").exists():
             self._clone(url, repo_dir)
 
+        if commit:
+            # Pin a release tag or commit before anything is analysed or built, so the whole
+            # task package (environment/Dockerfile, task.toml base_commit) is reproducible.
+            checkout = self.runner.run_host(
+                ["git", "-C", str(repo_dir), "checkout", "--quiet", commit], timeout=300
+            )
+            if not checkout.ok:
+                raise IngestError(f"git checkout {commit} failed for {url}:\n{checkout.tail()}")
         commit = _git(repo_dir, "rev-parse", "HEAD").stdout.strip()
         if not commit:
             raise IngestError(f"could not resolve HEAD commit for {url}")

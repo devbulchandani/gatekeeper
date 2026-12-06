@@ -28,7 +28,12 @@ def cmd_ingest(args: argparse.Namespace) -> int:
     settings.ensure_dirs()
     ingestor = RepoIngestor(settings)
     try:
-        ws = ingestor.ingest(args.repo, refresh=args.refresh, skip_baseline=args.skip_baseline)
+        ws = ingestor.ingest(
+            args.repo,
+            refresh=args.refresh,
+            skip_baseline=args.skip_baseline,
+            commit=args.commit or None,
+        )
     except IngestError as exc:
         print(f"ingest failed: {exc}", file=sys.stderr)
         return 2
@@ -194,6 +199,49 @@ def cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_harbor(args: argparse.Namespace) -> int:
+    """Export certified bundles as Harbor 0.25.x task packages."""
+    from core.harbor import HarborExportError, build_harbor_package
+    from core.store import TaskStore
+
+    settings = get_settings()
+    store = TaskStore(settings, args.owner)
+    store.ensure_dirs()
+
+    if args.all:
+        task_ids = sorted(child.name for child in store.accepted_dir.iterdir() if child.is_dir())
+        if not task_ids:
+            print("no certified bundles to export", file=sys.stderr)
+            return 2
+    elif args.task:
+        task_ids = [args.task]
+    else:
+        print("pass --task GK-XXXX or --all", file=sys.stderr)
+        return 2
+
+    out_root = Path(args.out) if args.out else None
+    failures = 0
+    for task_id in task_ids:
+        try:
+            package = build_harbor_package(
+                store,
+                task_id,
+                out_root=out_root,
+                license_id=args.license,
+                base_tag=args.base_tag,
+            )
+        except HarborExportError as exc:
+            print(f"{task_id}: export failed: {exc}", file=sys.stderr)
+            failures += 1
+            continue
+        print(f"{package.task_id}: {package.path}")
+        print(f"  files         : {len(package.files)}")
+        print(f"  fail_to_pass  : {len(package.fail_to_pass)} tests")
+        print(f"  pass_to_pass  : {package.pass_to_pass_count} test files")
+        print(f"  validate      : harbor run -p {package.path} -a nop -k 1 -o runs --no-delete -y")
+    return 0 if failures == 0 else 1
+
+
 def cmd_account(args: argparse.Namespace) -> int:
     """Operator-side account management (runs on the server, no HTTP)."""
     import getpass
@@ -314,6 +362,7 @@ def build_parser() -> argparse.ArgumentParser:
     ingest = sub.add_parser("ingest", help="clone, analyse, containerise and baseline a repository")
     ingest.add_argument("--repo", required=True, help="git URL or local git repository path")
     ingest.add_argument("--refresh", action="store_true", help="re-clone the repository")
+    ingest.add_argument("--commit", default="", help="pin a commit or tag before analysis (e.g. 8.5.1)")
     ingest.add_argument("--skip-baseline", action="store_true", help="skip the baseline test run")
     ingest.add_argument("--json", action="store_true", help="also print the raw ingest record")
     ingest.set_defaults(func=cmd_ingest)
@@ -358,6 +407,15 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument("--out", default="", help="explicit output path (default: datasets/exports/)")
     export.add_argument("--owner", default="demo", help="data owner (demo = shared datasets root)")
     export.set_defaults(func=cmd_export)
+
+    harbor = sub.add_parser("harbor-export", help="export certified tasks as Harbor 0.25.x packages")
+    harbor.add_argument("--task", default="", help="one certified task id")
+    harbor.add_argument("--all", action="store_true", help="export every certified task")
+    harbor.add_argument("--out", default="", help="output root (default: <datasets>/harbor)")
+    harbor.add_argument("--license", default="", help="SPDX license id recorded in task.toml")
+    harbor.add_argument("--base-tag", default="", help="the repository tag the commit came from")
+    harbor.add_argument("--owner", default="demo", help="data owner (demo = shared datasets root)")
+    harbor.set_defaults(func=cmd_harbor)
 
     account = sub.add_parser("account", help="operator-side account management")
     account.add_argument("action", choices=["list", "create", "set-password", "create-key", "delete"])

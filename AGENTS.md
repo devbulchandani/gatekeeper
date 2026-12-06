@@ -1666,5 +1666,19 @@ already exists and do not re-implement or regress it.
 25. **Bundle export** (`gatekeeper export --task GK-XXXX --format json|jsonl`, `core/export.py`) —
     certified bundles only, written to `datasets/exports/`. Tests: `tests/test_export.py`.
 26. **Repository hygiene** — `LICENSE` (MIT), `CONTRIBUTING.md` and `CHANGELOG.md`.
+27. **Harbor 0.25 export** (`gatekeeper harbor-export`, `core/harbor.py`) — projects a certified bundle
+    into a Harbor task package: `instruction.md` (the strict tier-3 spec), `task.toml`
+    (`schema_version = "1.0"`, `[metadata] base_commit`, license, Gatekeeper audit summary),
+    `environment/Dockerfile` (clone at the commit, the same dependency install the auditor used,
+    pytest pinned to 8.x), `solution/solve.sh` (embedded patch), `tests/test.sh` + `tests/score.py`
+    (reward rule: regression failure or missing tests → 0.0, all fail-to-pass pass → 1.0, else the
+    share), `tests/fail_to_pass.json` (the exact Gate 1 do-nothing node ids) and
+    `tests/pass_to_pass.json` (existing test files + recorded executed/passed counts). Validated with
+    `harbor run -a nop` → 0.0 and `-a oracle` → 1.0 on the shipped click packages; run artifacts are
+    committed under `datasets/harbor-runs/`. Tests: `tests/test_harbor.py`.
+28. **Commit pinning on ingest** — `cli.py ingest --commit <tag|sha>` checks out and records the
+    requested commit before analysis, so `base_commit` is reproducible (click 8.4.2).
+29. **Duplicate-title guard** — the task generator rejects a draft whose normalised title repeats an
+    existing task for the repository and forces a re-generation.
 
 When changing any of the above, update this section and the corresponding tests.

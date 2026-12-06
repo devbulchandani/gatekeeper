@@ -5,6 +5,21 @@ All notable changes to Gatekeeper are documented here. The format follows
 
 ## [Unreleased]
 
+### Added (submission pass)
+
+- **Harbor 0.25.x export**: `gatekeeper harbor-export --task GK-XXXX | --all` writes
+  `instruction.md`, `task.toml` (with `base_commit` and license), `environment/Dockerfile`,
+  `solution/solve.sh`, `tests/test.sh`, `tests/score.py`, `tests/fail_to_pass.json` and
+  `tests/pass_to_pass.json`. Validated with `harbor run -a nop` (0.0) and `-a oracle` (1.0) on
+  `pallets/click` packages; evidence in `datasets/harbor-runs/`.
+- **Commit pinning**: `cli.py ingest --commit <tag|sha>` (click 8.4.2 =
+  `b2e30a175449cfda909ee4fbf4a29a6a071cad53`).
+- **Duplicate-title guard** in the task generator.
+- `sandbox/Dockerfile.base` and the Harbor environment install `less`, which click's pager tests
+  require; the pinned pytest 8 toolchain keeps the verifier identical to the audit environment.
+- Submission assets: `docs/TECHNICAL.md`, `docs/submission/deck.html` → PDF, walkthrough video,
+  ready-to-paste form text.
+
 ### Added
 
 - **In-dashboard orchestration.** `core/jobs.py` is a bounded, owner-scoped, single-worker job

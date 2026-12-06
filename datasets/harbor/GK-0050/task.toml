@@ -1,0 +1,40 @@
+schema_version = "1.0"
+
+[task]
+name = "gatekeeper/click__gk-0050"
+version = "1.0.0"
+description = "Add a reset method to ProgressBar to reset its state, position, and start time"
+authors = [{ name = "Gatekeeper Task Factory" }]
+keywords = ["feature", "python", "gatekeeper", "click"]
+
+[metadata]
+task_id = "GK-0050"
+base_commit = "b2e30a175449cfda909ee4fbf4a29a6a071cad53"
+repository = "https://github.com/pallets/click"
+base_tag = "8.4.2"
+difficulty = "easy"
+category = "feature"
+license = "BSD-3-Clause"
+pipeline = "gatekeeper 0.1.0"
+
+[metadata.gatekeeper]
+decision = "accepted"
+certified_at = "2026-12-06T09:46:20+00:00"
+mutation_score = 85.7
+valid_mutants = 7
+killed_mutants = 6
+baseline_executed = 1686
+baseline_passed = 1661
+fail_to_pass_count = 6
+
+[verifier]
+timeout_sec = 600.0
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gatekeeper — Innodata AI Hackathon 2026</title>
+<style>
+  :root {
+    --ink: #16211d;
+    --sage: #24463c;
+    --sage-2: #35604f;
+    --cream: #f4f1ea;
+    --paper: #fbfaf6;
+    --gold: #c4922f;
+    --muted: #6d7a72;
+    --line: #d8d2c4;
+    --fail: #b4483c;
+    --pass: #2f7a58;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #ddd; }
+  @page { size: 13.333in 7.5in; margin: 0; }
+  .slide {
+    width: 1280px; height: 720px; position: relative; overflow: hidden;
+    background: var(--paper); color: var(--ink);
+    font-family: "Helvetica Neue", "Inter", -apple-system, sans-serif;
+    page-break-after: always; break-after: page;
+    margin: 0 auto;
+  }
+  .pad { position: absolute; inset: 0; padding: 62px 72px; }
+  .dark { background: var(--sage); color: var(--cream); }
+  .dark .muted { color: #b9c9bf; }
+  .kicker { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  .dark .kicker { color: #e2b85c; }
+  h1 { font-family: Georgia, "Iowan Old Style", serif; font-weight: 500; font-size: 60px; line-height: 1.02; margin: 14px 0 0; letter-spacing: -0.01em; }
+  h2 { font-family: Georgia, "Iowan Old Style", serif; font-weight: 500; font-size: 40px; line-height: 1.08; margin: 12px 0 0; letter-spacing: -0.01em; }
+  h3 { font-size: 15px; margin: 0 0 6px; letter-spacing: .02em; }
+  p, li { font-size: 16px; line-height: 1.5; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; line-height: 1.45; }
+  .tiny { font-size: 11px; line-height: 1.4; }
+  .mono { font-family: "SF Mono", Menlo, monospace; }
+  .rule { height: 1px; background: var(--line); margin: 26px 0; }
+  .dark .rule { background: #3f6154; }
+  .grid { display: grid; gap: 18px; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+  .dark .card { background: rgba(255,255,255,.06); border-color: #46695b; }
+  .num { font-family: "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .stat { font-family: Georgia, serif; font-size: 40px; line-height: 1; color: var(--sage); }
+  .dark .stat { color: #fff; }
+  .chip { display: inline-block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--muted); }
+  .chip.pass { color: var(--pass); border-color: #bcd8c9; background: #eef6f1; }
+  .chip.fail { color: var(--fail); border-color: #e5c3bd; background: #fbeeec; }
+  .footer { position: absolute; left: 72px; right: 72px; bottom: 26px; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+  .dark .footer { color: #9fb5a8; }
+  .flow { display: flex; align-items: stretch; gap: 10px; margin-top: 26px; }
+  .step { flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; position: relative; }
+  .step .n { font-family: "SF Mono", monospace; font-size: 11px; color: var(--gold); }
+  .step b { display: block; font-size: 13.5px; margin: 4px 0 4px; }
+  .step span { font-size: 11.5px; color: var(--muted); line-height: 1.35; display: block; }
+  .arrow { align-self: center; color: var(--gold); font-size: 18px; }
+  .shot { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot .cap { padding: 8px 12px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); padding: 6px 8px; font-weight: 600; }
+  td { border-bottom: 1px solid #e8e3d8; padding: 7px 8px; vertical-align: top; }
+  .arch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; background: #fff; }
+  .box b { font-size: 12.5px; display: block; margin-bottom: 3px; }
+  .box span { font-size: 10.5px; color: var(--muted); line-height: 1.3; display: block; }
+  .box.gold { border-color: #e0c58d; background: #fdf7e9; }
+  .box.sage { border-color: #9fb5a8; background: #eef4f0; }
+  .eyebrow { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .quote { font-family: Georgia, serif; font-size: 30px; line-height: 1.25; color: var(--sage); }
+  .dark .quote { color: var(--cream); }
+</style>
+</head>
+<body>
+
+<!-- 1 ---------------------------------------------------------------->
+<section class="slide dark">
+  <div class="pad">
+    <div class="kicker">Innodata AI Hackathon 2026 · Track 1 · Coding Task Factory</div>
+    <h1 style="max-width: 900px;">Gatekeeper<br>A self-validating coding task factory.</h1>
+    <p style="max-width: 760px; margin-top: 22px; font-size: 17px; color: #d9e4dc;">
+      Benchmarks for coding agents are hand-made, leak-prone and rarely verified. Gatekeeper turns a
+      pinned repository into realistic feature tasks — then <em>tries to disprove them</em> through
+      four executed gates before shipping a Harbor&nbsp;0.25 package.
+    </p>
+    <div class="rule"></div>
+    <div class="grid g4">
+      <div><div class="eyebrow">Team</div><div style="font-size:18px;margin-top:4px;">Dev Bulchandani</div><div class="tiny muted">solo · Jaipur, India</div></div>
+      <div><div class="eyebrow">Repository</div><div style="font-size:18px;margin-top:4px;" class="mono">pallets/click</div><div class="tiny muted">tag 8.4.2 · commit b2e30a17…</div></div>
+      <div><div class="eyebrow">Interface</div><div style="font-size:18px;margin-top:4px;">Harbor 0.25.x</div><div class="tiny muted">nop 0.0 · oracle 1.0</div></div>
+      <div><div class="eyebrow">Evidence</div><div style="font-size:18px;margin-top:4px;">stored, not claimed</div><div class="tiny muted">every decision has artifacts</div></div>
+    </div>
+    <div class="footer"><span>github.com/devbulchandani/gatekeeper</span><span>2026-12-06</span></div>
+  </div>
+</section>
+
+<!-- 2 ---------------------------------------------------------------->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">Brief about the idea</div>
+    <h2>Generate the task, the solution and the tests — independently — then certify the result.</h2>
+    <div class="grid g2" style="margin-top: 28px; align-items: start;">
+      <div>
+        <p style="margin-top:0;">Gatekeeper ingests a repository at a pinned commit and runs a
+          generation pipeline: a <b>task</b> with three specifications (vague → strict), a
+          <b>reference patch</b>, and a <b>hidden test suite</b> written without ever seeing the
+          reference. The suite is then attacked by four gates.</p>
+        <p>The output is not a prompt. It is a reproducible <b>Harbor task package</b>: instruction,
+          environment Dockerfile, reference solution, hidden tests, and SWE-bench-style
+          <span class="mono">fail_to_pass</span> / <span class="mono">pass_to_pass</span> lists.</p>
+        <div class="card" style="margin-top:18px;">
+          <div class="eyebrow">The invariant</div>
+          <div class="quote" style="font-size:24px;margin-top:6px;">A task is certified only when a
+            gate executed it — inconclusive is never passed.</div>
+        </div>
+      </div>
+      <div class="grid" style="gap:12px;">
+        <div class="card"><div class="eyebrow">Clean room</div><p class="small" style="margin:6px 0 0;">The test generator receives the repository, the specification and the acceptance criteria — never the patch. The function signature makes that structural.</p></div>
+        <div class="card"><div class="eyebrow">Diff-scoped mutation</div><p class="small" style="margin:6px 0 0;">A custom AST mutator injects faults only into the changed lines and measures whether the hidden tests kill them (≥ 85 %).</p></div>
+        <div class="card"><div class="eyebrow">Isolation saboteur</div><p class="small" style="margin:6px 0 0;">A deterministic script attacks the agent container in Docker: hidden tests absent, reference absent, root fs read-only, network off.</p></div>
+        <div class="card"><div class="eyebrow">Alignment</div><p class="small" style="margin:6px 0 0;">Contradiction detection and a deterministic tier-interface check run before the LLM judge — two real defects they caught are in the evidence.</p></div>
+      </div>
+    </div>
+    <div class="footer"><span>Gatekeeper</span><span>02 / 11</span></div>
+  </div>
+</section>
+
+<!-- 3 ---------------------------------------------------------------->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">Opportunity</div>
+    <h2>Benchmarks mine the past. Gatekeeper manufactures the future.</h2>
+    <div class="grid g3" style="margin-top: 30px;">
+      <div class="card">
+        <div class="eyebrow">How it is different</div>
+        <p class="small" style="margin-top:8px;">SWE-bench-style datasets are built from merged pull requests: the fix already exists, the tests already exist, and the model can have seen both. Gatekeeper starts from a clean commit and <b>invents a feature that does not exist upstream</b>, with tests written independently.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">How it solves it</div>
+        <p class="small" style="margin-top:8px;">Four executed gates reject what a benchmark must not contain: a solution that fails its own tests, tests that do not detect faults, a sandbox that leaks the answer, or a test that enforces something the prompt never said. Rejection keeps its evidence.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">USP</div>
+        <p class="small" style="margin-top:8px;"><b>It tries to disprove its own tasks.</b> The factory price is not “a task appeared”; it is “this task survived mutation, isolation and alignment”. Throughput is measured, not asserted: campaigns record every attempt and every rejection reason.</p>
+      </div>
+    </div>
+    <div class="rule"></div>
+    <div class="grid g3">
+      <div><div class="stat num">4</div><div class="tiny muted" style="margin-top:6px;">gates, all executed in Docker</div></div>
+      <div><div class="stat num">100 %</div><div class="tiny muted" style="margin-top:6px;">mutation score on every certified click task</div></div>
+      <div><div class="stat num">0.0 / 1.0</div><div class="tiny muted" style="margin-top:6px;">Harbor nop / oracle on the exported package</div></div>
+    </div>
+    <div class="footer"><span>Gatekeeper</span><span>03 / 11</span></div>
+  </div>
+</section>
+
+<!-- 4 ---------------------------------------------------------------->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">Features</div>
+    <h2>What the factory does, end to end.</h2>
+    <div class="grid g2" style="margin-top:24px;">
+      <div class="grid" style="gap:12px;">
+        <div class="card"><b>Repository ingestion</b><div class="tiny muted">clone, pin a tag/commit, analyse with <span class="mono">ast</span>, build a per-repo image, record the baseline (click 8.4.2: <b>1661 passed, 24 skipped, 0 failed</b>).</div></div>
+        <div class="card"><b>Task + reference + clean-room tests</b><div class="tiny muted">one task per seed; a reference patch per file using an exact find/replace protocol; tests generated from the specification only.</div></div>
+        <div class="card"><b>Four-gate certification</b><div class="tiny muted">reference · diff-scoped mutation · sandbox saboteur · prompt–test alignment. Every gate writes JSON + logs into the bundle.</div></div>
+        <div class="card"><b>Three-tier specificity dial</b><div class="tiny muted">one hidden suite, three cumulative prompts (tier1/tier2/tier3) and a measured pass-rate curve per model.</div></div>
+      </div>
+      <div class="grid" style="gap:12px;">
+        <div class="card"><b>Harbor 0.25 export</b><div class="tiny muted"><span class="mono">instruction.md · task.toml · environment/Dockerfile · solution/solve.sh · tests/</span> with node-id fail-to-pass lists and a scorer that writes <span class="mono">/logs/verifier/reward.txt</span>.</div></div>
+        <div class="card"><b>In-dashboard orchestration</b><div class="tiny muted">bounded single-worker job registry; the browser starts generation, audit and evaluation, and shows the real error when a run dies.</div></div>
+        <div class="card"><b>Evaluation + portfolio</b><div class="tiny muted">single-shot and tool-use agent protocols; every run graded in a fresh container; the portfolio averages only certified tasks.</div></div>
+        <div class="card"><b>Multi-tenant product</b><div class="tiny muted">password accounts, HttpOnly sessions, revocable API keys, per-owner namespaces, operator CLI.</div></div>
+      </div>
+    </div>
+    <div class="footer"><span>Gatekeeper</span><span>04 / 11</span></div>
+  </div>
+</section>
+
+<!-- 5 ---------------------------------------------------------------->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">Process flow</div>
+    <h2>From a pinned commit to a validated Harbor task.</h2>
+    <div class="flow">
+      <div class="step"><div class="n">01</div><b>Ingest</b><span>clone · checkout tag · analyse · build image · baseline suite</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">02</div><b>Generate</b><span>task + 3 tiers · reference patch · clean-room hidden tests</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">03</div><b>Gate 1</b><span>baseline · do-nothing · reference passes · no regression</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">04</div><b>Gate 2</b><span>diff-scoped mutants · score ≥ 85 % · survivors recorded</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">05</div><b>Gate 3</b><span>saboteur in agent + grader containers · read-only · no network</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">06</div><b>Gate 4</b><span>contradiction + tier leak + LLM judge · alignment verdict</span></div>
+    </div>
+    <div class="flow" style="margin-top:14px;">
+      <div class="step" style="flex:1.4;"><div class="n">07</div><b>Decide &amp; store</b><span>accepted → <span class="mono">datasets/accepted/GK-XXXX</span> · rejected → <span class="mono">datasets/rejected/GK-XXXX</span> with the failing execution. Nothing is discarded.</span></div>
+      <div class="arrow">→</div>
+      <div class="step" style="flex:1.4;"><div class="n">08</div><b>Export to Harbor</b><span>instruction · task.toml with base_commit · Dockerfile at the commit · solve.sh · tests/fail_to_pass.json · pass_to_pass.json</span></div>
+      <div class="arrow">→</div>
+      <div class="step" style="flex:1.4; border-color:#bcd8c9; background:#eef6f1;"><div class="n">09</div><b>Validate</b><span><span class="mono">harbor run -a nop</span> → 0.0 · <span class="mono">-a oracle</span> → 1.0. Partial credit = share of feature tests; a regression failure is 0.</span></div>
+    </div>
+    <p class="small muted" style="margin-top:18px;">A rejection is a first-class result, not a deleted file. The campaign report lists every attempt, its seed, its decision and the first rejection reason.</p>
+    <div class="footer"><span>Gatekeeper</span><span>05 / 11</span></div>
+  </div>
+</section>
+
+<!-- 6 ---------------------------------------------------------------->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">Product surface</div>
+    <h2>The factory is operated from a browser.</h2>
+    <div class="grid g2" style="margin-top:22px;">
+      <div class="shot"><img src="../assets/factory-orchestration.png" alt="Task Factory"><div class="cap">Task Factory: New task → live job → staged → Audit → Evaluate. Long runs are jobs with a real error, not a spinner.</div></div>
+      <div class="shot"><img src="../assets/inspector.png" alt="Auditor Inspector"><div class="cap">Auditor Inspector: four gate panels, mutation records with the test that killed each mutant, saboteur checks, artifacts and logs.</div></div>
+    </div>
+    <div class="grid g3" style="margin-top:16px;">
+      <div class="tiny muted">Every figure on screen is read from a stored artifact; no view contains sample values.</div>
+      <div class="tiny muted">Jobs are owner-scoped and bounded; a restart loses run state, never evidence.</div>
+      <div class="tiny muted">Screenshots are from this build, running on this machine.</div>
+    </div>
+    <div class="footer"><span>Gatekeeper</span><span>06 / 11</span></div>
+  </div>
+</section>
+
+<!-- 7 ---------------------------------------------------------------->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">Architecture</div>
+    <h2>One Python core, three execution planes.</h2>
+    <div class="arch">
+      <div class="box sage"><b>Interfaces</b><span>CLI <span class="mono">gatekeeper</span> · FastAPI · React dashboard · job registry</span></div>
+      <div class="box"><b>Ingestion</b><span>git clone · pin commit · AST analysis · dependency detection · per-repo Docker image</span></div>
+      <div class="box"><b>Generation</b><span>task_gen · ref_gen (edit protocol) · test_gen (clean room) · unified LLM client with fallback</span></div>
+      <div class="box"><b>Auditing</b><span>gate1 reference · gate2 AST mutator · gate3 saboteur · gate4 alignment</span></div>
+      <div class="box"><b>Evidence store</b><span>filesystem JSON + logs: accepted / rejected / evaluations / campaigns / exports</span></div>
+      <div class="box"><b>Sandbox</b><span>hardened Docker: non-root, read-only root, no network, caps dropped, timeouts</span></div>
+      <div class="box gold"><b>Harbor exporter</b><span>certified bundle → task package → nop / oracle validation</span></div>
+      <div class="box"><b>Evaluation</b><span>single-shot + tool-use agent · fresh grader container · per-tier pass rate</span></div>
+    </div>
+    <div class="grid g2" style="margin-top:20px;">
+      <div class="card"><b class="small">Why filesystem, not Postgres/Redis</b><p class="tiny muted" style="margin:6px 0 0;">A benchmark's evidence must outlive a service. Bundles are immutable directories; the API and dashboard read them and never invent a number.</p></div>
+      <div class="card"><b class="small">Why Harbor output</b><p class="tiny muted" style="margin:6px 0 0;">The task stops being a private prompt. It is a package any Harbor runner can execute, with the reference and the tests in the same sealed folder.</p></div>
+    </div>
+    <div class="footer"><span>Gatekeeper</span><span>07 / 11</span></div>
+  </div>
+</section>
+
+<!-- 8 ---------------------------------------------------------------->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">Technologies</div>
+    <h2>Boring infrastructure, serious verification.</h2>
+    <div class="grid g3" style="margin-top:26px;">
+      <div class="card"><div class="eyebrow">Core</div><p class="small" style="margin-top:6px;">Python 3.11 · Pydantic v2 · Pydantic-validated JSON artifacts · <span class="mono">ast</span> for analysis and mutation · <span class="mono">pytest</span> + <span class="mono">pytest-json-report</span></p></div>
+      <div class="card"><div class="eyebrow">Execution</div><p class="small" style="margin-top:6px;">Docker (hardened containers) · FastAPI · Uvicorn · a single-worker job registry · no Postgres, no Redis, no Celery, no ORM</p></div>
+      <div class="card"><div class="eyebrow">Product</div><p class="small" style="margin-top:6px;">React 18 · Vite · TypeScript · Tailwind · Recharts · password sessions and revocable API keys</p></div>
+      <div class="card"><div class="eyebrow">Models</div><p class="small" style="margin-top:6px;">Gemini 2.5 Flash (task, tests, judge) through one client with bounded retries, a same-provider fallback chain and key redaction. OpenRouter is configurable; it has no credits here.</p></div>
+      <div class="card"><div class="eyebrow">Benchmark interface</div><p class="small" style="margin-top:6px;">Harbor 0.25.0 · task.toml schema 1.0 · nop / oracle agents · reward.txt contract · Docker build at the recorded commit</p></div>
+      <div class="card"><div class="eyebrow">Delivery</div><p class="small" style="margin-top:6px;">pyproject package (<span class="mono">gatekeeper</span> console script) · multi-stage Dockerfile · docker compose · GitHub Actions CI</p></div>
+    </div>
+    <div class="rule"></div>
+    <p class="small muted">Declared tooling: an AI coding agent (DeepSeek) was used during development under the author's direction; it is not part of the runtime. Task generation, reference generation, test generation and the Gate 4 judge use the Gemini API through <span class="mono">core/llm.py</span>.</p>
+    <div class="footer"><span>Gatekeeper</span><span>08 / 11</span></div>
+  </div>
+</section>
+
+<!-- 9 ---------------------------------------------------------------->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">Cost</div>
+    <h2>Runs on a laptop. Costs a coffee, not a cluster.</h2>
+    <div class="grid g3" style="margin-top:28px;">
+      <div class="card"><div class="stat num">$0</div><div class="tiny muted" style="margin-top:6px;">infrastructure: local Docker, local filesystem, no managed services</div></div>
+      <div class="card"><div class="stat num">~6</div><div class="tiny muted" style="margin-top:6px;">model calls per generated task (task, per-file reference, tests, judge)</div></div>
+      <div class="card"><div class="stat num">~30 s</div><div class="tiny muted" style="margin-top:6px;">mean wall clock per click generate + audit attempt on this machine</div></div>
+    </div>
+    <div class="grid g2" style="margin-top:22px;">
+      <div>
+        <h3>What dominates the cost</h3>
+        <p class="small muted">Provider quota, not compute. A campaign is bounded by the model's rate limits; the free tier's 429/503 responses are retried with backoff, and a run that still fails is recorded as an operational error — never as a rejected task.</p>
+      </div>
+      <div>
+        <h3>What it replaces</h3>
+        <p class="small muted">Human task authoring and review: the gates run in seconds and produce the evidence a reviewer would otherwise write by hand. Rejections are cheap because they are automated and preserved.</p>
+      </div>
+    </div>
+    <div class="footer"><span>Gatekeeper</span><span>09 / 11</span></div>
+  </div>
+</section>
+
+<!-- 10 ---------------------------------------------------------------->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">Submission deliverables · Track 1</div>
+    <h2>What the judges can run and inspect.</h2>
+    <table style="margin-top:20px;">
+      <thead><tr><th>Deliverable</th><th>Where</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><b>Runnable source</b></td><td class="mono tiny">github.com/devbulchandani/gatekeeper · <span class="mono">python cli.py …</span> · README quickstart</td><td><span class="chip pass">shipped</span></td></tr>
+        <tr><td><b>Sample task packages</b></td><td class="mono tiny">datasets/harbor/GK-00XX/ · click 8.4.2, one folder per task</td><td><span class="chip pass">5 packages</span></td></tr>
+        <tr><td><b>Validation evidence</b></td><td class="mono tiny">audit.json + logs per bundle · harbor runs nop=0.0 / oracle=1.0 · campaign reports</td><td><span class="chip pass">stored</span></td></tr>
+        <tr><td><b>Technical explanation</b></td><td class="mono tiny">docs/VERIFICATION.md · docs/HANDOFF.md · AGENTS.md (the spec)</td><td><span class="chip pass">shipped</span></td></tr>
+        <tr><td><b>Walkthrough demo</b></td><td class="tiny">2-minute video: ingest → generate → certify → export → Harbor nop/oracle</td><td><span class="chip pass">link in submission</span></td></tr>
+      </tbody>
+    </table>
+    <div class="rule"></div>
+    <div class="grid g3">
+      <div><div class="eyebrow">Reproducibility</div><p class="tiny muted" style="margin-top:4px;">Every task records the full 40-character base commit; the environment is rebuilt from it. A pinned toolchain (pytest 8) keeps the verifier identical to the audit environment.</p></div>
+      <div><div class="eyebrow">Honesty</div><p class="tiny muted" style="margin-top:4px;">Campaigns report accepted, rejected and errored separately. A task that fails a gate is never exported as certified.</p></div>
+      <div><div class="eyebrow">Scope</div><p class="tiny muted" style="margin-top:4px;">Feature-development tasks only, generated from the pinned commit, no bug-fix mining, no network-dependent tests.</p></div>
+    </div>
+    <div class="footer"><span>Gatekeeper</span><span>10 / 11</span></div>
+  </div>
+</section>
+
+<!-- 11 ---------------------------------------------------------------->
+<section class="slide dark">
+  <div class="pad">
+    <div class="kicker">Evidence</div>
+    <h2>Certified click tasks and their validated packages.</h2>
+    <table style="margin-top:18px; color: var(--cream);">
+      <thead><tr><th style="color:#b9c9bf;">Task</th><th style="color:#b9c9bf;">Behaviour</th><th style="color:#b9c9bf;">Mutation</th><th style="color:#b9c9bf;">Harbor nop</th><th style="color:#b9c9bf;">Harbor oracle</th></tr></thead>
+      <tbody id="evidence-rows">
+        <tr><td class="mono">GK-0039</td><td>ProgressBar duration formatting</td><td class="num">100 % (11/11)</td><td class="num">0.0</td><td class="num">1.0</td></tr>
+        <tr><td class="mono">GK-0050</td><td>Click task #2</td><td class="num">100 %</td><td class="num">0.0</td><td class="num">1.0</td></tr>
+      </tbody>
+    </table>
+    <p class="tiny" style="color:#b9c9bf; margin-top:10px;">Table reflects the packages shipped in <span class="mono">datasets/harbor/</span>; the authoritative numbers are in each <span class="mono">task.toml</span> and <span class="mono">audit.json</span>.</p>
+    <div class="rule"></div>
+    <div class="grid g2">
+      <div>
+        <div class="eyebrow" style="color:#e2b85c;">What the gates caught (real, stored)</div>
+        <ul class="small" style="color:#d9e4dc; margin:8px 0 0; padding-left:18px;">
+          <li>A “certified” task whose tier-1 test required a tier-2 keyword — the deterministic tier-leak check rejected it on re-audit (<span class="mono">GK-0019</span>).</li>
+          <li>A hidden suite asserting two different answers for the same effective call — contradiction detector (<span class="mono">GK-0014</span>).</li>
+          <li>Non-deterministic mutants: tasks scoring 25–80 % were rejected rather than certified with a made-up number.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="eyebrow" style="color:#e2b85c;">Run it</div>
+        <p class="small mono" style="color:#e8f0ea; margin-top:6px; line-height:1.7;">
+          python cli.py campaign --repo https://github.com/pallets/click --attempts 20 --target 5<br>
+          python cli.py harbor-export --task GK-00XX --base-tag 8.4.2<br>
+          harbor run -p datasets/harbor/GK-00XX -a nop -k 1 -o runs --no-delete -y<br>
+          harbor run -p datasets/harbor/GK-00XX -a oracle -k 1 -o runs --no-delete -y
+        </p>
+      </div>
+    </div>
+    <div class="footer"><span>github.com/devbulchandani/gatekeeper</span><span>11 / 11</span></div>
+  </div>
+</section>
+
+</body>
+</html>

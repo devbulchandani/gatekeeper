@@ -1,0 +1,9 @@
+[
+  "tests/test_gatekeeper.py::test_progressbar_format_duration_exists",
+  "tests/test_gatekeeper.py::test_progressbar_format_duration_output_format",
+  "tests/test_gatekeeper.py::test_progressbar_format_duration_rules[5-00:00:05]",
+  "tests/test_gatekeeper.py::test_progressbar_format_duration_rules[3661-01:01:01]",
+  "tests/test_gatekeeper.py::test_progressbar_format_duration_rules[86400-1d 00:00:00]",
+  "tests/test_gatekeeper.py::test_progressbar_format_duration_rules[90061-1d 01:01:01]",
+  "tests/test_gatekeeper.py::test_progressbar_format_duration_rules[172800-2d 00:00:00]"
+]

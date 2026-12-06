@@ -100,11 +100,21 @@ def generate_task(
             + "\n"
         )
 
+    def _normalise(title: str) -> str:
+        return " ".join(title.lower().split())
+
+    existing_titles = {_normalise(title) for title in (avoid_titles or [])}
+
     def validate(draft: TaskDraft) -> None:
         unknown = [f for f in draft.target_files if f not in candidates]
         if unknown:
             raise ValueError(
                 f"target_files must come from the candidate list; unknown paths: {unknown}"
+            )
+        if _normalise(draft.title) in existing_titles:
+            raise ValueError(
+                "this title duplicates a task already generated for this repository; "
+                "choose a different behaviour, module or public entry point"
             )
         if len(draft.tier3) <= len(draft.tier2):
             raise ValueError("tier3 must be more specific (and longer) than tier2")

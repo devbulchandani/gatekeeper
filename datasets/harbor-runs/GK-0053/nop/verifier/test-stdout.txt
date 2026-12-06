@@ -1,0 +1,153 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+____________________ test_progressbar_format_elapsed_basic _____________________
+
+    @pytest.mark.tier1
+    def test_progressbar_format_elapsed_basic():
+        with click.progressbar(range(10)) as bar:
+>           elapsed = bar.format_elapsed()
+                      ^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'format_elapsed'
+
+tests/test_gatekeeper.py:9: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+___________________ test_progressbar_format_elapsed_duration ___________________
+
+    @pytest.mark.tier2
+    def test_progressbar_format_elapsed_duration():
+        with click.progressbar(range(10)) as bar:
+            bar.start = time.time() - 5
+>           elapsed = bar.format_elapsed()
+                      ^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'format_elapsed'
+
+tests/test_gatekeeper.py:18: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+________ test_progressbar_format_elapsed_strict_formatting[5-00:00:05] _________
+
+elapsed_offset = 5, expected_pattern = '00:00:05'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_offset,expected_pattern",
+        [
+            (5, "00:00:05"),
+            (3600, "01:00:00"),
+            (86400 + 5, "1d 00:00:05"),
+        ],
+    )
+    def test_progressbar_format_elapsed_strict_formatting(elapsed_offset, expected_pattern):
+        with click.progressbar(range(10)) as bar:
+            bar.start = time.time() - elapsed_offset
+>           res = bar.format_elapsed()
+                  ^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'format_elapsed'
+
+tests/test_gatekeeper.py:35: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+_______ test_progressbar_format_elapsed_strict_formatting[3600-01:00:00] _______
+
+elapsed_offset = 3600, expected_pattern = '01:00:00'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_offset,expected_pattern",
+        [
+            (5, "00:00:05"),
+            (3600, "01:00:00"),
+            (86400 + 5, "1d 00:00:05"),
+        ],
+    )
+    def test_progressbar_format_elapsed_strict_formatting(elapsed_offset, expected_pattern):
+        with click.progressbar(range(10)) as bar:
+            bar.start = time.time() - elapsed_offset
+>           res = bar.format_elapsed()
+                  ^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'format_elapsed'
+
+tests/test_gatekeeper.py:35: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+_____ test_progressbar_format_elapsed_strict_formatting[86405-1d 00:00:05] _____
+
+elapsed_offset = 86405, expected_pattern = '1d 00:00:05'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_offset,expected_pattern",
+        [
+            (5, "00:00:05"),
+            (3600, "01:00:00"),
+            (86400 + 5, "1d 00:00:05"),
+        ],
+    )
+    def test_progressbar_format_elapsed_strict_formatting(elapsed_offset, expected_pattern):
+        with click.progressbar(range(10)) as bar:
+            bar.start = time.time() - elapsed_offset
+>           res = bar.format_elapsed()
+                  ^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'format_elapsed'
+
+tests/test_gatekeeper.py:35: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+_______________ test_progressbar_format_elapsed_no_side_effects ________________
+
+    @pytest.mark.tier3
+    def test_progressbar_format_elapsed_no_side_effects():
+        with click.progressbar(range(10)) as bar:
+            bar.start = time.time() - 10
+            pos_before = bar.pos
+            finished_before = bar.finished
+>           res1 = bar.format_elapsed()
+                   ^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'format_elapsed'
+
+tests/test_gatekeeper.py:45: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_basic - Attr...
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_duration - A...
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_strict_formatting[5-00:00:05]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_strict_formatting[3600-01:00:00]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_strict_formatting[86405-1d 00:00:05]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_elapsed_no_side_effects
+6 failed in 0.03s
+........................................................................ [  4%]
+........................................................................ [  8%]
+...............................................................x........ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+.................................sssssssssssssssssssss................ss [ 76%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+............................................s........................... [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+..............................                                           [100%]
+1661 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.88s
+{
+  "reward": 0.0,
+  "fail_to_pass_total": 6,
+  "fail_to_pass_passed": 0,
+  "regression_collected": 1686,
+  "regression_expected": 1686,
+  "regression_failures": [],
+  "regression_missing": 0
+}

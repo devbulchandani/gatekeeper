@@ -1,0 +1,162 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_________________________ test_progressbar_reset_basic _________________________
+
+    @pytest.mark.tier1
+    def test_progressbar_reset_basic():
+        with click.progressbar(range(5)) as bar:
+            bar.update(3)
+            assert bar.pos == 3
+>           bar.reset()
+            ^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'reset'
+
+tests/test_gatekeeper.py:9: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+_______________________ test_progressbar_reset_thorough ________________________
+
+    @pytest.mark.tier2
+    def test_progressbar_reset_thorough():
+        with click.progressbar(range(10)) as bar:
+            bar.update(5, current_item="test")
+            assert bar.pos == 5
+            bar.finished = True
+>           bar.reset()
+            ^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'reset'
+
+tests/test_gatekeeper.py:19: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+______________ test_progressbar_reset_strict_parameters[None-10] _______________
+
+new_length = None, expected_length = 10
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "new_length,expected_length",
+        [
+            (None, 10),
+            (50, 50),
+            (1, 1),
+        ],
+    )
+    def test_progressbar_reset_strict_parameters(new_length, expected_length):
+        with click.progressbar(range(10)) as bar:
+            bar.update(3, current_item="item")
+            if new_length is not None:
+                bar.reset(length=new_length)
+            else:
+>               bar.reset()
+                ^^^^^^^^^
+E               AttributeError: 'ProgressBar' object has no attribute 'reset'
+
+tests/test_gatekeeper.py:40: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+_______________ test_progressbar_reset_strict_parameters[50-50] ________________
+
+new_length = 50, expected_length = 50
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "new_length,expected_length",
+        [
+            (None, 10),
+            (50, 50),
+            (1, 1),
+        ],
+    )
+    def test_progressbar_reset_strict_parameters(new_length, expected_length):
+        with click.progressbar(range(10)) as bar:
+            bar.update(3, current_item="item")
+            if new_length is not None:
+>               bar.reset(length=new_length)
+                ^^^^^^^^^
+E               AttributeError: 'ProgressBar' object has no attribute 'reset'
+
+tests/test_gatekeeper.py:38: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+________________ test_progressbar_reset_strict_parameters[1-1] _________________
+
+new_length = 1, expected_length = 1
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "new_length,expected_length",
+        [
+            (None, 10),
+            (50, 50),
+            (1, 1),
+        ],
+    )
+    def test_progressbar_reset_strict_parameters(new_length, expected_length):
+        with click.progressbar(range(10)) as bar:
+            bar.update(3, current_item="item")
+            if new_length is not None:
+>               bar.reset(length=new_length)
+                ^^^^^^^^^
+E               AttributeError: 'ProgressBar' object has no attribute 'reset'
+
+tests/test_gatekeeper.py:38: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+______________________ test_progressbar_reset_reusability ______________________
+
+    @pytest.mark.tier3
+    def test_progressbar_reset_reusability():
+        bar = click.progressbar(range(3))
+        with bar:
+            bar.update(3)
+            assert bar.finished
+>       bar.reset()
+        ^^^^^^^^^
+E       AttributeError: 'ProgressBar' object has no attribute 'reset'
+
+tests/test_gatekeeper.py:55: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_basic - AttributeErro...
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_thorough - AttributeE...
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_strict_parameters[None-10]
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_strict_parameters[50-50]
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_strict_parameters[1-1]
+FAILED tests/test_gatekeeper.py::test_progressbar_reset_reusability - Attribu...
+6 failed in 0.08s
+........................................................................ [  4%]
+........................................................................ [  8%]
+...............................................................x........ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+.................................sssssssssssssssssssss................ss [ 76%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+............................................s........................... [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+..............................                                           [100%]
+1661 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.70s
+{
+  "reward": 0.0,
+  "fail_to_pass_total": 6,
+  "fail_to_pass_passed": 0,
+  "regression_collected": 1686,
+  "regression_expected": 1686,
+  "regression_failures": [],
+  "regression_missing": 0
+}

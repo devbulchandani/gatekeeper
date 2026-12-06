@@ -33,3 +33,6 @@ frontend/.vite/
 .idea/
 .vscode/
 *.swp
+
+# generated submission frames
+docs/submission/video-frames/

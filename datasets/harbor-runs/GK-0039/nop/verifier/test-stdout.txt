@@ -1,0 +1,195 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+___________________ test_progressbar_format_duration_exists ____________________
+
+    @pytest.mark.tier1
+    def test_progressbar_format_duration_exists():
+        with click.progressbar(range(5)) as bar:
+>           assert hasattr(bar, "format_duration")
+E           AssertionError: assert False
+E            +  where False = hasattr(<click._termui_impl.ProgressBar object at 0xffffa43fcd50>, 'format_duration')
+
+tests/test_gatekeeper.py:9: AssertionError
+----------------------------- Captured stdout call -----------------------------
+
+________________ test_progressbar_format_duration_output_format ________________
+
+    @pytest.mark.tier2
+    def test_progressbar_format_duration_output_format():
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - 5
+>           assert bar.format_duration() == "00:00:05"
+                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'format_duration'
+
+tests/test_gatekeeper.py:18: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+______________ test_progressbar_format_duration_rules[5-00:00:05] ______________
+
+elapsed_seconds = 5, expected = '00:00:05'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds,expected",
+        [
+            (5, "00:00:05"),
+            (3661, "01:01:01"),
+            (86400, "1d 00:00:00"),
+            (90061, "1d 01:01:01"),
+            (172800, "2d 00:00:00"),
+        ],
+    )
+    def test_progressbar_format_duration_rules(elapsed_seconds, expected):
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - elapsed_seconds
+>           assert bar.format_duration() == expected
+                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'format_duration'
+
+tests/test_gatekeeper.py:35: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+____________ test_progressbar_format_duration_rules[3661-01:01:01] _____________
+
+elapsed_seconds = 3661, expected = '01:01:01'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds,expected",
+        [
+            (5, "00:00:05"),
+            (3661, "01:01:01"),
+            (86400, "1d 00:00:00"),
+            (90061, "1d 01:01:01"),
+            (172800, "2d 00:00:00"),
+        ],
+    )
+    def test_progressbar_format_duration_rules(elapsed_seconds, expected):
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - elapsed_seconds
+>           assert bar.format_duration() == expected
+                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'format_duration'
+
+tests/test_gatekeeper.py:35: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+__________ test_progressbar_format_duration_rules[86400-1d 00:00:00] ___________
+
+elapsed_seconds = 86400, expected = '1d 00:00:00'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds,expected",
+        [
+            (5, "00:00:05"),
+            (3661, "01:01:01"),
+            (86400, "1d 00:00:00"),
+            (90061, "1d 01:01:01"),
+            (172800, "2d 00:00:00"),
+        ],
+    )
+    def test_progressbar_format_duration_rules(elapsed_seconds, expected):
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - elapsed_seconds
+>           assert bar.format_duration() == expected
+                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'format_duration'
+
+tests/test_gatekeeper.py:35: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+__________ test_progressbar_format_duration_rules[90061-1d 01:01:01] ___________
+
+elapsed_seconds = 90061, expected = '1d 01:01:01'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds,expected",
+        [
+            (5, "00:00:05"),
+            (3661, "01:01:01"),
+            (86400, "1d 00:00:00"),
+            (90061, "1d 01:01:01"),
+            (172800, "2d 00:00:00"),
+        ],
+    )
+    def test_progressbar_format_duration_rules(elapsed_seconds, expected):
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - elapsed_seconds
+>           assert bar.format_duration() == expected
+                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'format_duration'
+
+tests/test_gatekeeper.py:35: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+__________ test_progressbar_format_duration_rules[172800-2d 00:00:00] __________
+
+elapsed_seconds = 172800, expected = '2d 00:00:00'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "elapsed_seconds,expected",
+        [
+            (5, "00:00:05"),
+            (3661, "01:01:01"),
+            (86400, "1d 00:00:00"),
+            (90061, "1d 01:01:01"),
+            (172800, "2d 00:00:00"),
+        ],
+    )
+    def test_progressbar_format_duration_rules(elapsed_seconds, expected):
+        with click.progressbar(range(5)) as bar:
+            bar.start = time.time() - elapsed_seconds
+>           assert bar.format_duration() == expected
+                   ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'ProgressBar' object has no attribute 'format_duration'
+
+tests/test_gatekeeper.py:35: AttributeError
+----------------------------- Captured stdout call -----------------------------
+
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_exists - As...
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_output_format
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_rules[5-00:00:05]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_rules[3661-01:01:01]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_rules[86400-1d 00:00:00]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_rules[90061-1d 01:01:01]
+FAILED tests/test_gatekeeper.py::test_progressbar_format_duration_rules[172800-2d 00:00:00]
+7 failed in 0.40s
+........................................................................ [  4%]
+........................................................................ [  8%]
+...............................................................x........ [ 12%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 25%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 72%]
+.................................sssssssssssssssssssss................ss [ 76%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+............................................s........................... [ 89%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+..............................                                           [100%]
+1661 passed, 24 skipped, 31000 deselected, 1 xfailed in 24.09s
+{
+  "reward": 0.0,
+  "fail_to_pass_total": 7,
+  "fail_to_pass_passed": 0,
+  "regression_collected": 1686,
+  "regression_expected": 1686,
+  "regression_failures": [],
+  "regression_missing": 0
+}

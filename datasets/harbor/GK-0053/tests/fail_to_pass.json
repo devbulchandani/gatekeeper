@@ -1,0 +1,8 @@
+[
+  "tests/test_gatekeeper.py::test_progressbar_format_elapsed_basic",
+  "tests/test_gatekeeper.py::test_progressbar_format_elapsed_duration",
+  "tests/test_gatekeeper.py::test_progressbar_format_elapsed_strict_formatting[5-00:00:05]",
+  "tests/test_gatekeeper.py::test_progressbar_format_elapsed_strict_formatting[3600-01:00:00]",
+  "tests/test_gatekeeper.py::test_progressbar_format_elapsed_strict_formatting[86405-1d 00:00:05]",
+  "tests/test_gatekeeper.py::test_progressbar_format_elapsed_no_side_effects"
+]
