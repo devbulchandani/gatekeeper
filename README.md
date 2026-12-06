@@ -289,7 +289,7 @@ Real bundles live in `datasets/`:
   of inventing a decision.
 
 [`docs/VERIFICATION.md`](docs/VERIFICATION.md) records the commands and captured output behind every
-number.
+number. [`docs/HANDOFF.md`](docs/HANDOFF.md) is the current state and backlog for the next session.
 
 ---
 
