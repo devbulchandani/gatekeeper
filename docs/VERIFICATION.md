@@ -837,8 +837,8 @@ $ ./.venv/bin/python docs/submission/build_deck.py
 facts: 9 accepted / 61 rejected / 70 bundles · campaign 40->6 · baseline 1661 · mutation 85.7-100%
   body02: clipped   0 px, content bottom  759 px, deepest FOOTER
   ... (one line per body; any non-zero `clipped` fails the build)
-wrote docs/submission/gatekeeper-deck.pptx (7425 KiB)
-wrote docs/submission/gatekeeper-deck.pdf (7179 KiB)
+wrote docs/submission/gatekeeper-deck.pptx (8019 KiB)
+wrote docs/submission/gatekeeper-deck.pdf (7892 KiB)
 pdfinfo: Pages:           11 | Page size:       720 x 405 pts
 $ pdftoppm -r 96 -png docs/submission/gatekeeper-deck.pdf var/deck/pdf-pages/page
    page-01.png (960, 540) … page-11.png (960, 540)

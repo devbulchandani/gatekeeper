@@ -203,7 +203,7 @@ def _set_run(run, *, size: float, color: RGBColor, bold: bool = False, font: str
 
 def _fill_field(
     box, label: str, value: str, value_size: float, value_color: RGBColor,
-    label_size: float = 12.0, bold: bool = True,
+    label_size: float = 11.5, bold: bool = True,
 ) -> None:
     """One cover field: the template label, then the value, on a single line."""
     tf = box.text_frame
@@ -220,8 +220,10 @@ def _fill_field(
     for existing in list(para.runs):
         existing._r.getparent().remove(existing._r)
     label_run = para.add_run()
-    label_run.text = label
-    _set_run(label_run, size=label_size, color=SLATE, bold=False)
+    label_run.text = label + "  "
+    _set_run(label_run, size=label_size, color=BLUE, bold=False)
+    # letter-spaced caps, like the section kickers in the bodies
+    label_run.font._element.set("spc", "120")
     value_run = para.add_run()
     value_run.text = value
     _set_run(value_run, size=value_size, color=value_color, bold=bold)
