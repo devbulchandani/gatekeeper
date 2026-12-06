@@ -1,0 +1,36 @@
+$ docker run --rm --name gk-d585bdc5d9f1 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0028-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-17ya9n3g:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.817s
+--- stdout ---
+............F                                                            [100%]
+=================================== FAILURES ===================================
+_ test_tier3_naturalsize_strict_behavior[invalid-False-False-%.1f-True-invalid] _
+
+value = 'invalid', binary = False, gnu = False, fmt = '%.1f', uppercase = True
+expected = 'invalid'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, binary, gnu, fmt, uppercase, expected",
+        [
+            (3000000, False, False, "%.1f", False, "3.0 MB"),
+            (3000000, False, False, "%.1f", True, "3.0 MB"),
+            (3000, True, False, "%.1f", True, "2.9 KIB"),
+            (300, False, True, "%.1f", True, "300B"),
+            (3000, False, True, "%.1f", True, "2.9K"),
+            (1, False, False, "%.1f", True, "1 BYTE"),
+            ("invalid", False, False, "%.1f", True, "invalid"),
+        ],
+    )
+    def test_tier3_naturalsize_strict_behavior(value, binary, gnu, fmt, uppercase, expected):
+>       assert humanize.naturalsize(value, binary=binary, gnu=gnu, format=fmt, uppercase=uppercase) == expected
+E       AssertionError: assert None == 'invalid'
+E        +  where None = <function naturalsize at 0xffff82e693a0>('invalid', binary=False, gnu=False, format='%.1f', uppercase=True)
+E        +    where <function naturalsize at 0xffff82e693a0> = humanize.naturalsize
+
+tests/test_gatekeeper.py:39: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_tier3_naturalsize_strict_behavior[invalid-False-False-%.1f-True-invalid]
+1 failed, 12 passed in 0.03s
+
+--- stderr ---
+

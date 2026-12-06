@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 17008,
+      "completion_tokens": 537
+    },
+    "latency_s": 2.458,
+    "attempts": 2,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 4249,
+      "completion_tokens": 810
+    },
+    "attempts": 4,
+    "notes": "src/humanize/filesize.py: Add uppercase parameter to naturalsize and handle conversion as specified, including invalid value string fallback. (edit protocol) | src/humanize/filesize.py review: Ensure binary prefix 'KiB' becomes 'KIB' correctly when uppercase=True."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 6538,
+      "completion_tokens": 590
+    },
+    "attempts": 1,
+    "notes": "Independent pytest module for testing naturalsize uppercase functionality across tiers 1, 2, and 3."
+  },
+  "acceptance_criteria": [
+    "Calling naturalsize(3000000, uppercase=True) returns '3.0 MB'",
+    "Calling naturalsize(3000, binary=True, uppercase=True) returns '2.9 KIB'",
+    "Calling naturalsize(300, gnu=True, uppercase=True) returns '300B'",
+    "Calling naturalsize(3000, gnu=True, uppercase=True) returns '2.9K'",
+    "Calling naturalsize(3000000) without uppercase behaves exactly as before ('3.0 MB')"
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

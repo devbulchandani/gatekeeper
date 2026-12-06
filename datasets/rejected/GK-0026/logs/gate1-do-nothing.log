@@ -1,0 +1,345 @@
+$ docker run --rm --name gk-7dc1e1ceed1a --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-7sn4zrmh:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.11s
+--- stdout ---
+FFFFFFFFFFFFFF                                                           [100%]
+=================================== FAILURES ===================================
+______________________ test_ordinal_capitalization_basic _______________________
+
+    @pytest.mark.tier1
+    def test_ordinal_capitalization_basic() -> None:
+        # Tier 1: Add an option to capitalize the ordinal suffix or return value in the ordinal function.
+>       assert humanize.ordinal(1, capitalize=True) == "1st"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ordinal() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:13: TypeError
+____________ test_ordinal_capitalize_keyword_argument[1-False-1st] _____________
+
+value = 1, capitalize = False, expected = '1st'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, capitalize, expected",
+        [
+            (1, False, "1st"),
+            (1, True, "1st"),
+            (22, True, "22nd"),
+            ("something else", True, "Something else"),
+        ],
+    )
+    def test_ordinal_capitalize_keyword_argument(value, capitalize, expected) -> None:
+        # Tier 2: Add a `capitalize` keyword argument to the `ordinal` function to optionally capitalize the resulting ordinal string.
+>       assert humanize.ordinal(value, capitalize=capitalize) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ordinal() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:28: TypeError
+_____________ test_ordinal_capitalize_keyword_argument[1-True-1st] _____________
+
+value = 1, capitalize = True, expected = '1st'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, capitalize, expected",
+        [
+            (1, False, "1st"),
+            (1, True, "1st"),
+            (22, True, "22nd"),
+            ("something else", True, "Something else"),
+        ],
+    )
+    def test_ordinal_capitalize_keyword_argument(value, capitalize, expected) -> None:
+        # Tier 2: Add a `capitalize` keyword argument to the `ordinal` function to optionally capitalize the resulting ordinal string.
+>       assert humanize.ordinal(value, capitalize=capitalize) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ordinal() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:28: TypeError
+____________ test_ordinal_capitalize_keyword_argument[22-True-22nd] ____________
+
+value = 22, capitalize = True, expected = '22nd'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, capitalize, expected",
+        [
+            (1, False, "1st"),
+            (1, True, "1st"),
+            (22, True, "22nd"),
+            ("something else", True, "Something else"),
+        ],
+    )
+    def test_ordinal_capitalize_keyword_argument(value, capitalize, expected) -> None:
+        # Tier 2: Add a `capitalize` keyword argument to the `ordinal` function to optionally capitalize the resulting ordinal string.
+>       assert humanize.ordinal(value, capitalize=capitalize) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ordinal() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:28: TypeError
+_ test_ordinal_capitalize_keyword_argument[something else-True-Something else] _
+
+value = 'something else', capitalize = True, expected = 'Something else'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, capitalize, expected",
+        [
+            (1, False, "1st"),
+            (1, True, "1st"),
+            (22, True, "22nd"),
+            ("something else", True, "Something else"),
+        ],
+    )
+    def test_ordinal_capitalize_keyword_argument(value, capitalize, expected) -> None:
+        # Tier 2: Add a `capitalize` keyword argument to the `ordinal` function to optionally capitalize the resulting ordinal string.
+>       assert humanize.ordinal(value, capitalize=capitalize) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ordinal() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:28: TypeError
+__________________ test_ordinal_default_argument_preservation __________________
+
+    @pytest.mark.tier3
+    def test_ordinal_default_argument_preservation() -> None:
+        # Tier 3: Calling ordinal(1) without the capitalize keyword argument behaves identically to ordinal(1, capitalize=False).
+>       assert humanize.ordinal(1) == humanize.ordinal(1, capitalize=False)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ordinal() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:34: TypeError
+_________ test_ordinal_strict_behavior_and_boundaries[1-male-1st-1st] __________
+
+value = 1, gender = 'male', expected_false = '1st', expected_true = '1st'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, gender, expected_false, expected_true",
+        [
+            (1, "male", "1st", "1st"),
+            (2, "male", "2nd", "2nd"),
+            (3, "male", "3rd", "3rd"),
+            (4, "male", "4th", "4th"),
+            (float("nan"), "male", "NaN", "NaN"),
+            (float("inf"), "male", "+Inf", "+Inf"),
+            (float("-inf"), "male", "-Inf", "-Inf"),
+            ([1, 2, 3], "male", "[1, 2, 3]", "[1, 2, 3]"),
+        ],
+    )
+    def test_ordinal_strict_behavior_and_boundaries(
+        value, gender, expected_false, expected_true
+    ) -> None:
+        # Tier 3: Exact signature, default value=False, non-default behaviour, boundary conditions and non-finite / invalid types across genders.
+>       assert humanize.ordinal(value, gender=gender, capitalize=False) == expected_false
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ordinal() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:57: TypeError
+_________ test_ordinal_strict_behavior_and_boundaries[2-male-2nd-2nd] __________
+
+value = 2, gender = 'male', expected_false = '2nd', expected_true = '2nd'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, gender, expected_false, expected_true",
+        [
+            (1, "male", "1st", "1st"),
+            (2, "male", "2nd", "2nd"),
+            (3, "male", "3rd", "3rd"),
+            (4, "male", "4th", "4th"),
+            (float("nan"), "male", "NaN", "NaN"),
+            (float("inf"), "male", "+Inf", "+Inf"),
+            (float("-inf"), "male", "-Inf", "-Inf"),
+            ([1, 2, 3], "male", "[1, 2, 3]", "[1, 2, 3]"),
+        ],
+    )
+    def test_ordinal_strict_behavior_and_boundaries(
+        value, gender, expected_false, expected_true
+    ) -> None:
+        # Tier 3: Exact signature, default value=False, non-default behaviour, boundary conditions and non-finite / invalid types across genders.
+>       assert humanize.ordinal(value, gender=gender, capitalize=False) == expected_false
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ordinal() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:57: TypeError
+_________ test_ordinal_strict_behavior_and_boundaries[3-male-3rd-3rd] __________
+
+value = 3, gender = 'male', expected_false = '3rd', expected_true = '3rd'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, gender, expected_false, expected_true",
+        [
+            (1, "male", "1st", "1st"),
+            (2, "male", "2nd", "2nd"),
+            (3, "male", "3rd", "3rd"),
+            (4, "male", "4th", "4th"),
+            (float("nan"), "male", "NaN", "NaN"),
+            (float("inf"), "male", "+Inf", "+Inf"),
+            (float("-inf"), "male", "-Inf", "-Inf"),
+            ([1, 2, 3], "male", "[1, 2, 3]", "[1, 2, 3]"),
+        ],
+    )
+    def test_ordinal_strict_behavior_and_boundaries(
+        value, gender, expected_false, expected_true
+    ) -> None:
+        # Tier 3: Exact signature, default value=False, non-default behaviour, boundary conditions and non-finite / invalid types across genders.
+>       assert humanize.ordinal(value, gender=gender, capitalize=False) == expected_false
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ordinal() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:57: TypeError
+_________ test_ordinal_strict_behavior_and_boundaries[4-male-4th-4th] __________
+
+value = 4, gender = 'male', expected_false = '4th', expected_true = '4th'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, gender, expected_false, expected_true",
+        [
+            (1, "male", "1st", "1st"),
+            (2, "male", "2nd", "2nd"),
+            (3, "male", "3rd", "3rd"),
+            (4, "male", "4th", "4th"),
+            (float("nan"), "male", "NaN", "NaN"),
+            (float("inf"), "male", "+Inf", "+Inf"),
+            (float("-inf"), "male", "-Inf", "-Inf"),
+            ([1, 2, 3], "male", "[1, 2, 3]", "[1, 2, 3]"),
+        ],
+    )
+    def test_ordinal_strict_behavior_and_boundaries(
+        value, gender, expected_false, expected_true
+    ) -> None:
+        # Tier 3: Exact signature, default value=False, non-default behaviour, boundary conditions and non-finite / invalid types across genders.
+>       assert humanize.ordinal(value, gender=gender, capitalize=False) == expected_false
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ordinal() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:57: TypeError
+________ test_ordinal_strict_behavior_and_boundaries[nan-male-NaN-NaN] _________
+
+value = nan, gender = 'male', expected_false = 'NaN', expected_true = 'NaN'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, gender, expected_false, expected_true",
+        [
+            (1, "male", "1st", "1st"),
+            (2, "male", "2nd", "2nd"),
+            (3, "male", "3rd", "3rd"),
+            (4, "male", "4th", "4th"),
+            (float("nan"), "male", "NaN", "NaN"),
+            (float("inf"), "male", "+Inf", "+Inf"),
+            (float("-inf"), "male", "-Inf", "-Inf"),
+            ([1, 2, 3], "male", "[1, 2, 3]", "[1, 2, 3]"),
+        ],
+    )
+    def test_ordinal_strict_behavior_and_boundaries(
+        value, gender, expected_false, expected_true
+    ) -> None:
+        # Tier 3: Exact signature, default value=False, non-default behaviour, boundary conditions and non-finite / invalid types across genders.
+>       assert humanize.ordinal(value, gender=gender, capitalize=False) == expected_false
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ordinal() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:57: TypeError
+_______ test_ordinal_strict_behavior_and_boundaries[inf-male-+Inf-+Inf] ________
+
+value = inf, gender = 'male', expected_false = '+Inf', expected_true = '+Inf'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, gender, expected_false, expected_true",
+        [
+            (1, "male", "1st", "1st"),
+            (2, "male", "2nd", "2nd"),
+            (3, "male", "3rd", "3rd"),
+            (4, "male", "4th", "4th"),
+            (float("nan"), "male", "NaN", "NaN"),
+            (float("inf"), "male", "+Inf", "+Inf"),
+            (float("-inf"), "male", "-Inf", "-Inf"),
+            ([1, 2, 3], "male", "[1, 2, 3]", "[1, 2, 3]"),
+        ],
+    )
+    def test_ordinal_strict_behavior_and_boundaries(
+        value, gender, expected_false, expected_true
+    ) -> None:
+        # Tier 3: Exact signature, default value=False, non-default behaviour, boundary conditions and non-finite / invalid types across genders.
+>       assert humanize.ordinal(value, gender=gender, capitalize=False) == expected_false
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ordinal() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:57: TypeError
+_______ test_ordinal_strict_behavior_and_boundaries[-inf-male--Inf--Inf] _______
+
+value = -inf, gender = 'male', expected_false = '-Inf', expected_true = '-Inf'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, gender, expected_false, expected_true",
+        [
+            (1, "male", "1st", "1st"),
+            (2, "male", "2nd", "2nd"),
+            (3, "male", "3rd", "3rd"),
+            (4, "male", "4th", "4th"),
+            (float("nan"), "male", "NaN", "NaN"),
+            (float("inf"), "male", "+Inf", "+Inf"),
+            (float("-inf"), "male", "-Inf", "-Inf"),
+            ([1, 2, 3], "male", "[1, 2, 3]", "[1, 2, 3]"),
+        ],
+    )
+    def test_ordinal_strict_behavior_and_boundaries(
+        value, gender, expected_false, expected_true
+    ) -> None:
+        # Tier 3: Exact signature, default value=False, non-default behaviour, boundary conditions and non-finite / invalid types across genders.
+>       assert humanize.ordinal(value, gender=gender, capitalize=False) == expected_false
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ordinal() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:57: TypeError
+_ test_ordinal_strict_behavior_and_boundaries[value7-male-[1, 2, 3]-[1, 2, 3]] _
+
+value = [1, 2, 3], gender = 'male', expected_false = '[1, 2, 3]'
+expected_true = '[1, 2, 3]'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, gender, expected_false, expected_true",
+        [
+            (1, "male", "1st", "1st"),
+            (2, "male", "2nd", "2nd"),
+            (3, "male", "3rd", "3rd"),
+            (4, "male", "4th", "4th"),
+            (float("nan"), "male", "NaN", "NaN"),
+            (float("inf"), "male", "+Inf", "+Inf"),
+            (float("-inf"), "male", "-Inf", "-Inf"),
+            ([1, 2, 3], "male", "[1, 2, 3]", "[1, 2, 3]"),
+        ],
+    )
+    def test_ordinal_strict_behavior_and_boundaries(
+        value, gender, expected_false, expected_true
+    ) -> None:
+        # Tier 3: Exact signature, default value=False, non-default behaviour, boundary conditions and non-finite / invalid types across genders.
+>       assert humanize.ordinal(value, gender=gender, capitalize=False) == expected_false
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: ordinal() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:57: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_ordinal_capitalization_basic - TypeErro...
+FAILED tests/test_gatekeeper.py::test_ordinal_capitalize_keyword_argument[1-False-1st]
+FAILED tests/test_gatekeeper.py::test_ordinal_capitalize_keyword_argument[1-True-1st]
+FAILED tests/test_gatekeeper.py::test_ordinal_capitalize_keyword_argument[22-True-22nd]
+FAILED tests/test_gatekeeper.py::test_ordinal_capitalize_keyword_argument[something else-True-Something else]
+FAILED tests/test_gatekeeper.py::test_ordinal_default_argument_preservation
+FAILED tests/test_gatekeeper.py::test_ordinal_strict_behavior_and_boundaries[1-male-1st-1st]
+FAILED tests/test_gatekeeper.py::test_ordinal_strict_behavior_and_boundaries[2-male-2nd-2nd]
+FAILED tests/test_gatekeeper.py::test_ordinal_strict_behavior_and_boundaries[3-male-3rd-3rd]
+FAILED tests/test_gatekeeper.py::test_ordinal_strict_behavior_and_boundaries[4-male-4th-4th]
+FAILED tests/test_gatekeeper.py::test_ordinal_strict_behavior_and_boundaries[nan-male-NaN-NaN]
+FAILED tests/test_gatekeeper.py::test_ordinal_strict_behavior_and_boundaries[inf-male-+Inf-+Inf]
+FAILED tests/test_gatekeeper.py::test_ordinal_strict_behavior_and_boundaries[-inf-male--Inf--Inf]
+FAILED tests/test_gatekeeper.py::test_ordinal_strict_behavior_and_boundaries[value7-male-[1, 2, 3]-[1, 2, 3]]
+14 failed in 0.06s
+
+--- stderr ---
+

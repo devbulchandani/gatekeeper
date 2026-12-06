@@ -1,0 +1,53 @@
+$ docker run --rm --name gk-405795d9aa50 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0021-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-triiwkjt:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.895s
+--- stdout ---
+..F..F..                                                                 [100%]
+=================================== FAILURES ===================================
+____________ test_natural_list_custom_and_word[items1-&-one & two] _____________
+
+items = ['one', 'two'], and_word = '&', expected = 'one & two'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "items, and_word, expected",
+        [
+            (['one', 'two', 'three'], 'or', 'one, two or three'),
+            (['one', 'two'], '&', 'one & two'),
+        ],
+    )
+    def test_natural_list_custom_and_word(items, and_word, expected):
+>       assert humanize.natural_list(items, and_word=and_word) == expected
+E       AssertionError: assert '' == 'one & two'
+E         
+E         - one & two
+
+tests/test_gatekeeper.py:17: AssertionError
+__________ test_natural_list_strict_behaviour[items2-and-one and two] __________
+
+items = ['one', 'two'], and_word = 'and', expected = 'one and two'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "items, and_word, expected",
+        [
+            ([], 'and', ''),
+            (['one'], 'and', 'one'),
+            (['one', 'two'], 'and', 'one and two'),
+            (['one', 'two', 'three'], 'and', 'one, two and three'),
+            (['one', 'two', 'three'], 'or', 'one, two or three'),
+        ],
+    )
+    def test_natural_list_strict_behaviour(items, and_word, expected):
+>       assert humanize.natural_list(items, and_word=and_word) == expected
+E       AssertionError: assert '' == 'one and two'
+E         
+E         - one and two
+
+tests/test_gatekeeper.py:31: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_natural_list_custom_and_word[items1-&-one & two]
+FAILED tests/test_gatekeeper.py::test_natural_list_strict_behaviour[items2-and-one and two]
+2 failed, 6 passed in 0.04s
+
+--- stderr ---
+

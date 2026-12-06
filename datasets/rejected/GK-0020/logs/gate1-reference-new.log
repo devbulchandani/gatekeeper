@@ -1,0 +1,61 @@
+$ docker run --rm --name gk-0ce68fc9280d --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/reference:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-85zpau_a:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.051s
+--- stdout ---
+..F.F.....                                                               [100%]
+=================================== FAILURES ===================================
+_ test_intword_tier2_optional_argument_behavior[1234567890-1.2 billion-1.23 billion] _
+
+value = 1234567890, expected_default = '1.2 billion'
+expected_comma = '1.23 billion'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, expected_default, expected_comma",
+        [
+            (1_234_567, "1.2 million", "1.2 million"),
+            (1_234_567_890, "1.2 billion", "1.23 billion"),
+        ],
+    )
+    def test_intword_tier2_optional_argument_behavior(
+        value: int, expected_default: str, expected_comma: str
+    ) -> None:
+        """Tier 2: Enhance intword with optional argument; disabled/omitted preserves existing output."""
+        assert humanize.intword(value) == expected_default
+        assert humanize.intword(value, comma=False) == expected_default
+>       assert humanize.intword(value, comma=True) == expected_comma
+E       AssertionError: assert '1.2 billion' == '1.23 billion'
+E         
+E         - 1.23 billion
+E         ?    -
+E         + 1.2 billion
+
+tests/test_gatekeeper.py:32: AssertionError
+_________ test_intword_tier3_comma_true_exact[1234567890-1.23 billion] _________
+
+value = 1234567890, expected = '1.23 billion'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            (1_234_567, "1.2 million"),
+            (1_234_567_890, "1.23 billion"),
+        ],
+    )
+    def test_intword_tier3_comma_true_exact(value: int, expected: str) -> None:
+        """Tier 3: comma=True uses thousands separator formatting on the numeric part."""
+>       assert humanize.intword(value, comma=True) == expected
+E       AssertionError: assert '1.2 billion' == '1.23 billion'
+E         
+E         - 1.23 billion
+E         ?    -
+E         + 1.2 billion
+
+tests/test_gatekeeper.py:45: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_intword_tier2_optional_argument_behavior[1234567890-1.2 billion-1.23 billion]
+FAILED tests/test_gatekeeper.py::test_intword_tier3_comma_true_exact[1234567890-1.23 billion]
+2 failed, 8 passed in 0.04s
+
+--- stderr ---
+

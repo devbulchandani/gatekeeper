@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0025",
+  "seed": 322,
+  "title": "Add an omit_zero optional argument to naturaldelta",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add an option to naturaldelta to omit zero or minor unit components when formatting compound timedeltas.",
+    "tier2": "Extend the `naturaldelta` function in `src/humanize/time.py` with an optional boolean argument `omit_zero` (defaulting to `False`). When `omit_zero=True`, any leading or component parts that evaluate to zero or are skipped/suppressed should be omitted from the output string where applicable, similar to how compound time representations clean up empty segments.",
+    "tier3": "Add an optional keyword argument `omit_zero: bool = False` to the `naturaldelta` function signature in `src/humanize/time.py`. When `omit_zero` is True and `naturaldelta` formats a timedelta containing multi-unit values where one of the components is zero (such as '1 year, 0 days' or similar multi-unit representations), omit the zero or non-essential zero sub-components from the resulting string. If `omit_zero=False` (the default), the function preserves existing behavior exactly. If invalid types or non-timedelta/non-numeric inputs are passed, or if the value results in a single unit or standard string like 'a moment', it returns the standard formatting."
+  },
+  "target_files": [
+    "src/humanize/time.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T08:46:26+00:00"
+}

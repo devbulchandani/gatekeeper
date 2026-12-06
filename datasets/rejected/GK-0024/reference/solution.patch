@@ -1,0 +1,48 @@
+diff --git a/src/humanize/time.py b/src/humanize/time.py
+index ea91b88..d9f9c6a 100644
+--- a/src/humanize/time.py
++++ b/src/humanize/time.py
+@@ -478,6 +478,7 @@ def precisedelta(
+     minimum_unit: str = "seconds",
+     suppress: Iterable[str] = (),
+     format: str = "%0.2f",
++    omit_zero: bool = False,
+ ) -> str:
+     """Return a precise representation of a timedelta or number of seconds.
+ 
+@@ -654,7 +655,15 @@ def precisedelta(
+     texts: list[str] = []
+     for unit, fmt in zip(reversed(Unit), fmts):
+         singular_txt, plural_txt, fmt_value = fmt
+-        if fmt_value > 0 or (not texts and unit == min_unit):
++        if fmt_value > 0 or (not omit_zero and unit >= min_unit) or (unit == min_unit):
++            if omit_zero and fmt_value == 0:
++                if unit == min_unit:
++                    _fmt_value = 2 if 1 < fmt_value < 2 else int(fmt_value)
++                    fmt_txt = _ngettext(singular_txt, plural_txt, _fmt_value)
++                    if math.modf(fmt_value)[0] > 0:
++                        fmt_txt = fmt_txt.replace("%d", format)
++                    texts.append(fmt_txt % fmt_value)
++                break
+             _fmt_value = 2 if 1 < fmt_value < 2 else int(fmt_value)
+             fmt_txt = _ngettext(singular_txt, plural_txt, _fmt_value)
+             if unit == min_unit and math.modf(fmt_value)[0] > 0:
+@@ -664,6 +673,8 @@ def precisedelta(
+                     fmt_value = int(fmt_value)
+                 fmt_txt = fmt_txt.replace("%d", "%s")
+                 texts.append(fmt_txt % intcomma(fmt_value))
++                if unit == min_unit:
++                    break
+                 continue
+ 
+             texts.append(fmt_txt % fmt_value)
+@@ -671,6 +682,9 @@ def precisedelta(
+         if unit == min_unit:
+             break
+ 
++    if omit_zero:
++        texts = [t for t in texts if not (t.startswith("0 ") or t.startswith("0.00 ") or t.startswith("0.0 "))]
++
+     if len(texts) == 1:
+         return texts[0]
+ 

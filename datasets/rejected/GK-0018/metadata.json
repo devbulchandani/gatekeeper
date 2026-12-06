@@ -1,0 +1,61 @@
+{
+  "task_id": "GK-0018",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "seed": 129,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T08:29:27+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "requirements-mypy.txt",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-python-humanize__humanize-8faaddc5",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 16843,
+        "completion_tokens": 425
+      },
+      "latency_s": 2.432,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 12907,
+        "completion_tokens": 690
+      },
+      "attempts": 2
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 10848,
+        "completion_tokens": 804
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 8.8s",
+    "acceptance criteria: [\"Calling ordinal with default arguments continues to behave identically to the existing implementation.\", \"Passing a custom sequence of 10 suffix definitions to ordinal correctly formats numbers according to their last digit using the provided custom suffixes.\", \"Ordinal correctly handles numbers ending in 11, 12, and 13 by mapping them to index 0 of the custom suffix set, matching standard ordinal suffix rules.\", \"Non-integer inputs and non-finite numbers continue to be correctly returned as string representations without raising errors when custom suffixes are used.\"]",
+    "reference notes: src/humanize/number.py: Add custom suffix iterable or string support to ordinal function. (edit protocol) | src/humanize/number.py review: Added robust handling for custom iterable suffixes of length 10 in ordinal, falling back to male suffixes if an invalid type or wrong length is provided.",
+    "test notes: Independent test suite covering tier 1, 2, and 3 requirements for ordinal custom suffix extensions."
+  ]
+}

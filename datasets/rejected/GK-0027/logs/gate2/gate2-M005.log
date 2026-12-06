@@ -1,0 +1,136 @@
+$ docker run --rm --name gk-f164e0adbffc --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0027-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-85k8kaa2:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.863s
+--- stdout ---
+FF.FFFF                                                                  [100%]
+=================================== FAILURES ===================================
+________________________ test_naturalsize_without_width ________________________
+
+    @pytest.mark.tier1
+    def test_naturalsize_without_width():
+>       assert humanize.naturalsize(100) == "100 Bytes"
+E       AssertionError: assert '100B' == '100 Bytes'
+E         
+E         - 100 Bytes
+E         + 100B
+
+tests/test_gatekeeper.py:6: AssertionError
+______________ test_naturalsize_width_alignment[100-10-100 Bytes] ______________
+
+value = 100, width = 10, expected_suffix = '100 Bytes'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, width, expected_suffix",
+        [
+            (100, 10, "100 Bytes"),
+            (1000, 12, "1.0 kB"),
+        ],
+    )
+    def test_naturalsize_width_alignment(value, width, expected_suffix):
+        res = humanize.naturalsize(value, width=width)
+        assert len(res) >= width
+>       assert res.endswith(expected_suffix)
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0xffff7de023b0>('100 Bytes')
+E        +    where <built-in method endswith of str object at 0xffff7de023b0> = '      100B'.endswith
+
+tests/test_gatekeeper.py:19: AssertionError
+_________ test_naturalsize_width_strict_behaviors[100-None-100 Bytes] __________
+
+value = 100, width = None, expected = '100 Bytes'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, width, expected",
+        [
+            (100, None, "100 Bytes"),
+            (100, 5, "100 Bytes"),
+            (100, 12, "   100 Bytes"),
+            (-100, 12, "  -100 Bytes"),
+        ],
+    )
+    def test_naturalsize_width_strict_behaviors(value, width, expected):
+>       assert humanize.naturalsize(value, width=width) == expected
+E       AssertionError: assert '100B' == '100 Bytes'
+E         
+E         - 100 Bytes
+E         + 100B
+
+tests/test_gatekeeper.py:32: AssertionError
+___________ test_naturalsize_width_strict_behaviors[100-5-100 Bytes] ___________
+
+value = 100, width = 5, expected = '100 Bytes'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, width, expected",
+        [
+            (100, None, "100 Bytes"),
+            (100, 5, "100 Bytes"),
+            (100, 12, "   100 Bytes"),
+            (-100, 12, "  -100 Bytes"),
+        ],
+    )
+    def test_naturalsize_width_strict_behaviors(value, width, expected):
+>       assert humanize.naturalsize(value, width=width) == expected
+E       AssertionError: assert ' 100B' == '100 Bytes'
+E         
+E         - 100 Bytes
+E         +  100B
+
+tests/test_gatekeeper.py:32: AssertionError
+_________ test_naturalsize_width_strict_behaviors[100-12-   100 Bytes] _________
+
+value = 100, width = 12, expected = '   100 Bytes'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, width, expected",
+        [
+            (100, None, "100 Bytes"),
+            (100, 5, "100 Bytes"),
+            (100, 12, "   100 Bytes"),
+            (-100, 12, "  -100 Bytes"),
+        ],
+    )
+    def test_naturalsize_width_strict_behaviors(value, width, expected):
+>       assert humanize.naturalsize(value, width=width) == expected
+E       AssertionError: assert '        100B' == '   100 Bytes'
+E         
+E         -    100 Bytes
+E         +         100B
+
+tests/test_gatekeeper.py:32: AssertionError
+________ test_naturalsize_width_strict_behaviors[-100-12-  -100 Bytes] _________
+
+value = -100, width = 12, expected = '  -100 Bytes'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, width, expected",
+        [
+            (100, None, "100 Bytes"),
+            (100, 5, "100 Bytes"),
+            (100, 12, "   100 Bytes"),
+            (-100, 12, "  -100 Bytes"),
+        ],
+    )
+    def test_naturalsize_width_strict_behaviors(value, width, expected):
+>       assert humanize.naturalsize(value, width=width) == expected
+E       AssertionError: assert '       -100B' == '  -100 Bytes'
+E         
+E         -   -100 Bytes
+E         +        -100B
+
+tests/test_gatekeeper.py:32: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturalsize_without_width - AssertionEr...
+FAILED tests/test_gatekeeper.py::test_naturalsize_width_alignment[100-10-100 Bytes]
+FAILED tests/test_gatekeeper.py::test_naturalsize_width_strict_behaviors[100-None-100 Bytes]
+FAILED tests/test_gatekeeper.py::test_naturalsize_width_strict_behaviors[100-5-100 Bytes]
+FAILED tests/test_gatekeeper.py::test_naturalsize_width_strict_behaviors[100-12-   100 Bytes]
+FAILED tests/test_gatekeeper.py::test_naturalsize_width_strict_behaviors[-100-12-  -100 Bytes]
+6 failed, 1 passed in 0.04s
+
+--- stderr ---
+

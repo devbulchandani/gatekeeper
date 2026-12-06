@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16965,
+      "completion_tokens": 479
+    },
+    "latency_s": 2.891,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 2901,
+      "completion_tokens": 945
+    },
+    "attempts": 4,
+    "notes": "src/humanize/lists.py: Added optional and_word parameter to natural_list to support custom separators. (edit protocol) | src/humanize/lists.py review: Fixed syntax error in previous response."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 5743,
+      "completion_tokens": 377
+    },
+    "attempts": 1,
+    "notes": "Independent acceptance test suite for natural_list custom and_word feature across tier 1, tier 2, and tier 3 specifications."
+  },
+  "acceptance_criteria": [
+    "Calling natural_list(['one', 'two', 'three']) returns 'one, two and three'",
+    "Calling natural_list(['one', 'two', 'three'], and_word='or') returns 'one, two or three'",
+    "Calling natural_list(['one', 'two'], and_word='&') returns 'one & two'",
+    "Calling natural_list(['one']) returns 'one'",
+    "Calling natural_list([]) returns ''"
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

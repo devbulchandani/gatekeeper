@@ -1,0 +1,531 @@
+$ docker run --rm --name gk-da1983b23fe3 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0027-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-xpagwnic:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.884s
+--- stdout ---
+FF.FFFF                                                                  [100%]
+=================================== FAILURES ===================================
+________________________ test_naturalsize_without_width ________________________
+
+    @pytest.mark.tier1
+    def test_naturalsize_without_width():
+>       assert humanize.naturalsize(100) == "100 Bytes"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:6: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 100, binary = False, gnu = False, format = '%.1f', width = None
+
+    def naturalsize(
+        value: float | str,
+        binary: bool = False,
+        gnu: bool = False,
+        format: str = "%.1f",
+        *,
+        width: int | None = None,
+    ) -> str:
+        """Format a number of bytes like a human-readable filesize (e.g. 10 kB).
+    
+        By default, decimal suffixes (kB, MB) are used.
+    
+        Non-GNU modes are compatible with jinja2's `filesizeformat` filter.
+    
+        Examples:
+            ```pycon
+            >>> naturalsize(3000000)
+            '3.0 MB'
+            >>> naturalsize(300, False, True)
+            '300B'
+            >>> naturalsize(3000, False, True)
+            '2.9K'
+            >>> naturalsize(3000, False, True, "%.3f")
+            '2.930K'
+            >>> naturalsize(3000, True)
+            '2.9 KiB'
+            >>> naturalsize(10**28)
+            '10.0 RB'
+            >>> naturalsize(10**34 * 3)
+            '30000.0 QB'
+            >>> naturalsize(-4096, True)
+            '-4.0 KiB'
+    
+            ```
+    
+        Args:
+            value (int, float, str): Integer to convert.
+            binary (bool): If `True`, uses binary suffixes (KiB, MiB) with base
+                2<sup>10</sup> instead of 10<sup>3</sup>.
+            gnu (bool): If `True`, the binary argument is ignored and GNU-style
+                (`ls -sh` style) prefixes are used (K, M) with the 2**10 definition.
+            format (str): Custom formatter.
+    
+        Returns:
+            str: Human readable representation of a filesize.
+        """
+        if gnu:
+            suffix = suffixes["gnu"]
+        elif binary:
+            suffix = suffixes["binary"]
+        else:
+            suffix = suffixes["decimal"]
+    
+        base = 1024 if (gnu or binary) else 1000
+        bytes_ = float(value)
+        abs_bytes = abs(bytes_)
+    
+        if abs_bytes == 1 and not gnu:
+            ret = _("%d Byte") % int(bytes_)
+        elif abs_bytes < base:
+>           ret = f"{int(bytes_)}B" if gnu else _("") % int(bytes_)
+                                                ^^^^^^^^^^^^^^^^^^^
+E           TypeError: not all arguments converted during string formatting
+
+src/humanize/filesize.py:99: TypeError
+______________ test_naturalsize_width_alignment[100-10-100 Bytes] ______________
+
+value = 100, width = 10, expected_suffix = '100 Bytes'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, width, expected_suffix",
+        [
+            (100, 10, "100 Bytes"),
+            (1000, 12, "1.0 kB"),
+        ],
+    )
+    def test_naturalsize_width_alignment(value, width, expected_suffix):
+>       res = humanize.naturalsize(value, width=width)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:17: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 100, binary = False, gnu = False, format = '%.1f', width = 10
+
+    def naturalsize(
+        value: float | str,
+        binary: bool = False,
+        gnu: bool = False,
+        format: str = "%.1f",
+        *,
+        width: int | None = None,
+    ) -> str:
+        """Format a number of bytes like a human-readable filesize (e.g. 10 kB).
+    
+        By default, decimal suffixes (kB, MB) are used.
+    
+        Non-GNU modes are compatible with jinja2's `filesizeformat` filter.
+    
+        Examples:
+            ```pycon
+            >>> naturalsize(3000000)
+            '3.0 MB'
+            >>> naturalsize(300, False, True)
+            '300B'
+            >>> naturalsize(3000, False, True)
+            '2.9K'
+            >>> naturalsize(3000, False, True, "%.3f")
+            '2.930K'
+            >>> naturalsize(3000, True)
+            '2.9 KiB'
+            >>> naturalsize(10**28)
+            '10.0 RB'
+            >>> naturalsize(10**34 * 3)
+            '30000.0 QB'
+            >>> naturalsize(-4096, True)
+            '-4.0 KiB'
+    
+            ```
+    
+        Args:
+            value (int, float, str): Integer to convert.
+            binary (bool): If `True`, uses binary suffixes (KiB, MiB) with base
+                2<sup>10</sup> instead of 10<sup>3</sup>.
+            gnu (bool): If `True`, the binary argument is ignored and GNU-style
+                (`ls -sh` style) prefixes are used (K, M) with the 2**10 definition.
+            format (str): Custom formatter.
+    
+        Returns:
+            str: Human readable representation of a filesize.
+        """
+        if gnu:
+            suffix = suffixes["gnu"]
+        elif binary:
+            suffix = suffixes["binary"]
+        else:
+            suffix = suffixes["decimal"]
+    
+        base = 1024 if (gnu or binary) else 1000
+        bytes_ = float(value)
+        abs_bytes = abs(bytes_)
+    
+        if abs_bytes == 1 and not gnu:
+            ret = _("%d Byte") % int(bytes_)
+        elif abs_bytes < base:
+>           ret = f"{int(bytes_)}B" if gnu else _("") % int(bytes_)
+                                                ^^^^^^^^^^^^^^^^^^^
+E           TypeError: not all arguments converted during string formatting
+
+src/humanize/filesize.py:99: TypeError
+_________ test_naturalsize_width_strict_behaviors[100-None-100 Bytes] __________
+
+value = 100, width = None, expected = '100 Bytes'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, width, expected",
+        [
+            (100, None, "100 Bytes"),
+            (100, 5, "100 Bytes"),
+            (100, 12, "   100 Bytes"),
+            (-100, 12, "  -100 Bytes"),
+        ],
+    )
+    def test_naturalsize_width_strict_behaviors(value, width, expected):
+>       assert humanize.naturalsize(value, width=width) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 100, binary = False, gnu = False, format = '%.1f', width = None
+
+    def naturalsize(
+        value: float | str,
+        binary: bool = False,
+        gnu: bool = False,
+        format: str = "%.1f",
+        *,
+        width: int | None = None,
+    ) -> str:
+        """Format a number of bytes like a human-readable filesize (e.g. 10 kB).
+    
+        By default, decimal suffixes (kB, MB) are used.
+    
+        Non-GNU modes are compatible with jinja2's `filesizeformat` filter.
+    
+        Examples:
+            ```pycon
+            >>> naturalsize(3000000)
+            '3.0 MB'
+            >>> naturalsize(300, False, True)
+            '300B'
+            >>> naturalsize(3000, False, True)
+            '2.9K'
+            >>> naturalsize(3000, False, True, "%.3f")
+            '2.930K'
+            >>> naturalsize(3000, True)
+            '2.9 KiB'
+            >>> naturalsize(10**28)
+            '10.0 RB'
+            >>> naturalsize(10**34 * 3)
+            '30000.0 QB'
+            >>> naturalsize(-4096, True)
+            '-4.0 KiB'
+    
+            ```
+    
+        Args:
+            value (int, float, str): Integer to convert.
+            binary (bool): If `True`, uses binary suffixes (KiB, MiB) with base
+                2<sup>10</sup> instead of 10<sup>3</sup>.
+            gnu (bool): If `True`, the binary argument is ignored and GNU-style
+                (`ls -sh` style) prefixes are used (K, M) with the 2**10 definition.
+            format (str): Custom formatter.
+    
+        Returns:
+            str: Human readable representation of a filesize.
+        """
+        if gnu:
+            suffix = suffixes["gnu"]
+        elif binary:
+            suffix = suffixes["binary"]
+        else:
+            suffix = suffixes["decimal"]
+    
+        base = 1024 if (gnu or binary) else 1000
+        bytes_ = float(value)
+        abs_bytes = abs(bytes_)
+    
+        if abs_bytes == 1 and not gnu:
+            ret = _("%d Byte") % int(bytes_)
+        elif abs_bytes < base:
+>           ret = f"{int(bytes_)}B" if gnu else _("") % int(bytes_)
+                                                ^^^^^^^^^^^^^^^^^^^
+E           TypeError: not all arguments converted during string formatting
+
+src/humanize/filesize.py:99: TypeError
+___________ test_naturalsize_width_strict_behaviors[100-5-100 Bytes] ___________
+
+value = 100, width = 5, expected = '100 Bytes'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, width, expected",
+        [
+            (100, None, "100 Bytes"),
+            (100, 5, "100 Bytes"),
+            (100, 12, "   100 Bytes"),
+            (-100, 12, "  -100 Bytes"),
+        ],
+    )
+    def test_naturalsize_width_strict_behaviors(value, width, expected):
+>       assert humanize.naturalsize(value, width=width) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 100, binary = False, gnu = False, format = '%.1f', width = 5
+
+    def naturalsize(
+        value: float | str,
+        binary: bool = False,
+        gnu: bool = False,
+        format: str = "%.1f",
+        *,
+        width: int | None = None,
+    ) -> str:
+        """Format a number of bytes like a human-readable filesize (e.g. 10 kB).
+    
+        By default, decimal suffixes (kB, MB) are used.
+    
+        Non-GNU modes are compatible with jinja2's `filesizeformat` filter.
+    
+        Examples:
+            ```pycon
+            >>> naturalsize(3000000)
+            '3.0 MB'
+            >>> naturalsize(300, False, True)
+            '300B'
+            >>> naturalsize(3000, False, True)
+            '2.9K'
+            >>> naturalsize(3000, False, True, "%.3f")
+            '2.930K'
+            >>> naturalsize(3000, True)
+            '2.9 KiB'
+            >>> naturalsize(10**28)
+            '10.0 RB'
+            >>> naturalsize(10**34 * 3)
+            '30000.0 QB'
+            >>> naturalsize(-4096, True)
+            '-4.0 KiB'
+    
+            ```
+    
+        Args:
+            value (int, float, str): Integer to convert.
+            binary (bool): If `True`, uses binary suffixes (KiB, MiB) with base
+                2<sup>10</sup> instead of 10<sup>3</sup>.
+            gnu (bool): If `True`, the binary argument is ignored and GNU-style
+                (`ls -sh` style) prefixes are used (K, M) with the 2**10 definition.
+            format (str): Custom formatter.
+    
+        Returns:
+            str: Human readable representation of a filesize.
+        """
+        if gnu:
+            suffix = suffixes["gnu"]
+        elif binary:
+            suffix = suffixes["binary"]
+        else:
+            suffix = suffixes["decimal"]
+    
+        base = 1024 if (gnu or binary) else 1000
+        bytes_ = float(value)
+        abs_bytes = abs(bytes_)
+    
+        if abs_bytes == 1 and not gnu:
+            ret = _("%d Byte") % int(bytes_)
+        elif abs_bytes < base:
+>           ret = f"{int(bytes_)}B" if gnu else _("") % int(bytes_)
+                                                ^^^^^^^^^^^^^^^^^^^
+E           TypeError: not all arguments converted during string formatting
+
+src/humanize/filesize.py:99: TypeError
+_________ test_naturalsize_width_strict_behaviors[100-12-   100 Bytes] _________
+
+value = 100, width = 12, expected = '   100 Bytes'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, width, expected",
+        [
+            (100, None, "100 Bytes"),
+            (100, 5, "100 Bytes"),
+            (100, 12, "   100 Bytes"),
+            (-100, 12, "  -100 Bytes"),
+        ],
+    )
+    def test_naturalsize_width_strict_behaviors(value, width, expected):
+>       assert humanize.naturalsize(value, width=width) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 100, binary = False, gnu = False, format = '%.1f', width = 12
+
+    def naturalsize(
+        value: float | str,
+        binary: bool = False,
+        gnu: bool = False,
+        format: str = "%.1f",
+        *,
+        width: int | None = None,
+    ) -> str:
+        """Format a number of bytes like a human-readable filesize (e.g. 10 kB).
+    
+        By default, decimal suffixes (kB, MB) are used.
+    
+        Non-GNU modes are compatible with jinja2's `filesizeformat` filter.
+    
+        Examples:
+            ```pycon
+            >>> naturalsize(3000000)
+            '3.0 MB'
+            >>> naturalsize(300, False, True)
+            '300B'
+            >>> naturalsize(3000, False, True)
+            '2.9K'
+            >>> naturalsize(3000, False, True, "%.3f")
+            '2.930K'
+            >>> naturalsize(3000, True)
+            '2.9 KiB'
+            >>> naturalsize(10**28)
+            '10.0 RB'
+            >>> naturalsize(10**34 * 3)
+            '30000.0 QB'
+            >>> naturalsize(-4096, True)
+            '-4.0 KiB'
+    
+            ```
+    
+        Args:
+            value (int, float, str): Integer to convert.
+            binary (bool): If `True`, uses binary suffixes (KiB, MiB) with base
+                2<sup>10</sup> instead of 10<sup>3</sup>.
+            gnu (bool): If `True`, the binary argument is ignored and GNU-style
+                (`ls -sh` style) prefixes are used (K, M) with the 2**10 definition.
+            format (str): Custom formatter.
+    
+        Returns:
+            str: Human readable representation of a filesize.
+        """
+        if gnu:
+            suffix = suffixes["gnu"]
+        elif binary:
+            suffix = suffixes["binary"]
+        else:
+            suffix = suffixes["decimal"]
+    
+        base = 1024 if (gnu or binary) else 1000
+        bytes_ = float(value)
+        abs_bytes = abs(bytes_)
+    
+        if abs_bytes == 1 and not gnu:
+            ret = _("%d Byte") % int(bytes_)
+        elif abs_bytes < base:
+>           ret = f"{int(bytes_)}B" if gnu else _("") % int(bytes_)
+                                                ^^^^^^^^^^^^^^^^^^^
+E           TypeError: not all arguments converted during string formatting
+
+src/humanize/filesize.py:99: TypeError
+________ test_naturalsize_width_strict_behaviors[-100-12-  -100 Bytes] _________
+
+value = -100, width = 12, expected = '  -100 Bytes'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, width, expected",
+        [
+            (100, None, "100 Bytes"),
+            (100, 5, "100 Bytes"),
+            (100, 12, "   100 Bytes"),
+            (-100, 12, "  -100 Bytes"),
+        ],
+    )
+    def test_naturalsize_width_strict_behaviors(value, width, expected):
+>       assert humanize.naturalsize(value, width=width) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = -100, binary = False, gnu = False, format = '%.1f', width = 12
+
+    def naturalsize(
+        value: float | str,
+        binary: bool = False,
+        gnu: bool = False,
+        format: str = "%.1f",
+        *,
+        width: int | None = None,
+    ) -> str:
+        """Format a number of bytes like a human-readable filesize (e.g. 10 kB).
+    
+        By default, decimal suffixes (kB, MB) are used.
+    
+        Non-GNU modes are compatible with jinja2's `filesizeformat` filter.
+    
+        Examples:
+            ```pycon
+            >>> naturalsize(3000000)
+            '3.0 MB'
+            >>> naturalsize(300, False, True)
+            '300B'
+            >>> naturalsize(3000, False, True)
+            '2.9K'
+            >>> naturalsize(3000, False, True, "%.3f")
+            '2.930K'
+            >>> naturalsize(3000, True)
+            '2.9 KiB'
+            >>> naturalsize(10**28)
+            '10.0 RB'
+            >>> naturalsize(10**34 * 3)
+            '30000.0 QB'
+            >>> naturalsize(-4096, True)
+            '-4.0 KiB'
+    
+            ```
+    
+        Args:
+            value (int, float, str): Integer to convert.
+            binary (bool): If `True`, uses binary suffixes (KiB, MiB) with base
+                2<sup>10</sup> instead of 10<sup>3</sup>.
+            gnu (bool): If `True`, the binary argument is ignored and GNU-style
+                (`ls -sh` style) prefixes are used (K, M) with the 2**10 definition.
+            format (str): Custom formatter.
+    
+        Returns:
+            str: Human readable representation of a filesize.
+        """
+        if gnu:
+            suffix = suffixes["gnu"]
+        elif binary:
+            suffix = suffixes["binary"]
+        else:
+            suffix = suffixes["decimal"]
+    
+        base = 1024 if (gnu or binary) else 1000
+        bytes_ = float(value)
+        abs_bytes = abs(bytes_)
+    
+        if abs_bytes == 1 and not gnu:
+            ret = _("%d Byte") % int(bytes_)
+        elif abs_bytes < base:
+>           ret = f"{int(bytes_)}B" if gnu else _("") % int(bytes_)
+                                                ^^^^^^^^^^^^^^^^^^^
+E           TypeError: not all arguments converted during string formatting
+
+src/humanize/filesize.py:99: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturalsize_without_width - TypeError: ...
+FAILED tests/test_gatekeeper.py::test_naturalsize_width_alignment[100-10-100 Bytes]
+FAILED tests/test_gatekeeper.py::test_naturalsize_width_strict_behaviors[100-None-100 Bytes]
+FAILED tests/test_gatekeeper.py::test_naturalsize_width_strict_behaviors[100-5-100 Bytes]
+FAILED tests/test_gatekeeper.py::test_naturalsize_width_strict_behaviors[100-12-   100 Bytes]
+FAILED tests/test_gatekeeper.py::test_naturalsize_width_strict_behaviors[-100-12-  -100 Bytes]
+6 failed, 1 passed in 0.05s
+
+--- stderr ---
+

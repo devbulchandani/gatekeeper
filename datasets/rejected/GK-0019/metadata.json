@@ -1,0 +1,61 @@
+{
+  "task_id": "GK-0019",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "seed": 201,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T08:31:54+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "requirements-mypy.txt",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-python-humanize__humanize-8faaddc5",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 16948,
+        "completion_tokens": 486
+      },
+      "latency_s": 2.676,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 7102,
+        "completion_tokens": 383
+      },
+      "attempts": 1
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 10515,
+        "completion_tokens": 496
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 12.3s",
+    "acceptance criteria: [\"Calling naturaltime with strip=True on a timedelta returns the natural delta string without 'ago' or 'from now'.\", \"Calling naturaltime with strip=False (default) preserves the existing tense suffix behavior exactly.\", \"Calling naturaltime with strip=True on zero duration returns 'a moment' (or equivalent untensed representation) rather than 'now'.\", \"Passing an invalid or non-date value to naturaltime with strip=True still returns str(value) unchanged.\"]",
+    "reference notes: src/humanize/time.py: Add strip argument to naturaltime to omit tense suffixes per the specification. (edit protocol) | src/humanize/time.py review skipped: attempt 1: edit 1: find text does not occur in the file (first line: 'def naturaltime('); attempt 2: edit 1: find text does not occur in the file (first line: 'def naturaltime('); attempt 3: edit 1: find text does not occur in the file (first line: 'def naturalti",
+    "test notes: Independent pytest module asserting naturaltime strip option behavior across tiers 1, 2, and 3."
+  ]
+}

@@ -1,0 +1,51 @@
+diff --git a/src/humanize/filesize.py b/src/humanize/filesize.py
+index 386752b..bc550ec 100644
+--- a/src/humanize/filesize.py
++++ b/src/humanize/filesize.py
+@@ -41,6 +41,8 @@ def naturalsize(
+     binary: bool = False,
+     gnu: bool = False,
+     format: str = "%.1f",
++    *,
++    width: int | None = None,
+ ) -> str:
+     """Format a number of bytes like a human-readable filesize (e.g. 10 kB).
+ 
+@@ -92,20 +94,20 @@ def naturalsize(
+     abs_bytes = abs(bytes_)
+ 
+     if abs_bytes == 1 and not gnu:
+-        return _("%d Byte") % int(bytes_)
+-
+-    if abs_bytes < base:
+-        return f"{int(bytes_)}B" if gnu else _("%d Bytes") % int(bytes_)
+-
+-    from math import log
+-
+-    exp = int(min(log(abs_bytes, base), len(suffix)))
+-    # The suffix is chosen from the unrounded byte count, but `format` rounds the
+-    # mantissa afterward; rounding can push it up to `base` (e.g. 999999 is
+-    # 999.999 kB, which formats to "1000.0 kB"). When that happens and a larger
+-    # suffix is available, step up one suffix so the result reads "1.0 MB".
+-    if exp < len(suffix) and abs(float(format % (abs_bytes / (base**exp)))) >= base:
+-        exp += 1
+-    space = "" if gnu else " "
+-    ret: str = format % (bytes_ / (base**exp)) + space + _(suffix[exp - 1])
+-    return ret
++        ret = _("%d Byte") % int(bytes_)
++    elif abs_bytes < base:
++        ret = f"{int(bytes_)}B" if gnu else _("%d Bytes") % int(bytes_)
++    else:
++        from math import log
++
++        exp = int(min(log(abs_bytes, base), len(suffix)))
++        # The suffix is chosen from the unrounded byte count, but `format` rounds the
++        # mantissa afterward; rounding can push it up to `base` (e.g. 999999 is
++        # 999.999 kB, which formats to "1000.0 kB"). When that happens and a larger
++        # suffix is available, step up one suffix so the result reads "1.0 MB".
++        if exp < len(suffix) and abs(float(format % (abs_bytes / (base**exp)))) >= base:
++            exp += 1
++        space = "" if gnu else " "
++        ret = format % (bytes_ / (base**exp)) + space + _(suffix[exp - 1])
++
++    return ret.rjust(width) if width is not None else ret

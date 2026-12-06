@@ -1,0 +1,98 @@
+$ docker run --rm --name gk-483e81ce5609 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-pd2lnrws:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.099s
+--- stdout ---
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_________________________ test_naturaltime_strip_basic _________________________
+
+    @pytest.mark.tier1
+    def test_naturaltime_strip_basic() -> None:
+        delta = dt.timedelta(hours=2)
+>       res = humanize.naturaltime(delta, strip=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaltime() got an unexpected keyword argument 'strip'
+
+tests/test_gatekeeper.py:8: TypeError
+____ test_naturaltime_strip_variants[input_val0-30 seconds ago-30 seconds] _____
+
+input_val = datetime.timedelta(seconds=30)
+expected_without_strip = '30 seconds ago', expected_with_strip = '30 seconds'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "input_val, expected_without_strip, expected_with_strip",
+        [
+            (dt.timedelta(seconds=30), "30 seconds ago", "30 seconds"),
+            (dt.timedelta(seconds=-30), "30 seconds from now", "30 seconds"),
+            (dt.timedelta(0), "now", "a moment"),
+        ],
+    )
+    def test_naturaltime_strip_variants(input_val: dt.timedelta, expected_without_strip: str, expected_with_strip: str) -> None:
+>       assert humanize.naturaltime(input_val, strip=False) == expected_without_strip
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaltime() got an unexpected keyword argument 'strip'
+
+tests/test_gatekeeper.py:22: TypeError
+__ test_naturaltime_strip_variants[input_val1-30 seconds from now-30 seconds] __
+
+input_val = datetime.timedelta(days=-1, seconds=86370)
+expected_without_strip = '30 seconds from now'
+expected_with_strip = '30 seconds'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "input_val, expected_without_strip, expected_with_strip",
+        [
+            (dt.timedelta(seconds=30), "30 seconds ago", "30 seconds"),
+            (dt.timedelta(seconds=-30), "30 seconds from now", "30 seconds"),
+            (dt.timedelta(0), "now", "a moment"),
+        ],
+    )
+    def test_naturaltime_strip_variants(input_val: dt.timedelta, expected_without_strip: str, expected_with_strip: str) -> None:
+>       assert humanize.naturaltime(input_val, strip=False) == expected_without_strip
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaltime() got an unexpected keyword argument 'strip'
+
+tests/test_gatekeeper.py:22: TypeError
+___________ test_naturaltime_strip_variants[input_val2-now-a moment] ___________
+
+input_val = datetime.timedelta(0), expected_without_strip = 'now'
+expected_with_strip = 'a moment'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "input_val, expected_without_strip, expected_with_strip",
+        [
+            (dt.timedelta(seconds=30), "30 seconds ago", "30 seconds"),
+            (dt.timedelta(seconds=-30), "30 seconds from now", "30 seconds"),
+            (dt.timedelta(0), "now", "a moment"),
+        ],
+    )
+    def test_naturaltime_strip_variants(input_val: dt.timedelta, expected_without_strip: str, expected_with_strip: str) -> None:
+>       assert humanize.naturaltime(input_val, strip=False) == expected_without_strip
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaltime() got an unexpected keyword argument 'strip'
+
+tests/test_gatekeeper.py:22: TypeError
+________________ test_naturaltime_strict_signature_and_invalid _________________
+
+    @pytest.mark.tier3
+    def test_naturaltime_strict_signature_and_invalid() -> None:
+        # Default value check (strip=False)
+        delta = dt.timedelta(hours=1)
+        res_default = humanize.naturaltime(delta)
+>       res_explicit_false = humanize.naturaltime(delta, strip=False)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaltime() got an unexpected keyword argument 'strip'
+
+tests/test_gatekeeper.py:30: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturaltime_strip_basic - TypeError: na...
+FAILED tests/test_gatekeeper.py::test_naturaltime_strip_variants[input_val0-30 seconds ago-30 seconds]
+FAILED tests/test_gatekeeper.py::test_naturaltime_strip_variants[input_val1-30 seconds from now-30 seconds]
+FAILED tests/test_gatekeeper.py::test_naturaltime_strip_variants[input_val2-now-a moment]
+FAILED tests/test_gatekeeper.py::test_naturaltime_strict_signature_and_invalid
+5 failed in 0.04s
+
+--- stderr ---
+

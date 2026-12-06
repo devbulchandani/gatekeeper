@@ -1,0 +1,95 @@
+{
+  "campaign_id": "20261206T082824Z-humanize",
+  "repository": "https://github.com/python-humanize/humanize",
+  "started_at": "2026-12-06T08:28:24+00:00",
+  "finished_at": "2026-12-06T08:29:56+00:00",
+  "attempts_requested": 6,
+  "target_accepted": 2,
+  "accepted": 0,
+  "rejected": 2,
+  "errors": 4,
+  "attempts": [
+    {
+      "index": 1,
+      "seed": 101,
+      "task_id": "",
+      "decision": "error",
+      "gates": {},
+      "rejection_reasons": [],
+      "duration_s": 0.0,
+      "error": "NameError: name 're' is not defined",
+      "title": ""
+    },
+    {
+      "index": 2,
+      "seed": 108,
+      "task_id": "",
+      "decision": "error",
+      "gates": {},
+      "rejection_reasons": [],
+      "duration_s": 0.0,
+      "error": "NameError: name 're' is not defined",
+      "title": ""
+    },
+    {
+      "index": 3,
+      "seed": 115,
+      "task_id": "",
+      "decision": "error",
+      "gates": {},
+      "rejection_reasons": [],
+      "duration_s": 0.0,
+      "error": "NameError: name 're' is not defined",
+      "title": ""
+    },
+    {
+      "index": 4,
+      "seed": 122,
+      "task_id": "GK-0017",
+      "decision": "rejected",
+      "gates": {
+        "gate1_reference": "passed",
+        "gate2_mutation": "failed",
+        "gate3_saboteur": "passed",
+        "gate4_alignment": "passed"
+      },
+      "rejection_reasons": [
+        "gate2_mutation failed: mutation score 25.0% is below the required 85.0% (3/12 valid mutants killed)"
+      ],
+      "duration_s": 32.4,
+      "error": "",
+      "title": "Add an abbreviated suffix option to naturalsize"
+    },
+    {
+      "index": 5,
+      "seed": 129,
+      "task_id": "GK-0018",
+      "decision": "rejected",
+      "gates": {
+        "gate1_reference": "passed",
+        "gate2_mutation": "failed",
+        "gate3_saboteur": "passed",
+        "gate4_alignment": "passed"
+      },
+      "rejection_reasons": [
+        "gate2_mutation failed: mutation score 50.0% is below the required 85.0% (6/12 valid mutants killed)"
+      ],
+      "duration_s": 32.1,
+      "error": "",
+      "title": "Add a custom plural suffix option to ordinal"
+    },
+    {
+      "index": 6,
+      "seed": 136,
+      "task_id": "",
+      "decision": "error",
+      "gates": {},
+      "rejection_reasons": [],
+      "duration_s": 0.0,
+      "error": "NameError: name 're' is not defined",
+      "title": ""
+    }
+  ],
+  "stopped_reason": "attempt budget exhausted",
+  "pipeline_version": "0.1.0"
+}

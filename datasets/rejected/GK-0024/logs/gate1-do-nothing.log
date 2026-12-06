@@ -1,0 +1,97 @@
+$ docker run --rm --name gk-2531e12d6826 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-80wp9hkv:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.585s
+--- stdout ---
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_____________________________ test_omit_zero_basic _____________________________
+
+    @pytest.mark.tier1
+    def test_omit_zero_basic() -> None:
+        delta = dt.timedelta(days=0, hours=2, minutes=0, seconds=30)
+>       res = humanize.precisedelta(delta, omit_zero=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: precisedelta() got an unexpected keyword argument 'omit_zero'
+
+tests/test_gatekeeper.py:9: TypeError
+______________ test_omit_zero_option_behavior[False-0 days-None] _______________
+
+omit_val = False, expected_subset = '0 days', expected_absent = None
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "omit_val, expected_subset, expected_absent",
+        [
+            (False, "0 days", None),
+            (True, None, "0 days"),
+        ],
+    )
+    def test_omit_zero_option_behavior(omit_val: bool, expected_subset: str | None, expected_absent: str | None) -> None:
+        delta = dt.timedelta(days=0, hours=5)
+>       res = humanize.precisedelta(delta, omit_zero=omit_val)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: precisedelta() got an unexpected keyword argument 'omit_zero'
+
+tests/test_gatekeeper.py:24: TypeError
+_______________ test_omit_zero_option_behavior[True-None-0 days] _______________
+
+omit_val = True, expected_subset = None, expected_absent = '0 days'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "omit_val, expected_subset, expected_absent",
+        [
+            (False, "0 days", None),
+            (True, None, "0 days"),
+        ],
+    )
+    def test_omit_zero_option_behavior(omit_val: bool, expected_subset: str | None, expected_absent: str | None) -> None:
+        delta = dt.timedelta(days=0, hours=5)
+>       res = humanize.precisedelta(delta, omit_zero=omit_val)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: precisedelta() got an unexpected keyword argument 'omit_zero'
+
+tests/test_gatekeeper.py:24: TypeError
+_____________________ test_precisedelta_default_omit_zero ______________________
+
+    @pytest.mark.tier3
+    def test_precisedelta_default_omit_zero() -> None:
+        delta = dt.timedelta(days=0, hours=3)
+        # Default omit_zero should be False, meaning 0 days/units are included if present
+        res_default = humanize.precisedelta(delta)
+>       res_explicit_false = humanize.precisedelta(delta, omit_zero=False)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: precisedelta() got an unexpected keyword argument 'omit_zero'
+
+tests/test_gatekeeper.py:36: TypeError
+______________ test_precisedelta_omit_zero_multiple_intermediate _______________
+
+    @pytest.mark.tier3
+    def test_precisedelta_omit_zero_multiple_intermediate() -> None:
+        # 1 year, 0 months, 0 days, 5 hours, 0 minutes, 10 seconds (approximate via timedelta)
+        delta = dt.timedelta(days=365, hours=5, seconds=10)
+>       res = humanize.precisedelta(delta, omit_zero=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: precisedelta() got an unexpected keyword argument 'omit_zero'
+
+tests/test_gatekeeper.py:44: TypeError
+__________________ test_precisedelta_all_units_zero_omit_zero __________________
+
+    @pytest.mark.tier3
+    def test_precisedelta_all_units_zero_omit_zero() -> None:
+        delta = dt.timedelta(seconds=0)
+>       res = humanize.precisedelta(delta, omit_zero=True, minimum_unit="seconds")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: precisedelta() got an unexpected keyword argument 'omit_zero'
+
+tests/test_gatekeeper.py:53: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_omit_zero_basic - TypeError: precisedel...
+FAILED tests/test_gatekeeper.py::test_omit_zero_option_behavior[False-0 days-None]
+FAILED tests/test_gatekeeper.py::test_omit_zero_option_behavior[True-None-0 days]
+FAILED tests/test_gatekeeper.py::test_precisedelta_default_omit_zero - TypeEr...
+FAILED tests/test_gatekeeper.py::test_precisedelta_omit_zero_multiple_intermediate
+FAILED tests/test_gatekeeper.py::test_precisedelta_all_units_zero_omit_zero
+6 failed in 0.05s
+
+--- stderr ---
+

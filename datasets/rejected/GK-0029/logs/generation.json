@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16957,
+      "completion_tokens": 512
+    },
+    "latency_s": 2.325,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 14171,
+      "completion_tokens": 522
+    },
+    "attempts": 2,
+    "notes": "src/humanize/time.py: Added capitalize parameter to naturalday with default False, and applied .capitalize() when capitalize is True and the return value comes from strftime. (edit protocol) | src/humanize/time.py review: Verified naturalday implementation already has the requested capitalize parameter and logic fulfilling all specification criteria."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10549,
+      "completion_tokens": 1135
+    },
+    "attempts": 1,
+    "notes": "Clean-room test suite implementing pytest assertions for all tiers of naturalday capitalization."
+  },
+  "acceptance_criteria": [
+    "Calling naturalday without the capitalize argument preserves existing behavior exactly.",
+    "Passing capitalize=True on a date that resolves to 'today', 'tomorrow', or 'yesterday' returns the lowercase localized string as usual.",
+    "Passing capitalize=True on a date that falls back to strftime (e.g. a date in a different month) returns a string whose first character is capitalized.",
+    "Passing capitalize=False on a date that falls back to strftime returns the string with standard formatting casing.",
+    "Non-date inputs and invalid values continue to return str(value) regardless of the capitalize parameter."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

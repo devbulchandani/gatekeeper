@@ -1,17 +1,19 @@
 # Session handoff — Gatekeeper
 
-_Last updated: 2026-12-06. Written for a fresh agent picking up this repository._
+_Last updated: 2026-12-06 (second pass). Written for a fresh agent picking up this repository._
 
 ## Snapshot
 
 | | |
 |---|---|
 | Repo | https://github.com/devbulchandani/gatekeeper (branch `main`, pushed) |
-| HEAD | `d46e062 feat(auth): password accounts, server-side sessions, revocable API keys` |
+| HEAD | `feat(orchestration): in-dashboard jobs, tier-interface check, campaign evidence, export` (this session — see `git log -1`) |
 | Local checkout | `/Users/devbulchandani/gatekeeper` |
-| Stack | Python 3.11.16, FastAPI, Pydantic v2, Docker 29.2.1, React 18 + Vite + Tailwind + Recharts, pnpm 9.12 |
-| Tests | **132 unit + 2 Docker integration** pass; CI (`.github/workflows/ci.yml`) green |
-| Bundles | **1 certified** (`GK-0009`), **15 rejected** (`GK-0001…0016` minus 0009), 2 evaluation reports, 3 campaign reports |
+| Stack | Python 3.11.16, FastAPI, Pydantic v2, Docker 29.2.1, React 18 + Vite + Tailwind + Recharts, pnpm 9.12.1 |
+| Tests | **160 unit + 2 Docker integration** pass; CI (`.github/workflows/ci.yml`) green |
+| Bundles | **3 certified** (`GK-0009`, `GK-0021`, `GK-0023`), **26 rejected**, 0 staging |
+| Evaluations | `single_shot` for all 3 certified tasks (2 models), plus `GK-0009.agent.json`; `GK-0019` was certified then re-audited and rejected — its report is kept as evidence but excluded from the portfolio |
+| Campaigns | 6 reports in `datasets/campaigns/` (3 from the first pass, 3 from this pass) |
 | Auth | Password accounts + HttpOnly sessions + revocable API keys; **anonymous disabled** in `.env` |
 | Dashboard | `http://127.0.0.1:8000` (landing `#/`, docs `#/docs`, app `#/factory`) |
 
@@ -23,133 +25,152 @@ Read `docs/VERIFICATION.md` for the commands and captured output behind the numb
 ```bash
 cd /Users/devbulchandani/gatekeeper
 source .venv/bin/activate                       # Python 3.11 venv with deps
-python -m pytest tests -m "not docker"          # 132 tests, no Docker needed
+python -m pytest tests -m "not docker"          # 160 tests, no Docker needed
 python -m pytest tests -m docker                # 2 sandbox tests, needs the daemon
 
 (cd frontend && pnpm install && pnpm run build) # required after any UI change
-python cli.py dashboard                         # or: .venv/bin/uvicorn backend.main:app --port 8000
+python cli.py dashboard                         # or: .venv/bin/python cli.py dashboard
 ```
 
 CLI is also installed as a console script (`gatekeeper …`). `GATEKEEPER_HOME` controls the data root.
+The dashboard runs uvicorn **without** `--reload`: restart it after backend changes.
 
 ## What is verified (do not re-litigate)
 
 - Real repository ingestion with pinned commits and recorded baselines (iniconfig 96 passed,
   humanize 762, blinker 25).
 - Four-gate audits executed in Docker: Gate 1 (baseline / do-nothing / reference / regression),
-  Gate 2 (diff-scoped mutants, 100 % on GK-0009, 33–75 % rejections elsewhere), Gate 3 (saboteur in
-  agent *and* grader containers), Gate 4 (deterministic contradiction detector + LLM judge).
+  Gate 2 (diff-scoped mutants, 100 % on the three certified tasks), Gate 3 (saboteur in agent
+  *and* grader containers), Gate 4 (structural checks, deterministic contradiction detector,
+  deterministic tier-interface leak check, LLM judge).
 - Clean-room test generation enforced structurally (the test generator cannot receive the patch).
+- **In-dashboard orchestration**: `core/jobs.py` (bounded, owner-scoped, single worker);
+  the three pipeline POSTs answer `202 {job_id}` (`?sync=true` preserved); the Task Factory view
+  drives New task → staged → Audit → Evaluate and polls `GET /api/jobs/{id}`. Verified end to end in
+  a real Chrome session with no CLI: generate → audit (accepted, 14.7 s) → evaluate (40.7 s).
+  Screenshot `docs/assets/factory-orchestration.png`.
+- **Specificity campaign**: 3 certified tasks, both models at 100 % on every tier → the portfolio
+  curve is **flat**, and `docs/VERIFICATION.md` says why (all three are additive optional arguments
+  in one small utility module; two are the same behaviour).
+- **Tier-interface leak check**: GK-0019's tier-1 test required the tier-2 keyword `strip`; the
+  deterministic check rejects it, GK-0019 was re-audited to `rejected`, and only certified tasks
+  contribute to the portfolio aggregate.
+- **Export**: `gatekeeper export --task GK-0009 --format json|jsonl` writes
+  `datasets/exports/GK-0009.{json,jsonl}`; uncertified bundles are refused.
+- **Docker path**: `DOCKER_BUILDKIT=0 docker compose build && docker compose up -d` serves the
+  dashboard on 127.0.0.1:8000, `gatekeeper --help` works in the container, the mounted socket is
+  usable (`docker info` → 29.2.1) and `sandbox/Dockerfile.base` builds **inside** the container.
 - Auth: scrypt passwords, hashed 30-day sessions in `HttpOnly; SameSite=Lax` cookies, multiple
   revocable API keys, login throttling, per-owner data under `datasets/users/<owner>/`, operator key,
   operator CLI (`gatekeeper account …`), legacy-key account migration.
-- Packaging: wheel builds (48 files incl. `sandbox/Dockerfile.base`), installs in a clean venv
-  (`gatekeeper --help` works), `GATEKEEPER_HOME` layout.
+- Packaging: wheel builds, installs in a clean venv, `GATEKEEPER_HOME` layout.
 - Web: landing page, docs page, three-tab auth, sidebar shell, five evidence views, account/settings,
   error boundary, `Cache-Control: no-store` on HTML.
 
 ## Backlog (ranked; each item has an acceptance test)
 
-### P0 — make the dashboard able to start work (currently CLI-only)
+### P0 — none open
 
-The API exposes `POST /api/tasks/generate|{id}/audit|{id}/evaluate`, but **no UI calls them**. Long
-runs are synchronous HTTP requests today.
+The two P0 items from the previous handoff are done (in-dashboard orchestration; a real specificity
+campaign with ≥ 3 certified bundles and evaluations). The curve is flat and the reason is recorded.
 
-1. Add an in-process job registry (`core/jobs.py`): `submit(callable) -> job_id`, `GET /api/jobs/{id}`
-   returning `{status, started_at, finished_at, result, error, log_tail}`, one worker thread,
-   bounded concurrency 1.
-2. Wrap the three POSTs to submit jobs and return `202 {job_id}` (keep the synchronous variants behind
-   `?sync=true` for tests).
-3. UI: "New task" panel in Task Factory (repo URL, seed, owner) → job progress → refresh list; "Audit"
-   button on staged bundles; "Evaluate" panel on accepted tasks. Show failures verbatim.
-   **Acceptance:** from a browser, generate a task for a small repo with an existing image, watch it
-   reach `staged`, then audit it, without touching the CLI; a killed job surfaces an error, not a
-   spinner forever.
+### P1 — research depth
 
-### P0 — get a real specificity signal (n=1 today, curve is flat)
-
-- Run `cli.py campaign --repo <url> --attempts 6 --target 2` on 2–3 repositories with the best current
-  generator prompts; keep every rejection.
-- Target **≥ 3 certified tasks**, then re-run `evaluate` on each (single_shot at minimum, agent where
-  time allows) and check the Portfolio view.
-- If the curve stays flat, say so honestly in `docs/VERIFICATION.md` and explain that the tasks were
-  too easy for the models, with the evidence.
-  **Acceptance:** `datasets/accepted` has ≥ 3 bundles with evaluations; `docs/VERIFICATION.md` has the
-  updated table and a stated interpretation (flat or sensitive).
-
-### P1 — repository hygiene and distribution
-
-4. Add `LICENSE` (MIT, matches `pyproject.toml`), `CONTRIBUTING.md`, `CHANGELOG.md` (start at 0.2.0).
-5. `gatekeeper export --task GK-XXXX --format jsonl|json` emitting the certified bundle (task spec,
-  tiers as prompts, hidden tests, patch, audit summary) into `datasets/exports/`; add a test.
-6. Verify the Docker path once: `docker compose build && docker compose up`, image can run
-  `gatekeeper --help`, base image builds inside the container (Docker socket passed through), and the
-  dashboard loads. Document the result in VERIFICATION (today it is marked **unverified**).
+1. **Make hard tasks certifiable.** Every certified task is an additive optional argument; Gate 2
+   rejects most changes that touch real branching logic (25–75 %). Options: a controlled
+   test-strengthening pass that is still clean-room, or task templates that enumerate behaviour
+   exhaustively. Without this, the specificity curve cannot move.
+2. **Portfolio diversity.** `GK-0021` and `GK-0023` are the same behaviour ("custom separator").
+   The `avoid_titles` hint in `core/generator/task_gen.py` is advisory; the model repeated it.
+   Add a deterministic duplicate-title check or pass the rejected/accepted titles more forcibly.
+3. **Agent-protocol evaluations for the new tasks** (`--protocol agent` on `GK-0021`/`GK-0023`);
+   only `GK-0009` has an agent report so far.
 
 ### P2 — hardening and polish
 
-7. Frontend tests (Vitest + Testing Library): auth tabs, 401 redirect, account key creation.
-8. Coverage report for `core/` (`pytest-cov`), recorded in VERIFICATION.
-9. Rate limiter is in-process only — document or make it file-backed for multi-worker deployments.
-10. Session/API-key pruning job (expired sessions are pruned on write; add an explicit sweep + test).
-11. Bundle retention: `cli.py prune --keep-last N` or archive rejected bundles.
-12. Link `/docs` (OpenAPI) from the docs page; add `openapi_url` to the landing footer.
-13. Remove dead `AuthStore.rotate` (kept only for legacy tests).
+4. Frontend tests (Vitest + Testing Library): auth tabs, 401 redirect, account key creation, job
+   polling (queued → running → failed).
+5. Coverage report for `core/` (`pytest-cov`), recorded in VERIFICATION.
+6. Rate limiter is in-process only — document or make it file-backed for multi-worker deployments.
+7. Session/API-key pruning job (expired sessions are pruned on write; add an explicit sweep + test).
+8. Bundle retention: `cli.py prune --keep-last N` or archive rejected bundles.
+9. Link `/docs` (OpenAPI) from the docs page; add `openapi_url` to the landing footer.
+10. Remove dead `AuthStore.rotate` (kept only for legacy tests).
 
 ## Gotchas learned the hard way
 
 1. **`.env` is gitignored but easily overwritten.** Copying `.env.example` over it blanks the LLM key;
    the client now says so explicitly. Never commit `.env`, `var/`, `datasets/users/`.
-2. **Docker builds need the legacy builder** (`DOCKER_BUILDKIT=0`) because buildx writes to
-   `~/.docker/buildx`, which the agent sandbox denies. `sandbox/docker_runner.py` sets this.
-3. **Docker daemon must be running**; the factory fails loudly (`DockerUnavailable`) rather than faking
-   evidence.
-4. **Gemini free tier is quota-bound and flaky** (429/503). The client retries with backoff and falls
+2. **Jobs are in-process.** Restarting the dashboard loses the job registry (the task list is
+   unaffected because artifacts are on disk). The registry refuses new work when 100 retained jobs
+   are all still active; it never reports a killed job as succeeded.
+3. **The dashboard has no `--reload`.** After a backend change, restart it or the old modules answer.
+4. **Docker builds need the legacy builder** (`DOCKER_BUILDKIT=0`) because buildx writes to
+   `~/.docker/buildx`, which the agent sandbox denies. `sandbox/docker_runner.py` sets this; do the
+   same for `docker compose build`.
+5. **`pnpm` is pinned** (`frontend/package.json` → `packageManager: pnpm@9.12.1`). Without the pin,
+   corepack fetches pnpm 10 inside Docker, which refuses esbuild's install script and fails the build.
+6. **Debian's `docker.io` has no client.** The base image ships `dockerd`, `docker-proxy` and
+   `docker-init` only; the Dockerfile copies `/usr/local/bin/docker` from `docker:cli` so the
+   mounted socket is usable.
+7. **Docker daemon must be running**; the factory fails loudly (`DockerUnavailable`) rather than
+   faking evidence.
+8. **Gemini free tier is quota-bound and flaky** (429/503). The client retries with backoff and falls
    back across models. OpenRouter has **0 credits** on this account — do not rely on it.
-5. **Legacy accounts have no password.** `devbulchandani876@gmail.com` and
+9. **Legacy accounts have no password.** `devbulchandani876@gmail.com` and
    `devbulchandani87@gmail.com` predate password auth. Fix with
    `gatekeeper account set-password --email …`.
-6. **Anonymous mode is off** (`GATEKEEPER_ALLOW_ANONYMOUS=0`). Set `1` only for a local demo; an
-   invalid/revoked key is still 401.
-7. **Rebuild the frontend** after UI edits; HTML is served `no-store`, so a reload always matches the
-   current bundle. A React render crash shows the error boundary, not a blank page.
-8. **Hooks before returns** in `App.tsx` — the early returns for landing/login/docs sit after all hooks.
-   Violating this blanks every app route.
-9. **Audited bundles cannot be re-audited** without `--reaudit` (it moves the bundle back to staging).
-10. **Owner scoping**: `demo` maps to `datasets/`; any other owner to `datasets/users/<owner>/`. The
-    CLI needs `--owner <name>` to operate on a user's tasks.
-11. **Two credential paths**: explicit bearer key wins over the session cookie; the browser uses the
+10. **Anonymous mode is off** (`GATEKEEPER_ALLOW_ANONYMOUS=0`). Set `1` only for a local demo; an
+    invalid/revoked key is still 401.
+11. **Rebuild the frontend** after UI edits; HTML is served `no-store`. A React render crash shows the
+    error boundary, not a blank page.
+12. **Hooks before returns** in `App.tsx` — the early returns for landing/login/docs sit after all
+    hooks. Violating this blanks every app route.
+13. **Audited bundles cannot be re-audited** without `--reaudit` (it moves the bundle back to staging).
+    A re-audit can change the decision — that is how `GK-0019` became rejected.
+14. **Owner scoping**: `demo` maps to `datasets/`; any other owner to `datasets/users/<owner>/`. The
+    CLI needs `--owner <name>` to operate on a user's tasks. The browser test account
+    (`browser@gk.local`) has its own namespace under `datasets/users/browser/` (gitignored).
+15. **Two credential paths**: explicit bearer key wins over the session cookie; the browser uses the
     cookie, the CLI uses a key.
-12. **Long POSTs are synchronous** today — that is why P0-1 exists. Do not put them behind a proxy
-    with a 30 s timeout.
-13. **Task ids are atomic** (`os.mkdir` reservation); parallel generation is safe, parallel *ingests*
+16. **Task ids are atomic** (`os.mkdir` reservation); parallel generation is safe, parallel *ingests*
     of the same repo serialize on a `flock`.
-14. **Gate 4 runs even when Gate 1 fails** — this is intentional, it tells you which side is broken.
+17. **Gate 4 runs even when Gate 1 fails** — this is intentional, it tells you which side is broken.
+18. **The tier-leak check needs the starter source.** `run_gate4(..., starter_text=…)` receives the
+    target files from `ws.prepared_dir`; keywords already present there are exempt. A new caller of
+    `run_gate4` that omits `starter_text` will over-flag existing public parameters (the unit tests
+    cover both directions).
+19. **Evaluations of rejected tasks stay on disk but never enter the portfolio.** Keep the report as
+    evidence; the aggregator filters to `store.accepted_dir`.
 
 ## Map of the important files
 
 ```
-cli.py                     ingest | generate | audit | evaluate | campaign | dashboard | account | inspect
+cli.py                     ingest | generate | audit | evaluate | campaign | export | dashboard | account | inspect
+core/jobs.py               bounded single-worker job registry (status, log tail, errors)
+core/export.py             certified-bundle projection (json / jsonl)
 core/llm.py                Gemini/OpenRouter client, JSON mode, retries, fallback chain, redaction
 core/auth.py               scrypt passwords, sessions, API keys, owners, migration
-core/store.py              owner-scoped bundles (staging/accepted/rejected/evaluations/campaigns)
-core/generator/            task_gen (3 tiers), ref_gen (edits + review), test_gen (clean room)
+core/store.py              owner-scoped bundles (staging/accepted/rejected/evaluations/campaigns/exports)
+core/generator/            task_gen (3 tiers, unambiguous strict spec), ref_gen (edits + review),
+                           test_gen (clean room, parametrised coverage of enumerated values)
 core/auditor/              gate1..gate4, mutator.py (diff-scoped AST), orchestrator.py
+core/alignment.py          contradiction detector + tier-interface leak detector
 core/evaluator/            runner.py (single_shot|agent), agent.py, diagnostics.py, aggregate.py
-core/alignment.py          deterministic contradiction detector
 sandbox/                   Dockerfile.base, docker_runner.py (hardened), saboteur.py
-backend/main.py            auth endpoints, read API, pipeline POSTs, static dashboard
-frontend/src/              router, session, api, Shell, Landing, Docs, Login, Account, views/*
-datasets/                  committed evidence: accepted/, rejected/, evaluations/, campaigns/
-tests/                     132 unit tests; docker-marked integration tests
+backend/main.py            auth endpoints, read API, job-submitting pipeline POSTs, static dashboard
+frontend/src/              router, session, api, hooks (useJob), Shell, Landing, Docs, Login, Account, views/*
+datasets/                  committed evidence: accepted/, rejected/, evaluations/, campaigns/, exports/
+tests/                     160 unit tests; docker-marked integration tests
 ```
 
 ## Do not regress (from `AGENTS.md` §19)
 
-Clean-room tests, diff-scoped mutation, gate 3 isolation, deterministic alignment checks, model
-fallback chain, key redaction, criteria-driven tests, per-file reference generation with edit
-protocol, atomic task ids, re-audit, gate 4 on failure, password sessions + keys, theme/shell, docs
-page + error boundary + no-store, package/Docker assets, CI.
+Clean-room tests, diff-scoped mutation, gate 3 isolation, deterministic alignment checks (including
+the tier-interface leak check), model fallback chain, key redaction, criteria-driven tests, per-file
+reference generation with edit protocol, atomic task ids, re-audit, gate 4 on failure, password
+sessions + keys, theme/shell, docs page + error boundary + no-store, package/Docker assets, CI,
+in-dashboard jobs, bundle export, certified-only portfolio aggregation.
 
 ## End-of-session protocol
 

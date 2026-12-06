@@ -1,0 +1,66 @@
+{
+  "campaign_id": "20261206T083141Z-humanize",
+  "repository": "https://github.com/python-humanize/humanize",
+  "started_at": "2026-12-06T08:31:41+00:00",
+  "finished_at": "2026-12-06T08:33:20+00:00",
+  "attempts_requested": 8,
+  "target_accepted": 2,
+  "accepted": 2,
+  "rejected": 1,
+  "errors": 0,
+  "attempts": [
+    {
+      "index": 1,
+      "seed": 201,
+      "task_id": "GK-0019",
+      "decision": "accepted",
+      "gates": {
+        "gate1_reference": "passed",
+        "gate2_mutation": "passed",
+        "gate3_saboteur": "passed",
+        "gate4_alignment": "passed"
+      },
+      "rejection_reasons": [],
+      "duration_s": 31.5,
+      "error": "",
+      "title": "Add a strip argument to naturaltime to omit tense suffixes"
+    },
+    {
+      "index": 2,
+      "seed": 208,
+      "task_id": "GK-0020",
+      "decision": "rejected",
+      "gates": {
+        "gate1_reference": "failed",
+        "gate2_mutation": "inconclusive",
+        "gate3_saboteur": "passed",
+        "gate4_alignment": "passed"
+      },
+      "rejection_reasons": [
+        "gate1_reference failed: reference solution does not pass the hidden tests: 8 passed, 2 failed, 0 errors, 0 skipped (exit 1)",
+        "gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified"
+      ],
+      "duration_s": 30.8,
+      "error": "",
+      "title": "Add a per-thousand delimiter or custom separator argument to intword"
+    },
+    {
+      "index": 3,
+      "seed": 215,
+      "task_id": "GK-0021",
+      "decision": "accepted",
+      "gates": {
+        "gate1_reference": "passed",
+        "gate2_mutation": "passed",
+        "gate3_saboteur": "passed",
+        "gate4_alignment": "passed"
+      },
+      "rejection_reasons": [],
+      "duration_s": 36.7,
+      "error": "",
+      "title": "Add a custom separator argument to natural_list"
+    }
+  ],
+  "stopped_reason": "reached target of 2 accepted task(s)",
+  "pipeline_version": "0.1.0"
+}

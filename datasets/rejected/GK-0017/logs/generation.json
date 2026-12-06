@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16832,
+      "completion_tokens": 735
+    },
+    "latency_s": 2.785,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 4253,
+      "completion_tokens": 551
+    },
+    "attempts": 2,
+    "notes": "src/humanize/filesize.py: Added abbreviated keyword argument and handled suffix selection when abbreviated=True for decimal and binary modes. (edit protocol) | src/humanize/filesize.py review: Corrected the binary abbreviated suffix tuple start from 'K' to 'Ki' to satisfy the acceptance criterion: calling naturalsize(3000, binary=True, abbreviated=True) returns '2.9 Ki'."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 6572,
+      "completion_tokens": 346
+    },
+    "attempts": 1,
+    "notes": "Written strictly adhering to the tier discipline, public API usage, and acceptance criteria."
+  },
+  "acceptance_criteria": [
+    "Calling `naturalsize(3000000)` without arguments returns '3.0 MB' (default behaviour preserved).",
+    "Calling `naturalsize(3000000, abbreviated=True)` returns '3.0 M' using the abbreviated decimal suffix.",
+    "Calling `naturalsize(3000, binary=True, abbreviated=True)` returns '2.9 Ki' (or '2.9 K' depending on binary abbreviation mapping).",
+    "Passing an invalid or non-numeric value with `abbreviated=True` handles errors identically to standard `naturalsize`."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

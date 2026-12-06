@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specification across all three tiers. Tier 1 correctly checks basic capitalization functionality, Tier 2 properly exercises the 'capitalize' keyword argument with various inputs, and Tier 3 thoroughly validates default argument preservation, signature compatibility, and edge cases including non-finite floats and genders as specified in the strict tier."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1598,
+    "completion_tokens": 101
+  }
+}

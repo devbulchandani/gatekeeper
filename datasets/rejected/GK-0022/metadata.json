@@ -1,0 +1,61 @@
+{
+  "task_id": "GK-0022",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "seed": 301,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T08:45:02+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "requirements-mypy.txt",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-python-humanize__humanize-8faaddc5",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 16965,
+        "completion_tokens": 545
+      },
+      "latency_s": 2.863,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 6561,
+        "completion_tokens": 372
+      },
+      "attempts": 1
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 11078,
+        "completion_tokens": 429
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 12.7s",
+    "acceptance criteria: [\"Calling ordinal(5, pad=3) returns '005th'.\", \"Calling ordinal(11, pad=3) returns '011th'.\", \"Calling ordinal(1, pad=1) returns '1st' without extra padding when width is smaller than or equal to number length.\", \"Calling ordinal(21, pad=4) returns '0021st'.\", \"Calling ordinal(5) without the pad argument returns '5th', perfectly preserving the default behavior.\", \"Calling ordinal('abc', pad=3) returns 'abc' without raising an exception.\"]",
+    "reference notes: src/humanize/number.py: Added pad parameter to ordinal function and implemented zfill padding on the numeric string portion when pad is specified. (edit protocol) | src/humanize/number.py review skipped: attempt 1: edit 1: find text does not occur in the file (first line: 'def ordinal('); attempt 2: edit 1: find text does not occur in the file (first line: 'def ordinal('); attempt 3: edits produced no change",
+    "test notes: Written independent pytest suite for the ordinal padding feature adhering strictly to the requirements and tier discipline."
+  ]
+}

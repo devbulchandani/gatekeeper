@@ -1,0 +1,47 @@
+diff --git a/src/humanize/time.py b/src/humanize/time.py
+index ea91b88..35b9256 100644
+--- a/src/humanize/time.py
++++ b/src/humanize/time.py
+@@ -95,6 +95,7 @@ def naturaldelta(
+     value: dt.timedelta | float,
+     months: bool = True,
+     minimum_unit: str = "seconds",
++    omit_zero: bool = False,
+ ) -> str:
+     """Return a natural representation of a timedelta or number of seconds.
+ 
+@@ -236,6 +237,8 @@ def naturaldelta(
+             return _("a year")
+ 
+         if num_months == 0:
++            if omit_zero and days == 0:
++                return _("a year")
+             return _ngettext("1 year, %d day", "1 year, %d days", days) % days
+ 
+         if use_months:
+@@ -251,6 +254,8 @@ def naturaldelta(
+                 % num_months
+             )
+ 
++        if omit_zero and days == 0:
++            return _("a year")
+         return _ngettext("1 year, %d day", "1 year, %d days", days) % days
+ 
+     years = round(delta.days / 365)
+@@ -263,6 +268,7 @@ def naturaltime(
+     months: bool = True,
+     minimum_unit: str = "seconds",
+     when: dt.datetime | None = None,
++    omit_zero: bool = False,
+ ) -> str:
+     """Return a natural representation of a time in a resolution that makes sense.
+ 
+@@ -300,7 +306,7 @@ def naturaltime(
+         future = date > now
+ 
+     ago = _("%s from now") if future else _("%s ago")
+-    delta = naturaldelta(delta, months, minimum_unit)
++    delta = naturaldelta(delta, months, minimum_unit, omit_zero=omit_zero)
+ 
+     if delta == _("a moment"):
+         return _("now")

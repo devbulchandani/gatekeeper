@@ -92,6 +92,10 @@ class TaskStore:
     def campaigns_dir(self) -> Path:
         return self.root / "campaigns"
 
+    @property
+    def exports_dir(self) -> Path:
+        return self.root / "exports"
+
     def ensure_dirs(self) -> None:
         for path in (
             self.staging_dir,
@@ -99,6 +103,7 @@ class TaskStore:
             self.rejected_dir,
             self.evaluations_dir,
             self.campaigns_dir,
+            self.exports_dir,
         ):
             path.mkdir(parents=True, exist_ok=True)
 

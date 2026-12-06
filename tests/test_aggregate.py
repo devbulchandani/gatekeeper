@@ -106,3 +106,31 @@ def test_missing_tier_is_omitted_not_zero(tmp_path) -> None:
     tiers = curve.models[0].tiers
     assert "tier3" not in tiers
     assert curve.models[0].delta_tier1_tier3 is None
+
+
+def test_rejected_task_evaluations_do_not_contribute(tmp_path) -> None:
+    """A rejected bundle keeps its evaluation as evidence, but not as benchmark data."""
+    settings = _settings(tmp_path)
+    settings.ensure_dirs()
+    _seed_task(settings, "GK-0001")
+    _seed_eval(settings, "GK-0001", {"tier1": 100.0, "tier2": 100.0, "tier3": 100.0})
+
+    rejected = settings.rejected_dir / "GK-0002"
+    rejected.mkdir(parents=True, exist_ok=True)
+    task = TaskSpec(
+        task_id="GK-0002",
+        seed=1,
+        title="task",
+        category="feature",
+        difficulty="easy",
+        repository=RepositoryRef(url="https://github.com/x/y", commit="abcdef1234567"),
+        specifications=Specifications(tier1="a", tier2="bb", tier3="ccc"),
+        target_files=["src/mod.py"],
+    )
+    (rejected / "task.json").write_text(task.model_dump_json())
+    _seed_eval(settings, "GK-0002", {"tier1": 0.0, "tier2": 0.0, "tier3": 0.0})
+
+    curve = aggregate_evaluations(settings, "single_shot")
+    assert curve.task_count == 1
+    assert curve.task_ids == ["GK-0001"]
+    assert curve.models[0].tiers["tier1"].mean_pass_rate == 100.0

@@ -65,6 +65,7 @@ function Routed() {
             loading={overview.loading}
             error={overview.error}
             onOpen={(taskId) => navigate({ name: "inspector", taskId })}
+            onRefresh={overview.reload}
           />
         );
       case "inspector":

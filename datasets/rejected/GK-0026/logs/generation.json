@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16966,
+      "completion_tokens": 438
+    },
+    "latency_s": 2.024,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 12903,
+      "completion_tokens": 463
+    },
+    "attempts": 2,
+    "notes": "src/humanize/number.py: Added optional capitalize keyword argument to ordinal function and applied str.capitalize() when True. (edit protocol) | src/humanize/number.py review: Ensure proper formatting for the updated ordinal signature."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 11004,
+      "completion_tokens": 767
+    },
+    "attempts": 1,
+    "notes": "Tests cover Tier 1, Tier 2, and Tier 3 requirements completely using parametrize for enumerated values and boundary conditions."
+  },
+  "acceptance_criteria": [
+    "Calling `ordinal(1, capitalize=False)` returns '1st' (preserving default behavior).",
+    "Calling `ordinal(1, capitalize=True)` returns '1st' or capitalized equivalent depending on string capitalization rules (specifically `str.capitalize()`, turning '1st' into '1st' or similar if applicable, or more generally applying capitalization to the output string).",
+    "Calling `ordinal(22, capitalize=True)` returns '22nd'.",
+    "Calling `ordinal('something else', capitalize=True)` returns 'Something else'.",
+    "Calling `ordinal(1)` without the `capitalize` keyword argument behaves identically to `ordinal(1, capitalize=False)`."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

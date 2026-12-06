@@ -1,0 +1,61 @@
+{
+  "task_id": "GK-0020",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "seed": 208,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T08:32:33+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "requirements-mypy.txt",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-python-humanize__humanize-8faaddc5",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 16961,
+        "completion_tokens": 587
+      },
+      "latency_s": 2.866,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 6619,
+        "completion_tokens": 455
+      },
+      "attempts": 1
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 12020,
+        "completion_tokens": 830
+      },
+      "attempts": 3
+    }
+  },
+  "notes": [
+    "task generation took 19.7s",
+    "acceptance criteria: [\"Calling intword(1_234_567, comma=True) produces a string with thousands separators in the numeric part, such as '1.2 million' or formatted accordingly.\", \"Calling intword(1_234_567) without the comma argument returns '1.2 million', preserving exact backwards compatibility.\", \"Calling intword(1_234_567_890, comma=True) correctly incorporates thousands separators in large numbers.\", \"When comma=False is explicitly passed, the output matches default behavior.\", \"Non-finite inputs and invalid string inputs to intword continue to return appropriate fallback strings like 'NaN' or the string value itself when comma=True is passed.\"]",
+    "reference notes: src/humanize/number.py: Add optional comma keyword argument to intword to format the numeric portion with intcomma style formatting. (edit protocol) | src/humanize/number.py review skipped: attempt 1: edits produced no change; attempt 2: edits produced no change; attempt 3: edit 1: find text does not occur in the file (first line: 'def intword(value: NumberOrString, format: str = \"%.1f\") -> str:')",
+    "test notes: Acceptance suite covering Tiers 1, 2, and 3 for the intword comma argument feature with valid JSON escapes."
+  ]
+}

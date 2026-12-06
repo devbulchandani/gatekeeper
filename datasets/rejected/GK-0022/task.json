@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0022",
+  "seed": 301,
+  "title": "Add a padding width option to ordinal",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add a way to zero-pad the numeric portion of ordinal output to a specified width.",
+    "tier2": "Extend the ordinal function in humanize.number to accept an optional 'pad' integer argument. When specified, the numeric part of the ordinal string is zero-padded on the left to match the given width before the suffix is appended.",
+    "tier3": "Modify the `ordinal` function signature in `src/humanize/number.py` to `ordinal(value: NumberOrString, gender: str = \"male\", pad: int | None = None) -> str`. When `pad` is an integer greater than zero, convert the integer value to a string and use `zfill(pad)` on the numeric portion before appending the ordinal suffix. For example, `ordinal(5, pad=3)` must produce `'005th'`. If `pad` is `None` or less than or equal to the length of the numeric string, no padding is applied, preserving existing behavior. If `value` is non-finite or cannot be coerced to an integer (falling through to string/non-finite handling), the `pad` argument has no effect and `str(value)` or `_format_not_finite(...)` is returned directly."
+  },
+  "target_files": [
+    "src/humanize/number.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T08:44:52+00:00"
+}

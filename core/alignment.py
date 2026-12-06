@@ -148,3 +148,157 @@ def detect_contradictions(test_source: str, spec_text: str) -> list[Contradictio
             )
         )
     return contradictions
+
+
+# ---------------------------------------------------------------------------
+# Tier-interface leaks
+# ---------------------------------------------------------------------------
+TIER_ORDER = {"tier1": 1, "tier2": 2, "tier3": 3}
+# Keyword arguments of pytest's own helpers are test plumbing, not the repository interface.
+PLUMBING_CALLS = {
+    "parametrize",
+    "raises",
+    "warns",
+    "approx",
+    "fixture",
+    "skip",
+    "skipif",
+    "xfail",
+    "mark",
+    "setenv",
+    "delenv",
+    "chdir",
+}
+# `**{"a": 1}` style calls have no keyword name; they cannot be checked here.
+_PLUMBING_ROOTS = {"pytest", "mark"}
+
+
+@dataclass(frozen=True)
+class TierLeak:
+    """A lower-tier test that depends on an interface only a higher tier documents."""
+
+    test_name: str
+    tier: str
+    keyword: str
+    location: str
+
+    def describe(self) -> str:
+        return (
+            f"{self.tier} test {self.test_name} calls with keyword '{self.keyword}', "
+            f"which only a higher tier documents ({self.location})"
+        )
+
+
+def _tier_of(node: ast.FunctionDef) -> str | None:
+    for decorator in node.decorator_list:
+        target = decorator.func if isinstance(decorator, ast.Call) else decorator
+        parts = []
+        while isinstance(target, ast.Attribute):
+            parts.append(target.attr)
+            target = target.value
+        if isinstance(target, ast.Name):
+            parts.append(target.id)
+        name = parts[0] if parts else ""
+        if name in TIER_ORDER:
+            return name
+    return None
+
+
+def _call_name(node: ast.Call) -> str:
+    func = node.func
+    if isinstance(func, ast.Attribute):
+        return func.attr
+    if isinstance(func, ast.Name):
+        return func.id
+    return ""
+
+
+def _declaration_sentence(keyword: str, text: str) -> str | None:
+    """Return the sentence that declares ``keyword`` as an argument, if any.
+
+    A bare mention is not enough: "``'s' for seconds``" names a value, not a parameter. Only a
+    type annotation (``strip: bool``) or an explicit "keyword argument/parameter/option X" counts.
+    """
+    for sentence in re.split(r"(?<=[.;])\s+|\n+", text or ""):
+        annotated = re.search(rf"[`'\"]?\b{re.escape(keyword)}\b[`'\"]?\s*:\s*[A-Za-z_]", sentence)
+        introduced = re.search(
+            rf"(?:keyword argument|parameter|argument|option)\s+[`'\"]?{re.escape(keyword)}[`'\"]?",
+            sentence,
+            re.IGNORECASE,
+        )
+        if annotated or introduced:
+            return sentence
+    return None
+
+
+def detect_tier_interface_leaks(
+    test_source: str, tiers: dict[str, str], *, starter_text: str = ""
+) -> list[TierLeak]:
+    """Flag lower-tier tests that require a keyword argument only a higher tier declares.
+
+    The tier rule is cumulative: a tier-1 test may only enforce what tier 1 says. A tier-1 test
+    that calls ``naturaltime(delta, strip=True)`` while only tier 2 declares ``strip`` cannot be
+    satisfied by a correct implementation of tier 1 — it produces a false negative for a reason
+    the specification never stated. An LLM judge passed exactly this defect in GK-0019.
+
+    Keyword arguments that already exist in the starter source are ignored: reusing an existing
+    public parameter at a low tier is not an unstated requirement.
+    """
+    try:
+        tree = ast.parse(test_source)
+    except SyntaxError:
+        return []
+
+    leaks: list[TierLeak] = []
+    seen: set[tuple[str, str]] = set()
+    for node in tree.body:
+        if not isinstance(node, ast.FunctionDef) or not node.name.startswith("test"):
+            continue
+        tier = _tier_of(node)
+        if tier is None:
+            continue
+        cumulative = " ".join(
+            tiers.get(name, "") for name, order in TIER_ORDER.items() if order <= TIER_ORDER[tier]
+        )
+        higher = " ".join(
+            tiers.get(name, "") for name, order in TIER_ORDER.items() if order > TIER_ORDER[tier]
+        )
+        if not higher.strip():
+            continue
+        for call in (child for child in ast.walk(node) if isinstance(child, ast.Call)):
+            name = _call_name(call)
+            if name in PLUMBING_CALLS:
+                continue
+            root = call.func
+            while isinstance(root, ast.Attribute):
+                root = root.value
+            if isinstance(root, ast.Name) and root.id in _PLUMBING_ROOTS:
+                continue
+            for keyword in call.keywords:
+                arg = keyword.arg
+                if not arg or len(arg) < 2:
+                    continue
+                sentence = _declaration_sentence(arg, higher)
+                if sentence is None:
+                    continue
+                # The declaration must belong to the function this test actually calls; otherwise
+                # ``dt.timedelta(seconds=60)`` looks like it depends on a documented argument.
+                if name and not re.search(rf"\b{re.escape(name)}\b", sentence):
+                    continue
+                if re.search(rf"\b{re.escape(arg)}\b", cumulative):
+                    continue
+                if starter_text and re.search(rf"\b{re.escape(arg)}\b", starter_text):
+                    continue
+                key = (node.name, arg)
+                if key in seen:
+                    continue
+                seen.add(key)
+                leaks.append(
+                    TierLeak(
+                        test_name=node.name,
+                        tier=tier,
+                        keyword=arg,
+                        location=f"{node.name}:{call.lineno}",
+                    )
+                )
+    return leaks

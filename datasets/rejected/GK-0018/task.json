@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0018",
+  "seed": 129,
+  "title": "Add a custom plural suffix option to ordinal",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add an option to the ordinal function to allow custom suffix sets beyond male and female genders.",
+    "tier2": "Enhance the ordinal function in the number module to support custom plural or gender-like suffix sets passed via the gender parameter or a new keyword argument, enabling users to supply custom 10-element suffix tuples.",
+    "tier3": "Modify the `ordinal` function in `src/humanize/number.py` so that the `gender` parameter (or a new keyword argument) can accept either a string ('male', 'female') or an iterable/tuple of 10 translation context/string pairs (or objects that work with `P_()`) corresponding to digits 0-9. If an iterable of length 10 is passed, use those suffixes directly instead of looking up in `_ORDINAL_SUFFIXES`. If an invalid type or wrong length is provided, fall back or raise appropriate exceptions."
+  },
+  "target_files": [
+    "src/humanize/number.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T08:29:20+00:00"
+}

@@ -167,6 +167,33 @@ def cmd_campaign(args: argparse.Namespace) -> int:
     return 0 if report.accepted >= report.target_accepted else 1
 
 
+def cmd_export(args: argparse.Namespace) -> int:
+    """Project one certified bundle into a portable JSON or JSONL record."""
+    from core.export import ExportError, build_export, write_export
+    from core.store import TaskStore
+
+    settings = get_settings()
+    store = TaskStore(settings, args.owner)
+    store.ensure_dirs()
+    try:
+        record = build_export(store, args.task)
+        target = write_export(
+            store,
+            record,
+            fmt=args.format,
+            out=Path(args.out) if args.out else None,
+        )
+    except ExportError as exc:
+        print(f"export failed: {exc}", file=sys.stderr)
+        return 2
+    gates = record["audit"]["gates"]
+    _print_header(f"Export {record['task_id']} ({args.format})")
+    print(f"title    : {record['title']}")
+    print(f"path     : {target}")
+    print("gates    : " + " ".join(f"{name.split('_')[0]}={value['status']}" for name, value in gates.items()))
+    return 0
+
+
 def cmd_account(args: argparse.Namespace) -> int:
     """Operator-side account management (runs on the server, no HTTP)."""
     import getpass
@@ -324,6 +351,13 @@ def build_parser() -> argparse.ArgumentParser:
     campaign.add_argument("--stop-on-error", action="store_true",
                           help="stop the campaign on an operational error instead of continuing")
     campaign.set_defaults(func=cmd_campaign)
+
+    export = sub.add_parser("export", help="export a certified task as JSON or JSONL")
+    export.add_argument("--task", required=True)
+    export.add_argument("--format", choices=["json", "jsonl"], default="json")
+    export.add_argument("--out", default="", help="explicit output path (default: datasets/exports/)")
+    export.add_argument("--owner", default="demo", help="data owner (demo = shared datasets root)")
+    export.set_defaults(func=cmd_export)
 
     account = sub.add_parser("account", help="operator-side account management")
     account.add_argument("action", choices=["list", "create", "set-password", "create-key", "delete"])

@@ -1,0 +1,103 @@
+$ docker run --rm --name gk-97873f2c2d42 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0028-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-wn3mud7a:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.844s
+--- stdout ---
+...........F.                                                            [100%]
+=================================== FAILURES ===================================
+____ test_tier3_naturalsize_strict_behavior[1-False-False-%.1f-True-1 BYTE] ____
+
+value = 1, binary = False, gnu = False, fmt = '%.1f', uppercase = True
+expected = '1 BYTE'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, binary, gnu, fmt, uppercase, expected",
+        [
+            (3000000, False, False, "%.1f", False, "3.0 MB"),
+            (3000000, False, False, "%.1f", True, "3.0 MB"),
+            (3000, True, False, "%.1f", True, "2.9 KIB"),
+            (300, False, True, "%.1f", True, "300B"),
+            (3000, False, True, "%.1f", True, "2.9K"),
+            (1, False, False, "%.1f", True, "1 BYTE"),
+            ("invalid", False, False, "%.1f", True, "invalid"),
+        ],
+    )
+    def test_tier3_naturalsize_strict_behavior(value, binary, gnu, fmt, uppercase, expected):
+>       assert humanize.naturalsize(value, binary=binary, gnu=gnu, format=fmt, uppercase=uppercase) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 1, binary = False, gnu = False, format = '%.1f', uppercase = True
+
+    def naturalsize(
+        value: float | str,
+        binary: bool = False,
+        gnu: bool = False,
+        format: str = "%.1f",
+        uppercase: bool = False,
+    ) -> str:
+        """Format a number of bytes like a human-readable filesize (e.g. 10 kB).
+    
+        By default, decimal suffixes (kB, MB) are used.
+    
+        Non-GNU modes are compatible with jinja2's `filesizeformat` filter.
+    
+        Examples:
+            ```pycon
+            >>> naturalsize(3000000)
+            '3.0 MB'
+            >>> naturalsize(300, False, True)
+            '300B'
+            >>> naturalsize(3000, False, True)
+            '2.9K'
+            >>> naturalsize(3000, False, True, "%.3f")
+            '2.930K'
+            >>> naturalsize(3000, True)
+            '2.9 KiB'
+            >>> naturalsize(10**28)
+            '10.0 RB'
+            >>> naturalsize(10**34 * 3)
+            '30000.0 QB'
+            >>> naturalsize(-4096, True)
+            '-4.0 KiB'
+    
+            ```
+    
+        Args:
+            value (int, float, str): Integer to convert.
+            binary (bool): If `True`, uses binary suffixes (KiB, MiB) with base
+                2<sup>10</sup> instead of 10<sup>3</sup>.
+            gnu (bool): If `True`, the binary argument is ignored and GNU-style
+                (`ls -sh` style) prefixes are used (K, M) with the 2**10 definition.
+            format (str): Custom formatter.
+    
+        Returns:
+            str: Human readable representation of a filesize.
+        """
+        if gnu:
+            suffix = suffixes["gnu"]
+        elif binary:
+            suffix = suffixes["binary"]
+        else:
+            suffix = suffixes["decimal"]
+    
+        base = 1024 if (gnu or binary) else 1000
+        try:
+            bytes_ = float(value)
+        except (TypeError, ValueError):
+            return str(value)
+        abs_bytes = abs(bytes_)
+    
+        if abs_bytes == 1 and not gnu:
+>           res = _("") % int(bytes_)
+                  ^^^^^^^^^^^^^^^^^^^
+E           TypeError: not all arguments converted during string formatting
+
+src/humanize/filesize.py:99: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_tier3_naturalsize_strict_behavior[1-False-False-%.1f-True-1 BYTE]
+1 failed, 12 passed in 0.04s
+
+--- stderr ---
+

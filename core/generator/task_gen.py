@@ -57,6 +57,11 @@ modifying only existing files listed under CANDIDATE FILES, in under ~120 change
    and no tier may contradict a lower tier. tier3 must name every public function, class or
    method whose observable behaviour changes (including lookups, accessors and error types),
    so a diligent implementer can satisfy it without guessing.
+   tier3 must be unambiguous and executable: never offer alternatives such as "or similar",
+   "or equivalent forms", "or otherwise adapt". State the exact mapping/table whenever the
+   feature introduces one, and list every value a caller could observe. A self-contradictory
+   or open-ended strict spec makes the hidden tests unsatisfiable, and the audit will reject
+   the task (correctly) rather than guess what was meant.
 5. acceptance_criteria: 4-6 concrete, externally observable statements that a hidden test
    suite could assert, all supported by the tier3 specification. If the task adds an optional
    argument or a new default, one criterion MUST pin the default behaviour (calling the API

@@ -1,0 +1,8 @@
+[
+  {
+    "test_name": "test_omit_zero_basic",
+    "tier": "tier1",
+    "keyword": "omit_zero",
+    "location": "test_omit_zero_basic:9"
+  }
+]

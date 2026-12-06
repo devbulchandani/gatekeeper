@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specifications across all tiers. Tier 1 correctly verifies the basic uppercase option, Tier 2 tests standard variations including binary and GNU formats with the uppercase argument, and Tier 3 thoroughly covers strict requirements including formatting, binary/GNU modes, and invalid inputs as specified in the tier descriptions."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1548,
+    "completion_tokens": 98
+  }
+}

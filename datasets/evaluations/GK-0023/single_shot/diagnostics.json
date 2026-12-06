@@ -1,0 +1,164 @@
+{
+  "task_id": "GK-0023",
+  "executed_tiers": [
+    "tier1",
+    "tier2",
+    "tier3"
+  ],
+  "models": [
+    {
+      "model": "gemini-2.5-flash",
+      "task_pass_rate": {
+        "tier1": 100.0,
+        "tier2": 100.0,
+        "tier3": 100.0
+      },
+      "test_pass_rate": {
+        "tier1": 100.0,
+        "tier2": 100.0,
+        "tier3": 100.0
+      },
+      "tier1_to_tier3_delta": 0.0,
+      "sensitivity": "robust to specification detail",
+      "errored_runs": [],
+      "runs": [
+        {
+          "tier": "tier1",
+          "passed": true,
+          "tests_passed": 1,
+          "tests_failed": 0,
+          "tests_errors": 0,
+          "latency_s": 2.06,
+          "token_usage": {
+            "prompt_tokens": 1817,
+            "completion_tokens": 461
+          },
+          "errors": []
+        },
+        {
+          "tier": "tier2",
+          "passed": true,
+          "tests_passed": 2,
+          "tests_failed": 0,
+          "tests_errors": 0,
+          "latency_s": 1.69,
+          "token_usage": {
+            "prompt_tokens": 1856,
+            "completion_tokens": 441
+          },
+          "errors": []
+        },
+        {
+          "tier": "tier3",
+          "passed": true,
+          "tests_passed": 9,
+          "tests_failed": 0,
+          "tests_errors": 0,
+          "latency_s": 1.6,
+          "token_usage": {
+            "prompt_tokens": 1983,
+            "completion_tokens": 454
+          },
+          "errors": []
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.1-flash-lite-preview",
+      "task_pass_rate": {
+        "tier1": 100.0,
+        "tier2": 100.0,
+        "tier3": 100.0
+      },
+      "test_pass_rate": {
+        "tier1": 100.0,
+        "tier2": 100.0,
+        "tier3": 100.0
+      },
+      "tier1_to_tier3_delta": 0.0,
+      "sensitivity": "robust to specification detail",
+      "errored_runs": [],
+      "runs": [
+        {
+          "tier": "tier1",
+          "passed": true,
+          "tests_passed": 1,
+          "tests_failed": 0,
+          "tests_errors": 0,
+          "latency_s": 7.23,
+          "token_usage": {
+            "prompt_tokens": 1817,
+            "completion_tokens": 448
+          },
+          "errors": []
+        },
+        {
+          "tier": "tier2",
+          "passed": true,
+          "tests_passed": 2,
+          "tests_failed": 0,
+          "tests_errors": 0,
+          "latency_s": 1.88,
+          "token_usage": {
+            "prompt_tokens": 1856,
+            "completion_tokens": 479
+          },
+          "errors": []
+        },
+        {
+          "tier": "tier3",
+          "passed": true,
+          "tests_passed": 9,
+          "tests_failed": 0,
+          "tests_errors": 0,
+          "latency_s": 2.21,
+          "token_usage": {
+            "prompt_tokens": 1983,
+            "completion_tokens": 482
+          },
+          "errors": []
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "gemini-2.5-flash: tier1->tier3 task pass-rate delta +0.0 points (robust to specification detail).",
+    "gemini-3.1-flash-lite-preview: tier1->tier3 task pass-rate delta +0.0 points (robust to specification detail)."
+  ],
+  "curve": [
+    {
+      "model": "gemini-2.5-flash",
+      "points": [
+        {
+          "tier": "tier1",
+          "pass_rate": 100.0
+        },
+        {
+          "tier": "tier2",
+          "pass_rate": 100.0
+        },
+        {
+          "tier": "tier3",
+          "pass_rate": 100.0
+        }
+      ]
+    },
+    {
+      "model": "gemini-3.1-flash-lite-preview",
+      "points": [
+        {
+          "tier": "tier1",
+          "pass_rate": 100.0
+        },
+        {
+          "tier": "tier2",
+          "pass_rate": 100.0
+        },
+        {
+          "tier": "tier3",
+          "pass_rate": 100.0
+        }
+      ]
+    }
+  ]
+}

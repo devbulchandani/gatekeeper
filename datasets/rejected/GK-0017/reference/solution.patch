@@ -1,0 +1,24 @@
+diff --git a/src/humanize/filesize.py b/src/humanize/filesize.py
+index 386752b..e6c8d72 100644
+--- a/src/humanize/filesize.py
++++ b/src/humanize/filesize.py
+@@ -41,6 +41,7 @@ def naturalsize(
+     binary: bool = False,
+     gnu: bool = False,
+     format: str = "%.1f",
++    abbreviated: bool = False,
+ ) -> str:
+     """Format a number of bytes like a human-readable filesize (e.g. 10 kB).
+ 
+@@ -83,9 +84,9 @@ def naturalsize(
+     if gnu:
+         suffix = suffixes["gnu"]
+     elif binary:
+-        suffix = suffixes["binary"]
++        suffix = ("Ki", "Mi", "Gi", "Ti", "Pi", "Ei", "Zi", "Yi", "Ri", "Qi") if abbreviated else suffixes["binary"]
+     else:
+-        suffix = suffixes["decimal"]
++        suffix = ("K", "M", "G", "T", "P", "E", "Z", "Y", "R", "Q") if abbreviated else suffixes["decimal"]
+ 
+     base = 1024 if (gnu or binary) else 1000
+     bytes_ = float(value)

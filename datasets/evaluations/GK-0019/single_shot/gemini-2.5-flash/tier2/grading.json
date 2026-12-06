@@ -1,0 +1,13 @@
+{
+  "passed": false,
+  "exit_code": 1,
+  "totals": {
+    "passed": 3,
+    "failed": 1,
+    "collected": 5
+  },
+  "failed_tests": [
+    "tests/test_gatekeeper.py::test_naturaltime_strip_variants[input_val2-now-a moment]"
+  ],
+  "patch_applied": true
+}

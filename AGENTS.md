@@ -637,6 +637,11 @@ Use deterministic checks first, then a lightweight LLM judge.
   assertions per state epoch, and reject when the same effective call is asserted to return
   different values. An LLM judge missed exactly this defect once; the same call cannot have two
   answers, so it must be caught deterministically.
+- **Tier-interface leak detection** (`core/alignment.py:detect_tier_interface_leaks`): reject a
+  suite whose lower-tier test requires a keyword argument that only a higher tier declares (for
+  example, a tier-1 test calling `naturaltime(..., strip=True)` when only tier 2 names `strip`).
+  Keyword arguments already present in the starter source are exempt: reusing an existing public
+  parameter is not an unstated requirement. The identical defect passed the LLM judge in GK-0019.
 
 Gate 4 runs whenever Gate 1 actually executed, including when Gate 1 failed: alignment evidence
 explains whether a rejection is an implementation defect or an unsatisfiable test.
@@ -1132,6 +1137,15 @@ attempt, gate status and rejection reason. Exit code 0 only when the target is m
 throughput a measured property of the factory instead of a lucky draw.
 
 ```bash
+python cli.py export --task GK-0001 --format jsonl [--out PATH]
+```
+
+Projects a **certified** bundle into a portable record (task specification, the three prompt tiers,
+hidden tests, reference patch, audit summary) under `datasets/exports/` (or `--out`). Uncertified
+bundles are refused: exporting a rejected task as a benchmark entry would launder a failure into the
+dataset.
+
+```bash
 python cli.py dashboard [--host 127.0.0.1] [--port 8000]
 ```
 
@@ -1163,6 +1177,8 @@ Build the API only after the core CLI pipeline works.
 GET  /api/tasks
 GET  /api/tasks/{task_id}
 GET  /api/tasks/{task_id}/audit
+GET  /api/jobs
+GET  /api/jobs/{job_id}
 POST /api/tasks/generate
 POST /api/tasks/{task_id}/audit
 POST /api/tasks/{task_id}/evaluate
@@ -1214,6 +1230,13 @@ Display:
 - Accepted and rejected counts.
 - Generation status.
 - Rejection reasons.
+
+The view also **starts** work: a **New task** panel (repository URL + optional seed) submits
+`POST /api/tasks/generate`, staged bundles get an **Audit** action and certified ones an
+**Evaluate** panel (models + protocol). Each POST answers `202 {job_id}`; the panel polls
+`GET /api/jobs/{job_id}` for status, stage, elapsed time, the pipeline log tail and the real
+exception, then refreshes the task list. The job registry runs one job at a time, so a queued job
+says so instead of looking stuck.
 
 ### View 2 — Auditor Inspector
 
@@ -1628,5 +1651,20 @@ already exists and do not re-implement or regress it.
     `Dockerfile`, `docker-compose.yml` (mounts the Docker socket; documented as a trust boundary).
 22. **CI** (`.github/workflows/ci.yml`) — backend unit tests (Docker excluded) plus a frontend
     type-check and production build on every push and pull request.
+23. **In-dashboard orchestration** (`core/jobs.py`) — a bounded, owner-scoped, single-worker job
+    registry. The three pipeline POSTs answer `202 {job_id}` (with `?sync=true` preserved for tests
+    and scripts); `GET /api/jobs/{job_id}` and `GET /api/jobs` report status, stage, elapsed time,
+    the log tail and the real error. The Task Factory view drives New task, Audit and Evaluate from
+    it, so the whole loop runs in a browser. Tests: `tests/test_jobs.py`, job cases in
+    `tests/test_api.py`.
+24. **Tier-interface leak check** (`core/alignment.py:detect_tier_interface_leaks`, wired into Gate
+    4) — rejects a hidden suite when a lower-tier test requires a keyword argument that only a
+    higher tier declares, ignoring keywords that already exist in the starter source. Found because
+    the LLM judge passed GK-0019's tier-1 test calling `naturaltime(..., strip=True)` while only
+    tier 2 named `strip`; the deterministic check now rejects it (the bundle was re-audited and moved
+    to `rejected`). Tests: `tests/test_alignment.py`.
+25. **Bundle export** (`gatekeeper export --task GK-XXXX --format json|jsonl`, `core/export.py`) —
+    certified bundles only, written to `datasets/exports/`. Tests: `tests/test_export.py`.
+26. **Repository hygiene** — `LICENSE` (MIT), `CONTRIBUTING.md` and `CHANGELOG.md`.
 
 When changing any of the above, update this section and the corresponding tests.

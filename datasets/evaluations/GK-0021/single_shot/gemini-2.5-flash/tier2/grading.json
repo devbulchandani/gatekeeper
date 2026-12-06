@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "exit_code": 0,
+  "totals": {
+    "passed": 3,
+    "collected": 8
+  },
+  "failed_tests": [],
+  "patch_applied": true
+}

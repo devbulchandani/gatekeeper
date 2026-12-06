@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0019",
+  "seed": 201,
+  "title": "Add a strip argument to naturaltime to omit tense suffixes",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add an option to naturaltime to return the time delta representation without the past or future tense suffix.",
+    "tier2": "Extend the `naturaltime` function in `src/humanize/time.py` to accept a boolean keyword argument `strip` (defaulting to `False`). When `strip` is `True`, the function should return only the underlying natural delta string without appending 'ago' or 'from now' (or returning 'now' for zero/moment differences), matching the behavior of `naturaldelta`.",
+    "tier3": "Modify the public function `naturaltime` in `src/humanize/time.py` to add `strip: bool = False` to its signature after `future: bool = False`. When `strip=True`, `naturaltime` must compute the underlying natural delta string via `naturaldelta(delta, months, minimum_unit)` (or return `_('a moment')` if the delta evaluates to a moment, rather than translating to `'now'`), omitting any tense suffix ('ago', 'from now', or 'now'). When `strip=False`, existing behavior must be strictly preserved. If `value` is invalid or results in `None` from `_date_and_delta`, return `str(value)` as before."
+  },
+  "target_files": [
+    "src/humanize/time.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T08:31:45+00:00"
+}

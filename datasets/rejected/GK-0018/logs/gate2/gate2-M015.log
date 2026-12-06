@@ -1,0 +1,68 @@
+$ docker run --rm --name gk-defa587f092e --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0018-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-petrfiu_:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.805s
+--- stdout ---
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+________________________ test_ordinal_default_behaviour ________________________
+
+    @pytest.mark.tier1
+    def test_ordinal_default_behaviour():
+>       assert humanize.ordinal(1) == "1st"
+E       AssertionError: assert None == '1st'
+E        +  where None = <function ordinal at 0xffff8481e340>(1)
+E        +    where <function ordinal at 0xffff8481e340> = humanize.ordinal
+
+tests/test_gatekeeper.py:7: AssertionError
+_______________________ test_ordinal_custom_suffix_sets ________________________
+
+    @pytest.mark.tier2
+    def test_ordinal_custom_suffix_sets():
+        custom_suffixes = (
+            ("0 (custom)", "-th"),
+            ("1 (custom)", "-st"),
+            ("2 (custom)", "-nd"),
+            ("3 (custom)", "-rd"),
+            ("4 (custom)", "-th"),
+            ("5 (custom)", "-th"),
+            ("6 (custom)", "-th"),
+            ("7 (custom)", "-th"),
+            ("8 (custom)", "-th"),
+            ("9 (custom)", "-th"),
+        )
+>       assert humanize.ordinal(1, gender=custom_suffixes) == "1-st"
+E       AssertionError: assert None == '1-st'
+E        +  where None = <function ordinal at 0xffff8481e340>(1, gender=(('0 (custom)', '-th'), ('1 (custom)', '-st'), ('2 (custom)', '-nd'), ('3 (custom)', '-rd'), ('4 (custom)', '-th'), ('5 (custom)', '-th'), ...))
+E        +    where <function ordinal at 0xffff8481e340> = humanize.ordinal
+
+tests/test_gatekeeper.py:31: AssertionError
+____________ test_ordinal_custom_suffixes_edge_cases_and_exceptions ____________
+
+    @pytest.mark.tier3
+    def test_ordinal_custom_suffixes_edge_cases_and_exceptions():
+        custom_suffixes = (
+            ("0 (custom)", "th"),
+            ("1 (custom)", "st"),
+            ("2 (custom)", "nd"),
+            ("3 (custom)", "rd"),
+            ("4 (custom)", "th"),
+            ("5 (custom)", "th"),
+            ("6 (custom)", "th"),
+            ("7 (custom)", "-th"),
+            ("9 (custom)", "th"),
+            ("8 (custom)", "th"),
+        )
+        # Numbers ending in 11, 12, 13 map to index 0
+>       assert humanize.ordinal(11, gender=custom_suffixes) == "11th"
+E       AssertionError: assert None == '11th'
+E        +  where None = <function ordinal at 0xffff8481e340>(11, gender=(('0 (custom)', 'th'), ('1 (custom)', 'st'), ('2 (custom)', 'nd'), ('3 (custom)', 'rd'), ('4 (custom)', 'th'), ('5 (custom)', 'th'), ...))
+E        +    where <function ordinal at 0xffff8481e340> = humanize.ordinal
+
+tests/test_gatekeeper.py:52: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_ordinal_default_behaviour - AssertionEr...
+FAILED tests/test_gatekeeper.py::test_ordinal_custom_suffix_sets - AssertionE...
+FAILED tests/test_gatekeeper.py::test_ordinal_custom_suffixes_edge_cases_and_exceptions
+3 failed in 0.03s
+
+--- stderr ---
+

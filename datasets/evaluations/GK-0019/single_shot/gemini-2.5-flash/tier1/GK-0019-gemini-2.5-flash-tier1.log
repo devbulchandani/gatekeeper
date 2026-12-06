@@ -1,0 +1,21 @@
+$ docker run --rm --name gk-6fa55ef82963 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/eval-GK-0019-gemini-2.5-flash-tier1:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-cclkbd7h:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header -m tier1 tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.115s
+--- stdout ---
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________________ test_naturaltime_strip_basic _________________________
+
+    @pytest.mark.tier1
+    def test_naturaltime_strip_basic() -> None:
+        delta = dt.timedelta(hours=2)
+>       res = humanize.naturaltime(delta, strip=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaltime() got an unexpected keyword argument 'strip'
+
+tests/test_gatekeeper.py:8: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturaltime_strip_basic - TypeError: na...
+1 failed, 4 deselected in 0.03s
+
+--- stderr ---
+

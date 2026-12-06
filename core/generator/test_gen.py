@@ -80,10 +80,18 @@ specification requires it. A more precise tier must not make a lower-tier test f
 === HARD REQUIREMENTS ===
 - The module is `tests/test_gatekeeper.py`. Use `import pytest` and import the repository
   package through its public API only.
-- Write EXACTLY ONE test per acceptance criterion listed above, and do not test behaviour
-  that is not in that list. Each criterion gets its own test function with a descriptive
+- Write ONE test per acceptance criterion listed above, and do not test behaviour that is
+  not in that list. Each criterion gets its own test function with a descriptive
   `test_...` name. At least one test must be marked tier1, at least one tier2 and at least
   one tier3; mark each test with the LOWEST tier whose text states that criterion.
+- When a criterion or the strict specification enumerates a concrete set of observable
+  values (suffixes, unit symbols, modes, option names, accepted inputs), that test must
+  cover EVERY enumerated value — use @pytest.mark.parametrize so one test covers all of
+  them. Asserting one example out of a documented set leaves the rest of the stated
+  behaviour untested, which is an incomplete suite, not a conservative one.
+- Everything the strict specification states explicitly must be asserted by at least one
+  tier3 test: the default value, the non-default behaviour, each boundary, and each
+  enumerated value. A stated requirement with no test is an untested requirement.
 - Tests must be deterministic and fast (< 2 seconds total).
 - If the change adds an optional argument or a new default, include a test that calls the API
   exactly as it was called before the change (no new argument) on non-trivial input, so the

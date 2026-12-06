@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0027",
+  "seed": 336,
+  "title": "Add a padding width option to naturalsize",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add a padding or width formatting option to naturalsize to control minimum string width or alignment.",
+    "tier2": "Extend the `naturalsize` function in `src/humanize/filesize.py` to support an optional `width` parameter. When provided, the formatted numeric and suffix portion (or the entire resulting size string) can be padded or formatted accordingly to ensure consistent column alignment.",
+    "tier3": "Modify the `naturalsize` function signature in `src/humanize/filesize.py` to accept an optional keyword-only argument `width: int | None = None`. If `width` is specified as an integer, the final returned filesize string should be left- or right-padded with spaces to reach at least `width` characters. Specifically, right-align the string within the specified width (or pad on the left side) so that values align nicely when displayed in tables. If `width` is `None` or smaller than the natural string length, return the string unpadded."
+  },
+  "target_files": [
+    "src/humanize/filesize.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T08:47:12+00:00"
+}

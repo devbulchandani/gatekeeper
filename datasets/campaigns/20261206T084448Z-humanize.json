@@ -1,0 +1,161 @@
+{
+  "campaign_id": "20261206T084448Z-humanize",
+  "repository": "https://github.com/python-humanize/humanize",
+  "started_at": "2026-12-06T08:44:48+00:00",
+  "finished_at": "2026-12-06T08:48:49+00:00",
+  "attempts_requested": 8,
+  "target_accepted": 2,
+  "accepted": 1,
+  "rejected": 7,
+  "errors": 0,
+  "attempts": [
+    {
+      "index": 1,
+      "seed": 301,
+      "task_id": "GK-0022",
+      "decision": "rejected",
+      "gates": {
+        "gate1_reference": "passed",
+        "gate2_mutation": "failed",
+        "gate3_saboteur": "passed",
+        "gate4_alignment": "passed"
+      },
+      "rejection_reasons": [
+        "gate2_mutation failed: mutation score 50.0% is below the required 85.0% (3/6 valid mutants killed)"
+      ],
+      "duration_s": 33.0,
+      "error": "",
+      "title": "Add a padding width option to ordinal"
+    },
+    {
+      "index": 2,
+      "seed": 308,
+      "task_id": "GK-0023",
+      "decision": "accepted",
+      "gates": {
+        "gate1_reference": "passed",
+        "gate2_mutation": "passed",
+        "gate3_saboteur": "passed",
+        "gate4_alignment": "passed"
+      },
+      "rejection_reasons": [],
+      "duration_s": 37.3,
+      "error": "",
+      "title": "Add a custom separator argument to natural_list"
+    },
+    {
+      "index": 3,
+      "seed": 315,
+      "task_id": "GK-0024",
+      "decision": "rejected",
+      "gates": {
+        "gate1_reference": "failed",
+        "gate2_mutation": "inconclusive",
+        "gate3_saboteur": "passed",
+        "gate4_alignment": "failed"
+      },
+      "rejection_reasons": [
+        "gate1_reference failed: reference solution does not pass the hidden tests: 5 passed, 1 failed, 0 errors, 0 skipped (exit 1); reference patch regresses existing tests: src/humanize/time.py::humanize.time.precisedelta, tests/test_i18n.py::test_i18n, tests/test_time.py::test_precisedelta_one_unit_enough[val0-microseconds-1 microsecond], tests/test_time.py::test_precisedelta_one_unit_enough[val1-microseconds-2 microseconds], tests/test_time.py::test_precisedelta_one_unit_enough[val2-microseconds-1 millisecond]",
+        "gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified",
+        "gate4_alignment failed: tier interface leak: tier1 test test_omit_zero_basic calls with keyword 'omit_zero', which only a higher tier documents (test_omit_zero_basic:9)"
+      ],
+      "duration_s": 23.8,
+      "error": "",
+      "title": "Add an omit_zero optional argument to precisedelta"
+    },
+    {
+      "index": 4,
+      "seed": 322,
+      "task_id": "GK-0025",
+      "decision": "rejected",
+      "gates": {
+        "gate1_reference": "failed",
+        "gate2_mutation": "inconclusive",
+        "gate3_saboteur": "passed",
+        "gate4_alignment": "passed"
+      },
+      "rejection_reasons": [
+        "gate1_reference failed: reference solution does not pass the hidden tests: 4 passed, 1 failed, 0 errors, 0 skipped (exit 1)",
+        "gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified"
+      ],
+      "duration_s": 25.2,
+      "error": "",
+      "title": "Add an omit_zero optional argument to naturaldelta"
+    },
+    {
+      "index": 5,
+      "seed": 329,
+      "task_id": "GK-0026",
+      "decision": "rejected",
+      "gates": {
+        "gate1_reference": "failed",
+        "gate2_mutation": "inconclusive",
+        "gate3_saboteur": "passed",
+        "gate4_alignment": "passed"
+      },
+      "rejection_reasons": [
+        "gate1_reference failed: reference solution does not pass the hidden tests: 13 passed, 1 failed, 0 errors, 0 skipped (exit 1)",
+        "gate2_mutation inconclusive: not run: gate1 did not pass, mutants cannot be classified"
+      ],
+      "duration_s": 21.6,
+      "error": "",
+      "title": "Add a capitalize optional argument to ordinal function"
+    },
+    {
+      "index": 6,
+      "seed": 336,
+      "task_id": "GK-0027",
+      "decision": "rejected",
+      "gates": {
+        "gate1_reference": "passed",
+        "gate2_mutation": "failed",
+        "gate3_saboteur": "passed",
+        "gate4_alignment": "passed"
+      },
+      "rejection_reasons": [
+        "gate2_mutation failed: mutation score 75.0% is below the required 85.0% (9/12 valid mutants killed)"
+      ],
+      "duration_s": 33.4,
+      "error": "",
+      "title": "Add a padding width option to naturalsize"
+    },
+    {
+      "index": 7,
+      "seed": 343,
+      "task_id": "GK-0028",
+      "decision": "rejected",
+      "gates": {
+        "gate1_reference": "passed",
+        "gate2_mutation": "failed",
+        "gate3_saboteur": "passed",
+        "gate4_alignment": "passed"
+      },
+      "rejection_reasons": [
+        "gate2_mutation failed: mutation score 66.7% is below the required 85.0% (8/12 valid mutants killed)"
+      ],
+      "duration_s": 39.6,
+      "error": "",
+      "title": "Add an uppercase option to naturalsize"
+    },
+    {
+      "index": 8,
+      "seed": 350,
+      "task_id": "GK-0029",
+      "decision": "rejected",
+      "gates": {
+        "gate1_reference": "passed",
+        "gate2_mutation": "failed",
+        "gate3_saboteur": "passed",
+        "gate4_alignment": "passed"
+      },
+      "rejection_reasons": [
+        "gate2_mutation failed: mutation score 25.0% is below the required 85.0% (1/4 valid mutants killed)"
+      ],
+      "duration_s": 26.7,
+      "error": "",
+      "title": "Add a capitalize parameter to naturalday"
+    }
+  ],
+  "stopped_reason": "attempt budget exhausted",
+  "pipeline_version": "0.1.0"
+}

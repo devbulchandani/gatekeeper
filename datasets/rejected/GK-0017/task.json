@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0017",
+  "seed": 122,
+  "title": "Add an abbreviated suffix option to naturalsize",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add an option to naturalsize to use shorter or abbreviated single-character file size suffixes instead of the standard unit strings.",
+    "tier2": "Enhance the `naturalsize` function in `src/humanize/filesize.py` by adding an optional keyword argument `abbreviated: bool = False`. When `abbreviated` is set to `True`, file sizes should use shortened single-letter symbols (e.g., 'K', 'M', 'G', 'T') instead of multi-character suffixes like 'kB', 'MB', 'KiB', or 'MiB', while respecting the binary/decimal base rules.",
+    "tier3": "Add the keyword argument `abbreviated: bool = False` to the public function `naturalsize(value: float | str, binary: bool = False, gnu: bool = False, format: str = '%.1f', abbreviated: bool = False) -> str` in `src/humanize/filesize.py`. When `abbreviated=True` and `binary=False`, use decimal abbreviation suffixes ('B', 'K', 'M', 'G', 'T', 'P', 'E', 'Z', 'Y', 'R', 'Q'). When `abbreviated=True` and `binary=True`, use binary abbreviation suffixes ('B', 'Ki', 'Mi', 'Gi', 'Ti', 'Pi', 'Ei', 'Zi', 'Yi', 'Ri', 'Qi') or similar standard short forms, or ensure single letter uppercase symbols apply across decimal/binary modes appropriately (e.g. mapping decimal suffixes like kB/MB to K/M when abbreviated, while keeping spacing rules consistent with the gnu/binary parameters). Specifically, if `abbreviated=True`, derive the symbol set such that suffixes become single uppercase letters for decimal/binary (e.g., 'K', 'M', 'G' for decimal or binary if gnu is not requested, or adapting the suffix tuple to single-character forms). Ensure calling `naturalsize` without `abbreviated` retains exact backwards compatibility."
+  },
+  "target_files": [
+    "src/humanize/filesize.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T08:28:48+00:00"
+}

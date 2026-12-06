@@ -8,6 +8,10 @@ artifacts it produced in `datasets/`. Nothing in this file is simulated.
 pnpm 9.12.1. Generation models: `gemini-2.5-flash` for task/tests and Gate 4 judge; the reference
 model is configurable (`LLM_REF_MODEL`).
 
+**Snapshot (2026-12-06, second pass)**: 3 certified bundles (`GK-0009`, `GK-0021`, `GK-0023`),
+26 rejected, 160 unit + 2 Docker tests, job-based orchestration in the dashboard, `gatekeeper
+export`, and a verified `docker compose` path. See the sections after "Milestone 4" for this pass.
+
 ---
 
 ## Milestone 0 — repository initialisation
@@ -321,10 +325,17 @@ labels itself **SINGLE TASK** rather than implying a model-wide trend.
 
 ### Throughput (honest aggregate)
 
-16 tasks were generated with real execution: **1 certified, 15 rejected**, plus 3 campaign attempts
-that ended in operational errors. That is the auditor working as designed — and it is the number a
-campaign exists to report. The measured acceptance rate on this model/provider combination is low
-(~1 in 16), which is itself a finding: task generation, not auditing, is the bottleneck.
+On the first pass 16 tasks were generated: **1 certified, 15 rejected**, plus 3 campaign attempts
+that ended in operational errors. A second pass added 17 campaign attempts (3 seeds ranges above):
+**3 certified, 10 rejected, 4 operational errors**, and one task that had been certified
+(`GK-0019`) was re-audited and rejected under the new tier-interface check. The stored total is
+**29 bundles: 3 certified, 26 rejected**, with every rejection keeping its evidence.
+
+The acceptance rate moved from **0/6** (first campaign of this pass, before the generator fixes) to
+**3/11** of attempts that actually reached a decision — a real improvement, but still a low yield
+driven by generation quality: Gate 1 failures (reference does not satisfy the hidden suite) and
+Gate 2 scores of 25–75 % dominate the rejections. Task generation, not auditing, remains the
+bottleneck.
 
 ---
 
@@ -490,6 +501,239 @@ campaign view shows errors rather than hiding them.
 
 
 ---
+
+## In-dashboard orchestration (jobs)
+
+The three pipeline POSTs used to hold the HTTP request for the whole run. They now submit a job to
+`core/jobs.py` — one worker thread, bounded retention, owner-scoped ids — and answer `202`; the
+dashboard polls `GET /api/jobs/{job_id}` for status, stage, elapsed time, the log tail and the real
+error. `?sync=true` keeps the blocking form for tests and scripts.
+
+```console
+$ curl -s -o /dev/null -w '%{http_code}\n' -X POST -H "Authorization: Bearer $OPERATOR" \
+       http://127.0.0.1:8000/api/tasks/GK-9999/audit
+202
+$ curl -s -X POST -H "Authorization: Bearer $OPERATOR" http://127.0.0.1:8000/api/tasks/GK-9999/audit
+{"job_id":"e4dde0f6d29141419d606be1024f6a20","kind":"audit","status":"queued"}
+$ curl -s -H "Authorization: Bearer $OPERATOR" http://127.0.0.1:8000/api/jobs/e4dde0f6d29141419d606be1024f6a20
+{
+  "job_id": "e4dde0f6d29141419d606be1024f6a20",
+  "kind": "audit", "owner": "demo", "status": "failed", "stage": "failed",
+  "started_at": "2026-12-06T08:56:35+00:00", "finished_at": "2026-12-06T08:56:35+00:00",
+  "elapsed_s": 0.0, "result": null,
+  "error": "AuditError: task GK-9999 not found in datasets/",
+  "log_tail": "job e4dde0f6… started (audit)\nrunning the four gates for GK-9999\njob failed: AuditError: task GK-9999 not found in datasets/\nTraceback (most recent call last): …"
+}
+```
+
+The whole loop was then driven **from the browser with no CLI** (headless Chrome over CDP, against
+the dashboard on `127.0.0.1:8000`):
+
+1. create account `browser@gk.local` (owner `browser`, empty namespace);
+2. **New task** — `https://github.com/python-humanize/humanize`, seed `401` → the job panel showed
+   `RUNNING / generating`, then `SUCCEEDED`, and the task list refreshed to `GK-0001 STAGING`
+   without a manual reload;
+3. **Audit** on the staged row → `Four-gate audit RUNNING`, then the row became `ACCEPTED`
+   (14.7 s, mutation 100 %, all four gates passed in Docker);
+4. **Evaluate** → protocol `single_shot`, model `gemini-2.5-flash` → `Model evaluation SUCCEEDED`
+   in 40.7 s, and `datasets/users/browser/evaluations/GK-0001.json` contains
+   `tier1/tier2/tier3 = 100.0`.
+
+Screenshot: `docs/assets/factory-orchestration.png` (the Evaluate panel shows the finished job).
+
+Jobs are ephemeral run state: a process restart loses the registry, never the artifacts. The
+registry is bounded (100 retained jobs, oldest finished evicted), refuses new work when every
+retained job is still active, and hides another owner's job id behind a 404. Unit tests:
+`tests/test_jobs.py` (9 tests: success, failure + traceback, owner scoping, single worker and
+ordering, bounding/eviction, refusal when full, log tail). API tests: 7 cases in `tests/test_api.py`
+(202 + poll, failed job exposes the real error, `?sync=true`, audit/evaluate submission, foreign job
+404, owner-scoped status).
+
+## Specificity campaign — three certified tasks
+
+Three campaigns were run on `python-humanize/humanize` (the repository that produced GK-0009):
+
+| Campaign | Seeds | Attempts | Accepted | Rejected | Errors |
+|---|---|---|---|---|---|
+| `20261206T082824Z-humanize` | 101–136 | 6 | 0 | 2 (`GK-0017`, `GK-0018`) | 4 |
+| `20261206T083141Z-humanize` | 201–215 | 3 (target 2 reached) | **2** (`GK-0019`, `GK-0021`) | 1 (`GK-0020`) | 0 |
+| `20261206T084448Z-humanize` | 301–350 | 8 | **1** (`GK-0023`) | 7 (`GK-0022`, `GK-0024`–`GK-0029`) | 0 |
+
+The four errors in the first campaign all shared one cause: `NameError: name 're' is not defined`
+in `core/generator/base.py`. The structured-generation retry path used `re.findall` without importing
+`re`, so any validation retry killed the attempt instead of re-prompting the model.
+`tests/test_generator_base.py` pins the fix.
+
+That single fix, plus two prompt defects, changed the yield from **0/6** to **2/3** on the same
+repository:
+
+* `task_gen` now forbids ambiguous strict specifications ("or similar", "or equivalent forms") —
+  GK-0017's tier 3 offered alternative suffix tables, so no test could pin the behaviour;
+* `test_gen` must now cover **every** value a specification enumerates (parametrised) and assert
+  every explicit tier-3 requirement; a single example out of a documented set left most mutants
+  alive (GK-0017: 25 %, GK-0018: 50 %).
+
+Campaign 3 was run after the tier-interface check below was added; its one clean certification
+(`GK-0023`, 11/11 mutants) and seven rejections are recorded in
+`datasets/campaigns/20261206T084448Z-humanize.json`.
+
+### The certified portfolio
+
+| Task | Title | Mutation | single_shot (2 models) |
+|---|---|---|---|
+| `GK-0009` | Add a custom conjunction option to natural_list | 100 % (11/11) | 100 / 100 / 100 |
+| `GK-0021` | Add a custom separator argument to natural_list | 100 % (12/12) | 100 / 100 / 100 |
+| `GK-0023` | Add a custom separator argument to natural_list | 100 % (11/11) | 100 / 100 / 100 |
+
+```console
+$ python cli.py evaluate --task GK-0023 --models gemini-2.5-flash,gemini-3.1-flash-lite-preview
+=== Evaluation GK-0023 ===
+gemini-2.5-flash
+   tier1: 100.0%
+   tier2: 100.0%
+   tier3: 100.0%
+gemini-3.1-flash-lite-preview
+   tier1: 100.0%
+   tier2: 100.0%
+   tier3: 100.0%
+report: datasets/evaluations/GK-0023.json
+```
+
+```console
+$ curl -s -H "Authorization: Bearer $OPERATOR" \
+       "http://127.0.0.1:8000/api/evaluations/aggregate?protocol=single_shot"
+{"protocol":"single_shot","task_count":3,"task_ids":["GK-0009","GK-0021","GK-0023"],
+ "models":[{"model":"gemini-2.5-flash",
+            "tiers":{"tier1":{"mean_pass_rate":100.0,"run_tasks":3},
+                     "tier2":{"mean_pass_rate":100.0,"run_tasks":3},
+                     "tier3":{"mean_pass_rate":100.0,"run_tasks":3}},
+            "delta_tier1_tier3":0.0, "tasks":[…]},
+           {"model":"gemini-3.1-flash-lite-preview", … "delta_tier1_tier3":0.0, …}],
+ "notes":["only certified (accepted) tasks contribute; rejected evaluations stay stored as evidence",
+          "aggregated 3 certified task(s); …"]}
+```
+
+**Interpretation — flat, and why.** On this portfolio both models score 100 % at every tier
+(delta `+0.0`), so the curve does not separate them and shows no specificity sensitivity. The
+reason is visible in the tasks themselves: all three are strictly additive optional arguments in
+one small utility module (`src/humanize/lists.py`), which both models implement correctly even from
+the vague tier. This is a finding about **task difficulty**, not a claim that requirement clarity
+never matters. Two of the three tasks also describe the same behaviour (a custom separator,
+`GK-0021`/`GK-0023`), so the portfolio's effective behavioural diversity is two, not three — the
+title-avoidance hint passed to the generator is advisory and the model repeated the idea.
+
+A non-flat point did appear during this work, and it did not survive scrutiny:
+`GK-0019` (naturaltime `strip`) scored `0/0/0` on `gemini-2.5-flash` and `0/100/100` on
+`gemini-3.1-flash-lite-preview`. The tier-1 failure was not a model-capability signal: its **tier-1
+test called `naturaltime(delta, strip=True)`** while only tier 2/3 name `strip`, so no correct
+implementation of tier 1 could pass it. The LLM alignment judge had passed it. The deterministic
+tier-interface check added below rejected the bundle and its evaluation is excluded from the
+portfolio (see the aggregate above: `GK-0019` is absent).
+
+## Deterministic tier-interface check (Gate 4)
+
+`core/alignment.py:detect_tier_interface_leaks` rejects a hidden suite when a lower-tier test passes
+a keyword argument that only a higher tier declares. It only considers keywords a higher tier
+*declares* (`strip: bool`, "keyword argument X"), requires the declaration to belong to the function
+the test calls, and exempts keywords already present in the starter source (reusing an existing
+public parameter is not an unstated requirement). Wired into `run_gate4` before the judge.
+
+Re-auditing the certified GK-0019 with the check in place:
+
+```console
+$ python cli.py audit --task GK-0019 --reaudit
+=== Audit GK-0019: REJECTED ===
+gate1_reference    : passed
+gate2_mutation     : passed
+gate3_saboteur     : passed
+gate4_alignment    : failed
+
+rejection reasons:
+ - gate4_alignment failed: tier interface leak: tier1 test test_naturaltime_strip_basic calls with
+   keyword 'strip', which only a higher tier documents (test_naturaltime_strip_basic:8)
+```
+
+The check also fired on a freshly generated task in campaign 3, without any re-audit:
+`GK-0024` was rejected with `tier1 test test_omit_zero_basic calls with keyword 'omit_zero', which
+only a higher tier documents`. The bundle moved to `datasets/rejected/GK-0019/` and its evaluation
+report stays in `datasets/evaluations/GK-0019.json` as evidence.
+
+The portfolio aggregator now also ignores non-certified bundles (`core/evaluator/aggregate.py`),
+with a regression test in `tests/test_aggregate.py`; before that fix the rejected GK-0019 silently
+pulled both models' means down to 75 %.
+
+## Bundle export
+
+```console
+$ python cli.py export --task GK-0009 --format json
+=== Export GK-0009 (json) ===
+title    : Add a custom conjunction option to natural_list
+path     : /Users/devbulchandani/gatekeeper/datasets/exports/GK-0009.json
+gates    : gate1=passed gate2=passed gate3=passed gate4=passed
+
+$ python cli.py export --task GK-0009 --format jsonl
+=== Export GK-0009 (jsonl) ===
+path     : /Users/devbulchandani/gatekeeper/datasets/exports/GK-0009.jsonl
+gates    : gate1=passed gate2=passed gate3=passed gate4=passed
+
+$ head -c 160 datasets/exports/GK-0009.jsonl
+{"schema_version": 1, "pipeline_version": "0.1.0", "exported_at": "2026-12-06T08:39:52+00:00", "task_id": "GK-0009", "title": "Add a custom conjunction option to natural_list", …
+```
+
+The record contains the task specification, the three prompt tiers, the hidden test module, the
+reference patch, the audit summary (per-gate status, mutation counts, alignment summary) and the
+generation metadata. Uncertified bundles are refused (`ExportError`), covered by
+`tests/test_export.py` (5 tests: projection, json + jsonl, staging refused, accepted-without-audit
+refused, unknown task / bad format).
+
+## Self-hosted Docker path (was unverified)
+
+```console
+$ DOCKER_BUILDKIT=0 docker compose build
+… Successfully tagged gatekeeper-gatekeeper:latest
+$ docker compose up -d
+ Container gatekeeper-gatekeeper-1 Started
+$ curl -s http://127.0.0.1:8000/api/health
+{"status":"ok","service":"gatekeeper"}
+$ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/
+200
+$ docker compose exec -T gatekeeper gatekeeper --help | head -3
+usage: gatekeeper [-h]
+                  {ingest,generate,audit,evaluate,campaign,export,account,dashboard,inspect}
+$ docker compose exec -T gatekeeper docker --version
+Docker version 29.10.1, build c48360f
+$ docker compose exec -T gatekeeper docker info --format '{{.ServerVersion}}'
+29.2.1
+$ docker compose exec -T -e DOCKER_BUILDKIT=0 gatekeeper \
+      docker build -f /app/sandbox/Dockerfile.base -t gatekeeper-base-compose-check /app/sandbox
+Successfully built 5dad0e794e15
+Successfully tagged gatekeeper-base-compose-check:latest
+```
+
+Two defects were found and fixed by actually running it:
+
+1. `pnpm install --frozen-lockfile` failed inside the image: corepack fetched pnpm 10, which refuses
+   esbuild's install script. `frontend/package.json` now pins `"packageManager": "pnpm@9.12.1"`
+   (matching local and CI).
+2. Debian's `docker.io` package in this base image ships the daemon but **not** `/usr/bin/docker`
+   (`dpkg -L docker.io` shows only `dockerd`, `docker-proxy`, `docker-init`), so the container could
+   not drive the mounted socket. The Dockerfile copies the static CLI from `docker:cli` into the
+   image; the socket check and the in-container base-image build above are the proof.
+
+The compose stack was taken down afterwards and the local dashboard on `127.0.0.1:8000` restarted.
+
+## Test suite (this session)
+
+```console
+$ python -m pytest tests -m "not docker"
+160 passed, 2 deselected in 4.40s
+$ python -m pytest tests -m docker
+2 passed, 160 deselected in 3.87s
+```
+
+New coverage: `tests/test_jobs.py` (9), `tests/test_export.py` (5), `tests/test_generator_base.py`
+(3), tier-leak cases in `tests/test_alignment.py` (4), job + owner-status cases in
+`tests/test_api.py` (7), certified-only aggregation in `tests/test_aggregate.py` (1).
 
 ## Known limitations
 

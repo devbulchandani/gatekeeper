@@ -1,0 +1,11 @@
+audit GK-0019 started 2026-12-06T08:44:25+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 passed
+running gate2 (diff-scoped mutation testing)
+gate2 passed (score=100.0% 6/6)
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+running gate4 (prompt/test alignment)
+gate4 failed
+decision: rejected (15.0s)
+ - gate4_alignment failed: tier interface leak: tier1 test test_naturaltime_strip_basic calls with keyword 'strip', which only a higher tier documents (test_naturaltime_strip_basic:8)

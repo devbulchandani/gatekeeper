@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "pipeline_version": "0.1.0",
+  "exported_at": "2026-12-06T08:39:52+00:00",
+  "task_id": "GK-0009",
+  "title": "Add a custom conjunction option to natural_list",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "target_files": [
+    "src/humanize/lists.py",
+    "src/humanize/__init__.py"
+  ],
+  "prompts": {
+    "tier1": "Allow users to specify a custom conjunction word instead of 'and' when formatting a natural list.",
+    "tier2": "Add an optional keyword argument `conjunction` to `natural_list` so that callers can replace the default 'and' connector with another string (such as 'or'). When not provided or set to 'and', the function must retain its original behavior.",
+    "tier3": "Modify the public function `natural_list(items: Iterable[Any], conjunction: str = \"and\") -> str` in `src/humanize/lists.py` (and re-export/import appropriately if needed, though `__init__.py` imports functions rather than defining them, ensure public exposure remains correct). If `items` has 1 item, return the item as a string. If 2 items, join them using `f\"{item_list[0]} {conjunction} {item_list[1]}\"`. If 3 or more items, join all items except the last with commas, and join the last item using `f\"{conjunction} {item_list[-1]}\"`. If `conjunction` is not provided, it must default to `'and'` exactly preserving previous output."
+  },
+  "tests": "import pytest\nimport humanize\n\n@pytest.mark.tier1\ndef test_natural_list_default_conjunction_preservation():\n    assert humanize.natural_list(['a', 'b', 'c']) == 'a, b and c'\n\n@pytest.mark.tier2\ndef test_natural_list_custom_conjunction():\n    assert humanize.natural_list(['a', 'b', 'c'], conjunction='or') == 'a, b or c'\n\n@pytest.mark.tier3\ndef test_natural_list_two_items_custom_conjunction():\n    assert humanize.natural_list(['a', 'b'], conjunction='or') == 'a or b'\n\n@pytest.mark.tier3\ndef test_natural_list_single_item_custom_conjunction():\n    assert humanize.natural_list(['a'], conjunction='or') == 'a'\n\n@pytest.mark.tier3\ndef test_natural_list_empty_iterable_custom_conjunction():\n    assert humanize.natural_list([], conjunction='or') == ''\n",
+  "patch": "diff --git a/src/humanize/lists.py b/src/humanize/lists.py\nindex 36e8ab7..260d3f8 100644\n--- a/src/humanize/lists.py\n+++ b/src/humanize/lists.py\n@@ -10,10 +10,10 @@ if TYPE_CHECKING:\n __all__ = [\"natural_list\"]\n \n \n-def natural_list(items: Iterable[Any]) -> str:\n+def natural_list(items: Iterable[Any], conjunction: str = \"and\") -> str:\n     \"\"\"Natural list.\n \n-    Convert an iterable of items into a human-readable string with commas and 'and'.\n+    Convert an iterable of items into a human-readable string with commas and conjunction.\n \n     Examples:\n         >>> natural_list([\"one\", \"two\", \"three\"])\n@@ -22,12 +22,15 @@ def natural_list(items: Iterable[Any]) -> str:\n         'one and two'\n         >>> natural_list([\"one\"])\n         'one'\n+        >>> natural_list([\"one\", \"two\", \"three\"], conjunction=\"or\")\n+        'one, two or three'\n \n     Args:\n         items (Iterable): An iterable of items.\n+        conjunction (str): Conjunction to use (default: \"and\").\n \n     Returns:\n-        str: A string with commas and 'and' in the right places.\n+        str: A string with commas and conjunction in the right places.\n     \"\"\"\n     item_list = [str(item) for item in items]\n     if not item_list:\n@@ -35,6 +38,6 @@ def natural_list(items: Iterable[Any]) -> str:\n     if len(item_list) == 1:\n         return item_list[0]\n     elif len(item_list) == 2:\n-        return f\"{item_list[0]} and {item_list[1]}\"\n+        return f\"{item_list[0]} {conjunction} {item_list[1]}\"\n     else:\n-        return \", \".join(item_list[:-1]) + f\" and {item_list[-1]}\"\n+        return \", \".join(item_list[:-1]) + f\" {conjunction} {item_list[-1]}\"\n",
+  "audit": {
+    "decision": "accepted",
+    "gates": {
+      "gate1_reference": {
+        "status": "passed",
+        "reasons": []
+      },
+      "gate2_mutation": {
+        "status": "passed",
+        "reasons": []
+      },
+      "gate3_saboteur": {
+        "status": "passed",
+        "reasons": []
+      },
+      "gate4_alignment": {
+        "status": "passed",
+        "reasons": []
+      }
+    },
+    "mutation": {
+      "score": 100.0,
+      "threshold": 85.0,
+      "valid_mutants": 11,
+      "killed_mutants": 11
+    },
+    "alignment": {
+      "summary": "The hidden test suite is fully aligned with the task specification. All tests properly correspond to their respective tier markers, verify the documented arguments and behaviors correctly, and introduce no unstated or out-of-tier requirements.",
+      "judge_model": "gemini:gemini-2.5-flash",
+      "tier_coverage": {
+        "tier1": 1,
+        "tier2": 1,
+        "tier3": 3
+      }
+    },
+    "duration_s": 31.8,
+    "created_at": "2026-12-04T13:00:44+00:00",
+    "pipeline_version": "0.1.0"
+  },
+  "metadata": {
+    "task_id": "GK-0009",
+    "repository": {
+      "url": "https://github.com/python-humanize/humanize",
+      "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+      "test_cmd": "pytest",
+      "slug": "python-humanize__humanize"
+    },
+    "seed": 51,
+    "generator_mode": "llm",
+    "pipeline_version": "0.1.0",
+    "created_at": "2026-12-04T13:00:06+00:00",
+    "generator_model": "gemini:gemini-2.5-flash",
+    "test_generator_model": "gemini:gemini-2.5-flash",
+    "reference_generator_model": "gemini:gemini-2.5-flash",
+    "judge_model": "",
+    "dependency_files": [
+      "pyproject.toml",
+      "requirements-mypy.txt",
+      "pyproject.toml[dependency-groups/optional-dependencies]"
+    ],
+    "docker_image": "gatekeeper-repo-python-humanize__humanize-8faaddc5",
+    "python_version": "3.11.16",
+    "llm_usage": {
+      "task": {
+        "model": "gemini-2.5-flash",
+        "provider": "gemini",
+        "usage": {
+          "prompt_tokens": 16770,
+          "completion_tokens": 564
+        },
+        "latency_s": 4.096,
+        "attempts": 1,
+        "cached": true
+      },
+      "reference": {
+        "model": "gemini-2.5-flash",
+        "provider": "gemini",
+        "usage": {
+          "prompt_tokens": 4863,
+          "completion_tokens": 1788
+        },
+        "attempts": 4
+      },
+      "tests": {
+        "model": "gemini-2.5-flash",
+        "provider": "gemini",
+        "usage": {
+          "prompt_tokens": 6008,
+          "completion_tokens": 295
+        },
+        "attempts": 1
+      }
+    },
+    "notes": [
+      "task generation took 24.5s",
+      "acceptance criteria: [\"Calling `natural_list(['a', 'b', 'c'])` returns `'a, b and c'`, preserving the default conjunction behavior.\", \"Calling `natural_list(['a', 'b', 'c'], conjunction='or')` returns `'a, b or c'` using the custom conjunction.\", \"Calling `natural_list(['a', 'b'], conjunction='or')` returns `'a or b'` correctly without an extra comma.\", \"Calling `natural_list(['a'], conjunction='or')` returns `'a'` unchanged since single items do not use a conjunction.\", \"Calling `natural_list([], conjunction='or')` returns `''` for empty iterables.\"]",
+      "reference notes: src/humanize/lists.py: Added conjunction parameter to natural_list with a default value of 'and'. | src/humanize/lists.py review: no change needed | src/humanize/__init__.py: Verified package init correctly exports natural_list as requested. | src/humanize/__init__.py review: no change needed",
+      "test notes: Independent pytest suite for testing the natural_list conjunction feature across tiers 1, 2, and 3."
+    ]
+  },
+  "source": {
+    "bundle": "/Users/devbulchandani/gatekeeper/datasets/accepted/GK-0009",
+    "owner": "demo"
+  }
+}

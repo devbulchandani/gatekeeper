@@ -1,0 +1,159 @@
+$ docker run --rm --name gk-d10d9353bfcd --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-g4a111r4:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.151s
+--- stdout ---
+.FFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+________ test_natural_list_custom_and_word[items0-or-one, two or three] ________
+
+items = ['one', 'two', 'three'], and_word = 'or', expected = 'one, two or three'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "items, and_word, expected",
+        [
+            (['one', 'two', 'three'], 'or', 'one, two or three'),
+            (['one', 'two'], '&', 'one & two'),
+        ],
+    )
+    def test_natural_list_custom_and_word(items, and_word, expected):
+>       assert humanize.natural_list(items, and_word=and_word) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: natural_list() got an unexpected keyword argument 'and_word'
+
+tests/test_gatekeeper.py:17: TypeError
+____________ test_natural_list_custom_and_word[items1-&-one & two] _____________
+
+items = ['one', 'two'], and_word = '&', expected = 'one & two'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "items, and_word, expected",
+        [
+            (['one', 'two', 'three'], 'or', 'one, two or three'),
+            (['one', 'two'], '&', 'one & two'),
+        ],
+    )
+    def test_natural_list_custom_and_word(items, and_word, expected):
+>       assert humanize.natural_list(items, and_word=and_word) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: natural_list() got an unexpected keyword argument 'and_word'
+
+tests/test_gatekeeper.py:17: TypeError
+_______________ test_natural_list_strict_behaviour[items0-and-] ________________
+
+items = [], and_word = 'and', expected = ''
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "items, and_word, expected",
+        [
+            ([], 'and', ''),
+            (['one'], 'and', 'one'),
+            (['one', 'two'], 'and', 'one and two'),
+            (['one', 'two', 'three'], 'and', 'one, two and three'),
+            (['one', 'two', 'three'], 'or', 'one, two or three'),
+        ],
+    )
+    def test_natural_list_strict_behaviour(items, and_word, expected):
+>       assert humanize.natural_list(items, and_word=and_word) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: natural_list() got an unexpected keyword argument 'and_word'
+
+tests/test_gatekeeper.py:31: TypeError
+______________ test_natural_list_strict_behaviour[items1-and-one] ______________
+
+items = ['one'], and_word = 'and', expected = 'one'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "items, and_word, expected",
+        [
+            ([], 'and', ''),
+            (['one'], 'and', 'one'),
+            (['one', 'two'], 'and', 'one and two'),
+            (['one', 'two', 'three'], 'and', 'one, two and three'),
+            (['one', 'two', 'three'], 'or', 'one, two or three'),
+        ],
+    )
+    def test_natural_list_strict_behaviour(items, and_word, expected):
+>       assert humanize.natural_list(items, and_word=and_word) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: natural_list() got an unexpected keyword argument 'and_word'
+
+tests/test_gatekeeper.py:31: TypeError
+__________ test_natural_list_strict_behaviour[items2-and-one and two] __________
+
+items = ['one', 'two'], and_word = 'and', expected = 'one and two'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "items, and_word, expected",
+        [
+            ([], 'and', ''),
+            (['one'], 'and', 'one'),
+            (['one', 'two'], 'and', 'one and two'),
+            (['one', 'two', 'three'], 'and', 'one, two and three'),
+            (['one', 'two', 'three'], 'or', 'one, two or three'),
+        ],
+    )
+    def test_natural_list_strict_behaviour(items, and_word, expected):
+>       assert humanize.natural_list(items, and_word=and_word) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: natural_list() got an unexpected keyword argument 'and_word'
+
+tests/test_gatekeeper.py:31: TypeError
+______ test_natural_list_strict_behaviour[items3-and-one, two and three] _______
+
+items = ['one', 'two', 'three'], and_word = 'and'
+expected = 'one, two and three'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "items, and_word, expected",
+        [
+            ([], 'and', ''),
+            (['one'], 'and', 'one'),
+            (['one', 'two'], 'and', 'one and two'),
+            (['one', 'two', 'three'], 'and', 'one, two and three'),
+            (['one', 'two', 'three'], 'or', 'one, two or three'),
+        ],
+    )
+    def test_natural_list_strict_behaviour(items, and_word, expected):
+>       assert humanize.natural_list(items, and_word=and_word) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: natural_list() got an unexpected keyword argument 'and_word'
+
+tests/test_gatekeeper.py:31: TypeError
+_______ test_natural_list_strict_behaviour[items4-or-one, two or three] ________
+
+items = ['one', 'two', 'three'], and_word = 'or', expected = 'one, two or three'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "items, and_word, expected",
+        [
+            ([], 'and', ''),
+            (['one'], 'and', 'one'),
+            (['one', 'two'], 'and', 'one and two'),
+            (['one', 'two', 'three'], 'and', 'one, two and three'),
+            (['one', 'two', 'three'], 'or', 'one, two or three'),
+        ],
+    )
+    def test_natural_list_strict_behaviour(items, and_word, expected):
+>       assert humanize.natural_list(items, and_word=and_word) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: natural_list() got an unexpected keyword argument 'and_word'
+
+tests/test_gatekeeper.py:31: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_natural_list_custom_and_word[items0-or-one, two or three]
+FAILED tests/test_gatekeeper.py::test_natural_list_custom_and_word[items1-&-one & two]
+FAILED tests/test_gatekeeper.py::test_natural_list_strict_behaviour[items0-and-]
+FAILED tests/test_gatekeeper.py::test_natural_list_strict_behaviour[items1-and-one]
+FAILED tests/test_gatekeeper.py::test_natural_list_strict_behaviour[items2-and-one and two]
+FAILED tests/test_gatekeeper.py::test_natural_list_strict_behaviour[items3-and-one, two and three]
+FAILED tests/test_gatekeeper.py::test_natural_list_strict_behaviour[items4-or-one, two or three]
+7 failed, 1 passed in 0.05s
+
+--- stderr ---
+

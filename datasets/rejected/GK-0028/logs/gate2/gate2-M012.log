@@ -1,0 +1,175 @@
+$ docker run --rm --name gk-8f99472a5ba7 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0028-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-thxycln1:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.945s
+--- stdout ---
+FFF.F..FF.F..                                                            [100%]
+=================================== FAILURES ===================================
+___________________ test_tier1_naturalsize_uppercase_option ____________________
+
+    @pytest.mark.tier1
+    def test_tier1_naturalsize_uppercase_option():
+>       assert humanize.naturalsize(3000000, uppercase=True) == '3.0 MB'
+E       AssertionError: assert 'I3I.I0I IMIBI' == '3.0 MB'
+E         
+E         - 3.0 MB
+E         + I3I.I0I IMIBI
+
+tests/test_gatekeeper.py:7: AssertionError
+__________ test_tier2_naturalsize_variations[3000000-kwargs0-3.0 MB] ___________
+
+value = 3000000, kwargs = {'uppercase': True}, expected = '3.0 MB'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, kwargs, expected",
+        [
+            (3000000, {"uppercase": True}, "3.0 MB"),
+            (3000, {"binary": True, "uppercase": True}, "2.9 KIB"),
+            (300, {"gnu": True, "uppercase": True}, "300B"),
+            (3000, {"gnu": True, "uppercase": True}, "2.9K"),
+            (3000000, {}, "3.0 MB"),
+        ],
+    )
+    def test_tier2_naturalsize_variations(value, kwargs, expected):
+>       assert humanize.naturalsize(value, **kwargs) == expected
+E       AssertionError: assert 'I3I.I0I IMIBI' == '3.0 MB'
+E         
+E         - 3.0 MB
+E         + I3I.I0I IMIBI
+
+tests/test_gatekeeper.py:22: AssertionError
+___________ test_tier2_naturalsize_variations[3000-kwargs1-2.9 KIB] ____________
+
+value = 3000, kwargs = {'binary': True, 'uppercase': True}, expected = '2.9 KIB'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, kwargs, expected",
+        [
+            (3000000, {"uppercase": True}, "3.0 MB"),
+            (3000, {"binary": True, "uppercase": True}, "2.9 KIB"),
+            (300, {"gnu": True, "uppercase": True}, "300B"),
+            (3000, {"gnu": True, "uppercase": True}, "2.9K"),
+            (3000000, {}, "3.0 MB"),
+        ],
+    )
+    def test_tier2_naturalsize_variations(value, kwargs, expected):
+>       assert humanize.naturalsize(value, **kwargs) == expected
+E       AssertionError: assert 'I2I.I9I IKIIIBI' == '2.9 KIB'
+E         
+E         - 2.9 KIB
+E         + I2I.I9I IKIIIBI
+
+tests/test_gatekeeper.py:22: AssertionError
+_____________ test_tier2_naturalsize_variations[3000-kwargs3-2.9K] _____________
+
+value = 3000, kwargs = {'gnu': True, 'uppercase': True}, expected = '2.9K'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, kwargs, expected",
+        [
+            (3000000, {"uppercase": True}, "3.0 MB"),
+            (3000, {"binary": True, "uppercase": True}, "2.9 KIB"),
+            (300, {"gnu": True, "uppercase": True}, "300B"),
+            (3000, {"gnu": True, "uppercase": True}, "2.9K"),
+            (3000000, {}, "3.0 MB"),
+        ],
+    )
+    def test_tier2_naturalsize_variations(value, kwargs, expected):
+>       assert humanize.naturalsize(value, **kwargs) == expected
+E       AssertionError: assert 'I2I.I9IKI' == '2.9K'
+E         
+E         - 2.9K
+E         + I2I.I9IKI
+
+tests/test_gatekeeper.py:22: AssertionError
+_ test_tier3_naturalsize_strict_behavior[3000000-False-False-%.1f-True-3.0 MB] _
+
+value = 3000000, binary = False, gnu = False, fmt = '%.1f', uppercase = True
+expected = '3.0 MB'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, binary, gnu, fmt, uppercase, expected",
+        [
+            (3000000, False, False, "%.1f", False, "3.0 MB"),
+            (3000000, False, False, "%.1f", True, "3.0 MB"),
+            (3000, True, False, "%.1f", True, "2.9 KIB"),
+            (300, False, True, "%.1f", True, "300B"),
+            (3000, False, True, "%.1f", True, "2.9K"),
+            (1, False, False, "%.1f", True, "1 BYTE"),
+            ("invalid", False, False, "%.1f", True, "invalid"),
+        ],
+    )
+    def test_tier3_naturalsize_strict_behavior(value, binary, gnu, fmt, uppercase, expected):
+>       assert humanize.naturalsize(value, binary=binary, gnu=gnu, format=fmt, uppercase=uppercase) == expected
+E       AssertionError: assert 'I3I.I0I IMIBI' == '3.0 MB'
+E         
+E         - 3.0 MB
+E         + I3I.I0I IMIBI
+
+tests/test_gatekeeper.py:39: AssertionError
+__ test_tier3_naturalsize_strict_behavior[3000-True-False-%.1f-True-2.9 KIB] ___
+
+value = 3000, binary = True, gnu = False, fmt = '%.1f', uppercase = True
+expected = '2.9 KIB'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, binary, gnu, fmt, uppercase, expected",
+        [
+            (3000000, False, False, "%.1f", False, "3.0 MB"),
+            (3000000, False, False, "%.1f", True, "3.0 MB"),
+            (3000, True, False, "%.1f", True, "2.9 KIB"),
+            (300, False, True, "%.1f", True, "300B"),
+            (3000, False, True, "%.1f", True, "2.9K"),
+            (1, False, False, "%.1f", True, "1 BYTE"),
+            ("invalid", False, False, "%.1f", True, "invalid"),
+        ],
+    )
+    def test_tier3_naturalsize_strict_behavior(value, binary, gnu, fmt, uppercase, expected):
+>       assert humanize.naturalsize(value, binary=binary, gnu=gnu, format=fmt, uppercase=uppercase) == expected
+E       AssertionError: assert 'I2I.I9I IKIIIBI' == '2.9 KIB'
+E         
+E         - 2.9 KIB
+E         + I2I.I9I IKIIIBI
+
+tests/test_gatekeeper.py:39: AssertionError
+____ test_tier3_naturalsize_strict_behavior[3000-False-True-%.1f-True-2.9K] ____
+
+value = 3000, binary = False, gnu = True, fmt = '%.1f', uppercase = True
+expected = '2.9K'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, binary, gnu, fmt, uppercase, expected",
+        [
+            (3000000, False, False, "%.1f", False, "3.0 MB"),
+            (3000000, False, False, "%.1f", True, "3.0 MB"),
+            (3000, True, False, "%.1f", True, "2.9 KIB"),
+            (300, False, True, "%.1f", True, "300B"),
+            (3000, False, True, "%.1f", True, "2.9K"),
+            (1, False, False, "%.1f", True, "1 BYTE"),
+            ("invalid", False, False, "%.1f", True, "invalid"),
+        ],
+    )
+    def test_tier3_naturalsize_strict_behavior(value, binary, gnu, fmt, uppercase, expected):
+>       assert humanize.naturalsize(value, binary=binary, gnu=gnu, format=fmt, uppercase=uppercase) == expected
+E       AssertionError: assert 'I2I.I9IKI' == '2.9K'
+E         
+E         - 2.9K
+E         + I2I.I9IKI
+
+tests/test_gatekeeper.py:39: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_tier1_naturalsize_uppercase_option - As...
+FAILED tests/test_gatekeeper.py::test_tier2_naturalsize_variations[3000000-kwargs0-3.0 MB]
+FAILED tests/test_gatekeeper.py::test_tier2_naturalsize_variations[3000-kwargs1-2.9 KIB]
+FAILED tests/test_gatekeeper.py::test_tier2_naturalsize_variations[3000-kwargs3-2.9K]
+FAILED tests/test_gatekeeper.py::test_tier3_naturalsize_strict_behavior[3000000-False-False-%.1f-True-3.0 MB]
+FAILED tests/test_gatekeeper.py::test_tier3_naturalsize_strict_behavior[3000-True-False-%.1f-True-2.9 KIB]
+FAILED tests/test_gatekeeper.py::test_tier3_naturalsize_strict_behavior[3000-False-True-%.1f-True-2.9K]
+7 failed, 6 passed in 0.05s
+
+--- stderr ---
+

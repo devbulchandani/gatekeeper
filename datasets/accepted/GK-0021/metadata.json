@@ -1,0 +1,61 @@
+{
+  "task_id": "GK-0021",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "seed": 215,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T08:32:57+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "requirements-mypy.txt",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-python-humanize__humanize-8faaddc5",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 16965,
+        "completion_tokens": 479
+      },
+      "latency_s": 2.891,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 2901,
+        "completion_tokens": 945
+      },
+      "attempts": 4
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 5743,
+        "completion_tokens": 377
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 13.0s",
+    "acceptance criteria: [\"Calling natural_list(['one', 'two', 'three']) returns 'one, two and three'\", \"Calling natural_list(['one', 'two', 'three'], and_word='or') returns 'one, two or three'\", \"Calling natural_list(['one', 'two'], and_word='&') returns 'one & two'\", \"Calling natural_list(['one']) returns 'one'\", \"Calling natural_list([]) returns ''\"]",
+    "reference notes: src/humanize/lists.py: Added optional and_word parameter to natural_list to support custom separators. (edit protocol) | src/humanize/lists.py review: Fixed syntax error in previous response.",
+    "test notes: Independent acceptance test suite for natural_list custom and_word feature across tier 1, tier 2, and tier 3 specifications."
+  ]
+}

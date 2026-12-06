@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0026",
+  "seed": 329,
+  "title": "Add a capitalize optional argument to ordinal function",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add an option to capitalize the ordinal suffix or return value in the ordinal function.",
+    "tier2": "Add a `capitalize` keyword argument to the `ordinal` function in `src/humanize/number.py` to optionally capitalize the resulting ordinal string or its suffix depending on locale / formatting needs. By default, it preserves current behavior.",
+    "tier3": "Modify the signature of `ordinal` in `src/humanize/number.py` to accept an optional boolean keyword argument `capitalize: bool = False`. When `capitalize=True`, the function should capitalize the resulting ordinal string (e.g., using `str.capitalize()`). When `capitalize=False`, it must return the string exactly as before, preserving the exact default behavior for all inputs including non-finite floats, invalid types, and normal integers across both genders."
+  },
+  "target_files": [
+    "src/humanize/number.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T08:46:51+00:00"
+}

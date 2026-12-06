@@ -1,0 +1,209 @@
+$ docker run --rm --name gk-c6e756361226 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-5sfbvzjn:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.001s
+--- stdout ---
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+_______________________ test_intword_tier1_basic_option ________________________
+
+    @pytest.mark.tier1
+    def test_intword_tier1_basic_option() -> None:
+        """Tier 1: Add an option to intword to format the numeric portion using thousands separators."""
+>       result = humanize.intword(1_234_567, comma=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: intword() got an unexpected keyword argument 'comma'
+
+tests/test_gatekeeper.py:13: TypeError
+_ test_intword_tier2_optional_argument_behavior[1234567-1.2 million-1.2 million] _
+
+value = 1234567, expected_default = '1.2 million'
+expected_comma = '1.2 million'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, expected_default, expected_comma",
+        [
+            (1_234_567, "1.2 million", "1.2 million"),
+            (1_234_567_890, "1.2 billion", "1.23 billion"),
+        ],
+    )
+    def test_intword_tier2_optional_argument_behavior(
+        value: int, expected_default: str, expected_comma: str
+    ) -> None:
+        """Tier 2: Enhance intword with optional argument; disabled/omitted preserves existing output."""
+        assert humanize.intword(value) == expected_default
+>       assert humanize.intword(value, comma=False) == expected_default
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: intword() got an unexpected keyword argument 'comma'
+
+tests/test_gatekeeper.py:31: TypeError
+_ test_intword_tier2_optional_argument_behavior[1234567890-1.2 billion-1.23 billion] _
+
+value = 1234567890, expected_default = '1.2 billion'
+expected_comma = '1.23 billion'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, expected_default, expected_comma",
+        [
+            (1_234_567, "1.2 million", "1.2 million"),
+            (1_234_567_890, "1.2 billion", "1.23 billion"),
+        ],
+    )
+    def test_intword_tier2_optional_argument_behavior(
+        value: int, expected_default: str, expected_comma: str
+    ) -> None:
+        """Tier 2: Enhance intword with optional argument; disabled/omitted preserves existing output."""
+        assert humanize.intword(value) == expected_default
+>       assert humanize.intword(value, comma=False) == expected_default
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: intword() got an unexpected keyword argument 'comma'
+
+tests/test_gatekeeper.py:31: TypeError
+___________ test_intword_tier3_comma_true_exact[1234567-1.2 million] ___________
+
+value = 1234567, expected = '1.2 million'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            (1_234_567, "1.2 million"),
+            (1_234_567_890, "1.23 billion"),
+        ],
+    )
+    def test_intword_tier3_comma_true_exact(value: int, expected: str) -> None:
+        """Tier 3: comma=True uses thousands separator formatting on the numeric part."""
+>       assert humanize.intword(value, comma=True) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: intword() got an unexpected keyword argument 'comma'
+
+tests/test_gatekeeper.py:45: TypeError
+_________ test_intword_tier3_comma_true_exact[1234567890-1.23 billion] _________
+
+value = 1234567890, expected = '1.23 billion'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, expected",
+        [
+            (1_234_567, "1.2 million"),
+            (1_234_567_890, "1.23 billion"),
+        ],
+    )
+    def test_intword_tier3_comma_true_exact(value: int, expected: str) -> None:
+        """Tier 3: comma=True uses thousands separator formatting on the numeric part."""
+>       assert humanize.intword(value, comma=True) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: intword() got an unexpected keyword argument 'comma'
+
+tests/test_gatekeeper.py:45: TypeError
+____________________ test_intword_tier3_comma_false_default ____________________
+
+    @pytest.mark.tier3
+    def test_intword_tier3_comma_false_default() -> None:
+        """Tier 3: comma=False or omitted matches default behavior."""
+        val = 1_234_567
+>       assert humanize.intword(val) == humanize.intword(val, comma=False)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: intword() got an unexpected keyword argument 'comma'
+
+tests/test_gatekeeper.py:52: TypeError
+______________ test_intword_tier3_non_finite_and_invalid[nan-NaN] ______________
+
+bad_input = nan, expected_fallback = 'NaN'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "bad_input, expected_fallback",
+        [
+            (float("nan"), "NaN"),
+            (float("inf"), "+Inf"),
+            (float("-inf"), "-Inf"),
+            ("not-a-number", "not-a-number"),
+        ],
+    )
+    def test_intword_tier3_non_finite_and_invalid(bad_input: float | str, expected_fallback: str) -> None:
+        """Tier 3: Non-finite and invalid string inputs are handled correctly with comma=True."""
+>       assert humanize.intword(bad_input, comma=True) == expected_fallback
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: intword() got an unexpected keyword argument 'comma'
+
+tests/test_gatekeeper.py:67: TypeError
+_____________ test_intword_tier3_non_finite_and_invalid[inf-+Inf] ______________
+
+bad_input = inf, expected_fallback = '+Inf'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "bad_input, expected_fallback",
+        [
+            (float("nan"), "NaN"),
+            (float("inf"), "+Inf"),
+            (float("-inf"), "-Inf"),
+            ("not-a-number", "not-a-number"),
+        ],
+    )
+    def test_intword_tier3_non_finite_and_invalid(bad_input: float | str, expected_fallback: str) -> None:
+        """Tier 3: Non-finite and invalid string inputs are handled correctly with comma=True."""
+>       assert humanize.intword(bad_input, comma=True) == expected_fallback
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: intword() got an unexpected keyword argument 'comma'
+
+tests/test_gatekeeper.py:67: TypeError
+_____________ test_intword_tier3_non_finite_and_invalid[-inf--Inf] _____________
+
+bad_input = -inf, expected_fallback = '-Inf'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "bad_input, expected_fallback",
+        [
+            (float("nan"), "NaN"),
+            (float("inf"), "+Inf"),
+            (float("-inf"), "-Inf"),
+            ("not-a-number", "not-a-number"),
+        ],
+    )
+    def test_intword_tier3_non_finite_and_invalid(bad_input: float | str, expected_fallback: str) -> None:
+        """Tier 3: Non-finite and invalid string inputs are handled correctly with comma=True."""
+>       assert humanize.intword(bad_input, comma=True) == expected_fallback
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: intword() got an unexpected keyword argument 'comma'
+
+tests/test_gatekeeper.py:67: TypeError
+_____ test_intword_tier3_non_finite_and_invalid[not-a-number-not-a-number] _____
+
+bad_input = 'not-a-number', expected_fallback = 'not-a-number'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "bad_input, expected_fallback",
+        [
+            (float("nan"), "NaN"),
+            (float("inf"), "+Inf"),
+            (float("-inf"), "-Inf"),
+            ("not-a-number", "not-a-number"),
+        ],
+    )
+    def test_intword_tier3_non_finite_and_invalid(bad_input: float | str, expected_fallback: str) -> None:
+        """Tier 3: Non-finite and invalid string inputs are handled correctly with comma=True."""
+>       assert humanize.intword(bad_input, comma=True) == expected_fallback
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: intword() got an unexpected keyword argument 'comma'
+
+tests/test_gatekeeper.py:67: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_intword_tier1_basic_option - TypeError:...
+FAILED tests/test_gatekeeper.py::test_intword_tier2_optional_argument_behavior[1234567-1.2 million-1.2 million]
+FAILED tests/test_gatekeeper.py::test_intword_tier2_optional_argument_behavior[1234567890-1.2 billion-1.23 billion]
+FAILED tests/test_gatekeeper.py::test_intword_tier3_comma_true_exact[1234567-1.2 million]
+FAILED tests/test_gatekeeper.py::test_intword_tier3_comma_true_exact[1234567890-1.23 billion]
+FAILED tests/test_gatekeeper.py::test_intword_tier3_comma_false_default - Typ...
+FAILED tests/test_gatekeeper.py::test_intword_tier3_non_finite_and_invalid[nan-NaN]
+FAILED tests/test_gatekeeper.py::test_intword_tier3_non_finite_and_invalid[inf-+Inf]
+FAILED tests/test_gatekeeper.py::test_intword_tier3_non_finite_and_invalid[-inf--Inf]
+FAILED tests/test_gatekeeper.py::test_intword_tier3_non_finite_and_invalid[not-a-number-not-a-number]
+10 failed in 0.05s
+
+--- stderr ---
+

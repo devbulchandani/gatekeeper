@@ -1,0 +1,36 @@
+$ docker run --rm --name gk-7f93e1e75dc8 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/reference:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-egrfijin:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.89s
+--- stdout ---
+....F.........                                                           [100%]
+=================================== FAILURES ===================================
+_ test_ordinal_capitalize_keyword_argument[something else-True-Something else] _
+
+value = 'something else', capitalize = True, expected = 'Something else'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, capitalize, expected",
+        [
+            (1, False, "1st"),
+            (1, True, "1st"),
+            (22, True, "22nd"),
+            ("something else", True, "Something else"),
+        ],
+    )
+    def test_ordinal_capitalize_keyword_argument(value, capitalize, expected) -> None:
+        # Tier 2: Add a `capitalize` keyword argument to the `ordinal` function to optionally capitalize the resulting ordinal string.
+>       assert humanize.ordinal(value, capitalize=capitalize) == expected
+E       AssertionError: assert 'something else' == 'Something else'
+E         
+E         - Something else
+E         ? ^
+E         + something else
+E         ? ^
+
+tests/test_gatekeeper.py:28: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_ordinal_capitalize_keyword_argument[something else-True-Something else]
+1 failed, 13 passed in 0.04s
+
+--- stderr ---
+

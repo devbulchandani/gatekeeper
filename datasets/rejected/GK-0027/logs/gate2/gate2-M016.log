@@ -1,0 +1,32 @@
+$ docker run --rm --name gk-3f6a362e0aa8 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0027-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-6vmnxrir:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.973s
+--- stdout ---
+..F....                                                                  [100%]
+=================================== FAILURES ===================================
+_______________ test_naturalsize_width_alignment[1000-12-1.0 kB] _______________
+
+value = 1000, width = 12, expected_suffix = '1.0 kB'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, width, expected_suffix",
+        [
+            (100, 10, "100 Bytes"),
+            (1000, 12, "1.0 kB"),
+        ],
+    )
+    def test_naturalsize_width_alignment(value, width, expected_suffix):
+        res = humanize.naturalsize(value, width=width)
+        assert len(res) >= width
+>       assert res.endswith(expected_suffix)
+E       AssertionError: assert False
+E        +  where False = <built-in method endswith of str object at 0xffffb94c2a30>('1.0 kB')
+E        +    where <built-in method endswith of str object at 0xffffb94c2a30> = '      1.0 GB'.endswith
+
+tests/test_gatekeeper.py:19: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturalsize_width_alignment[1000-12-1.0 kB]
+1 failed, 6 passed in 0.04s
+
+--- stderr ---
+

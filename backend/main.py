@@ -5,8 +5,10 @@ invoke the same pipeline functions the CLI uses. No endpoint accepts filesystem 
 task ids are validated against ``GK-XXXX`` and every file read is constrained to a task
 bundle's known layout.
 
-Note: the POST endpoints run synchronously (single-user local tool). A generation or
-audit call can take minutes; the HTTP request returns when the pipeline finishes.
+The POST endpoints submit work to the bounded single-worker registry in ``core/jobs.py`` and
+answer ``202 {job_id}``; the dashboard polls ``GET /api/jobs/{job_id}`` for status, progress
+lines and the real error. ``?sync=true`` keeps the original blocking behaviour for tests and
+command-line callers.
 """
 
 from __future__ import annotations
@@ -14,7 +16,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Callable, Literal
 
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -34,6 +36,8 @@ from core.auth import (
 from core.config import Settings, get_settings
 from core.evaluator.runner import evaluate_task
 from core.generator.pipeline import PipelineError, generate_task
+from core.jobs import Job, JobNotFound, JobRegistryFull
+from core.jobs import registry as job_registry
 from core.store import StoreError, TaskBundle, TaskStore
 
 app = FastAPI(title="Gatekeeper API", version="0.1.0", description="Self-validating coding task factory")
@@ -169,16 +173,18 @@ class GenerateRequest(BaseModel):
 class EvaluateRequest(BaseModel):
     models: list[str] = Field(min_length=1)
     tiers: list[str] = Field(default_factory=lambda: ["tier1", "tier2", "tier3"])
+    protocol: Literal["single_shot", "agent"] = "single_shot"
 
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-def _status_of(store: TaskStore, bundle: TaskBundle, settings: Settings) -> str:
-    parent = bundle.path.parent
-    if parent == settings.accepted_dir:
+def _status_of(store: TaskStore, bundle: TaskBundle) -> str:
+    # Compare against the *owner's* store, not the shared datasets root: a user's accepted bundle
+    # lives under datasets/users/<owner>/accepted and must not be reported as staging.
+    if bundle.path.parent == store.accepted_dir:
         return "accepted"
-    if parent == settings.rejected_dir:
+    if bundle.path.parent == store.rejected_dir:
         return "rejected"
     return "staging"
 
@@ -191,7 +197,7 @@ def _summarise(store: TaskStore, bundle: TaskBundle, settings: Settings) -> Task
         title=bundle.task.title,
         category=bundle.task.category,
         difficulty=bundle.task.difficulty,
-        status=_status_of(store, bundle, settings),
+        status=_status_of(store, bundle),
         repository={
             "url": bundle.task.repository.url,
             "commit": bundle.task.repository.commit,
@@ -434,7 +440,7 @@ def get_task(
         "task": json.loads(bundle.task.model_dump_json()),
         "metadata": json.loads(metadata.model_dump_json()) if metadata else None,
         "audit": json.loads(audit.model_dump_json()) if audit else None,
-        "status": _status_of(store, bundle, settings),
+        "status": _status_of(store, bundle),
         "has_patch": bundle.patch_path.exists(),
         "has_tests": bundle.tests_path.exists(),
     }
@@ -541,56 +547,145 @@ def get_evaluation(
 # ---------------------------------------------------------------------------
 # Pipeline endpoints
 # ---------------------------------------------------------------------------
+def _submit(kind: str, owner: str, work: "Callable[[Job], Any]") -> dict[str, Any]:
+    try:
+        job = job_registry.submit(work, kind=kind, owner=owner)
+    except JobRegistryFull as exc:
+        raise HTTPException(status_code=429, detail=str(exc)) from exc
+    return {"job_id": job.id, "kind": kind, "status": job.status}
+
+
+def _accepted(response: Response, payload: dict[str, Any]) -> dict[str, Any]:
+    response.status_code = status.HTTP_202_ACCEPTED
+    return payload
+
+
+@app.get("/api/jobs")
+def list_jobs(account: Account = Depends(current_account)) -> list[dict[str, Any]]:
+    """Recent jobs for the current owner, newest first (the dashboard reconnects after a reload)."""
+    return job_registry.list(owner=account.owner)
+
+
+@app.get("/api/jobs/{job_id}")
+def get_job(job_id: str, account: Account = Depends(current_account)) -> dict[str, Any]:
+    try:
+        return job_registry.get(job_id, owner=account.owner)
+    except JobNotFound as exc:
+        # Same answer for "never existed" and "belongs to someone else": do not disclose existence.
+        raise HTTPException(status_code=404, detail=f"job {job_id} not found") from exc
+
+
 @app.post("/api/tasks/generate")
 def post_generate(
     request: GenerateRequest,
+    response: Response,
+    sync: bool = False,
     settings: Settings = Depends(settings_dep),
     store: TaskStore = Depends(store_dep),
 ) -> dict[str, Any]:
-    try:
+    if sync:
+        try:
+            generated = generate_task(
+                settings, request.repo, seed=request.seed, mode=request.mode, owner=store.owner
+            )
+        except PipelineError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(status_code=500, detail=f"{type(exc).__name__}: {exc}") from exc
+        return {
+            "task_id": generated.task.task_id,
+            "task": json.loads(generated.task.model_dump_json()),
+            "path": str(generated.path),
+        }
+
+    def work(job: Job) -> dict[str, Any]:
+        job.log(f"repository: {request.repo}")
+        job.log(f"seed: {request.seed if request.seed is not None else settings.seed}")
+        job.set_stage("generating", "generating task, reference patch and clean-room tests")
         generated = generate_task(
             settings, request.repo, seed=request.seed, mode=request.mode, owner=store.owner
         )
-    except PipelineError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"{type(exc).__name__}: {exc}") from exc
-    return {
-        "task_id": generated.task.task_id,
-        "task": json.loads(generated.task.model_dump_json()),
-        "path": str(generated.path),
-    }
+        job.set_stage("staged", f"bundle {generated.task.task_id} written to staging")
+        return {
+            "task_id": generated.task.task_id,
+            "task": json.loads(generated.task.model_dump_json()),
+            "path": str(generated.path),
+        }
+
+    return _accepted(response, _submit("generate", store.owner, work))
 
 
 @app.post("/api/tasks/{task_id}/audit")
 def post_audit(
-    task_id: str, settings: Settings = Depends(settings_dep), store: TaskStore = Depends(store_dep)
+    task_id: str,
+    response: Response,
+    sync: bool = False,
+    settings: Settings = Depends(settings_dep),
+    store: TaskStore = Depends(store_dep),
 ) -> dict[str, Any]:
-    try:
+    if sync:
+        try:
+            report = audit_task(settings, task_id, owner=store.owner)
+        except (AuditError, StoreError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(status_code=500, detail=f"{type(exc).__name__}: {exc}") from exc
+        return json.loads(report.model_dump_json())
+
+    def work(job: Job) -> dict[str, Any]:
+        job.set_stage("auditing", f"running the four gates for {task_id}")
         report = audit_task(settings, task_id, owner=store.owner)
-    except (AuditError, StoreError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"{type(exc).__name__}: {exc}") from exc
-    return json.loads(report.model_dump_json())
+        job.set_stage("decided", f"{task_id} was {report.decision}")
+        payload = json.loads(report.model_dump_json())
+        payload["task_id"] = report.task_id
+        return payload
+
+    return _accepted(response, _submit("audit", store.owner, work))
 
 
 @app.post("/api/tasks/{task_id}/evaluate")
 def post_evaluate(
     task_id: str,
     request: EvaluateRequest,
+    response: Response,
+    sync: bool = False,
     settings: Settings = Depends(settings_dep),
     store: TaskStore = Depends(store_dep),
 ) -> dict[str, Any]:
-    try:
+    if sync:
+        try:
+            report = evaluate_task(
+                settings,
+                task_id,
+                models=request.models,
+                tiers=request.tiers,
+                protocol=request.protocol,
+                owner=store.owner,
+            )
+        except (ValueError, FileNotFoundError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(status_code=500, detail=f"{type(exc).__name__}: {exc}") from exc
+        return json.loads(report.model_dump_json())
+
+    def work(job: Job) -> dict[str, Any]:
+        job.log(f"models: {', '.join(request.models)}")
+        job.log(f"protocol: {request.protocol}; tiers: {', '.join(request.tiers)}")
+        job.set_stage("evaluating", f"running {len(request.models)} model(s) across the tiers")
         report = evaluate_task(
-            settings, task_id, models=request.models, tiers=request.tiers, owner=store.owner
+            settings,
+            task_id,
+            models=request.models,
+            tiers=request.tiers,
+            protocol=request.protocol,
+            owner=store.owner,
         )
-    except (ValueError, FileNotFoundError) as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(status_code=500, detail=f"{type(exc).__name__}: {exc}") from exc
-    return json.loads(report.model_dump_json())
+        job.set_stage("evaluated", f"report written for {task_id}")
+        payload = json.loads(report.model_dump_json())
+        payload["task_id"] = report.task_id
+        return payload
+
+    return _accepted(response, _submit("evaluate", store.owner, work))
 
 
 # ---------------------------------------------------------------------------

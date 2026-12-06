@@ -1,0 +1,42 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16965,
+      "completion_tokens": 545
+    },
+    "latency_s": 2.863,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 6561,
+      "completion_tokens": 372
+    },
+    "attempts": 1,
+    "notes": "src/humanize/number.py: Added pad parameter to ordinal function and implemented zfill padding on the numeric string portion when pad is specified. (edit protocol) | src/humanize/number.py review skipped: attempt 1: edit 1: find text does not occur in the file (first line: 'def ordinal('); attempt 2: edit 1: find text does not occur in the file (first line: 'def ordinal('); attempt 3: edits produced no change"
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 11078,
+      "completion_tokens": 429
+    },
+    "attempts": 1,
+    "notes": "Written independent pytest suite for the ordinal padding feature adhering strictly to the requirements and tier discipline."
+  },
+  "acceptance_criteria": [
+    "Calling ordinal(5, pad=3) returns '005th'.",
+    "Calling ordinal(11, pad=3) returns '011th'.",
+    "Calling ordinal(1, pad=1) returns '1st' without extra padding when width is smaller than or equal to number length.",
+    "Calling ordinal(21, pad=4) returns '0021st'.",
+    "Calling ordinal(5) without the pad argument returns '5th', perfectly preserving the default behavior.",
+    "Calling ordinal('abc', pad=3) returns 'abc' without raising an exception."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

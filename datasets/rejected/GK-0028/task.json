@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0028",
+  "seed": 343,
+  "title": "Add an uppercase option to naturalsize",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add an option to naturalsize to make the output suffix uppercase.",
+    "tier2": "Update the `naturalsize` function in `src/humanize/filesize.py` to accept an optional boolean argument `uppercase` (defaulting to `False`). When `uppercase` is true, any alphabetical suffix (such as 'kB', 'KiB', or 'B') should be converted to uppercase (e.g., 'KB', 'KIB', or 'KB').",
+    "tier3": "Modify the signature and behavior of `naturalsize` in `src/humanize/filesize.py` to add `uppercase: bool = False`. Specifically, `def naturalsize(value: float | str, binary: bool = False, gnu: bool = False, format: str = '%.1f', uppercase: bool = False) -> str:`. When `uppercase=True`, the resulting suffix string (including any trailing 'B' or size prefix like 'KB', 'KiB', or GNU single-letter suffixes like 'K') must be converted entirely to uppercase via `.upper()`. When `uppercase=False`, the existing casing behavior is preserved exactly. If `value` cannot be converted to float, it returns the string representation as before."
+  },
+  "target_files": [
+    "src/humanize/filesize.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T08:47:49+00:00"
+}

@@ -1,0 +1,84 @@
+$ docker run --rm --name gk-da79da4e08ec --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-8wp6k7b2:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.296s
+--- stdout ---
+.FFFF                                                                    [100%]
+=================================== FAILURES ===================================
+________________ test_naturaldelta_omit_zero_multi_unit_cleanup ________________
+
+    @pytest.mark.tier2
+    def test_naturaldelta_omit_zero_multi_unit_cleanup() -> None:
+        delta = dt.timedelta(days=365)
+>       res = humanize.time.naturaldelta(delta, omit_zero=True)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaldelta() got an unexpected keyword argument 'omit_zero'
+
+tests/test_gatekeeper.py:15: TypeError
+_____ test_naturaldelta_omit_zero_strict_cases[td0-1 year, 0 days-1 year] ______
+
+td = datetime.timedelta(days=365), expected_default = '1 year, 0 days'
+expected_omitted = '1 year'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "td, expected_default, expected_omitted",
+        [
+            (dt.timedelta(days=365), "1 year, 0 days", "1 year"),
+            (dt.timedelta(seconds=30), "30 seconds", "30 seconds"),
+            (dt.timedelta(0), "a moment", "a moment"),
+        ],
+    )
+    def test_naturaldelta_omit_zero_strict_cases(td, expected_default, expected_omitted) -> None:
+>       assert humanize.time.naturaldelta(td, omit_zero=False) == expected_default
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaldelta() got an unexpected keyword argument 'omit_zero'
+
+tests/test_gatekeeper.py:28: TypeError
+_____ test_naturaldelta_omit_zero_strict_cases[td1-30 seconds-30 seconds] ______
+
+td = datetime.timedelta(seconds=30), expected_default = '30 seconds'
+expected_omitted = '30 seconds'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "td, expected_default, expected_omitted",
+        [
+            (dt.timedelta(days=365), "1 year, 0 days", "1 year"),
+            (dt.timedelta(seconds=30), "30 seconds", "30 seconds"),
+            (dt.timedelta(0), "a moment", "a moment"),
+        ],
+    )
+    def test_naturaldelta_omit_zero_strict_cases(td, expected_default, expected_omitted) -> None:
+>       assert humanize.time.naturaldelta(td, omit_zero=False) == expected_default
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaldelta() got an unexpected keyword argument 'omit_zero'
+
+tests/test_gatekeeper.py:28: TypeError
+_______ test_naturaldelta_omit_zero_strict_cases[td2-a moment-a moment] ________
+
+td = datetime.timedelta(0), expected_default = 'a moment'
+expected_omitted = 'a moment'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "td, expected_default, expected_omitted",
+        [
+            (dt.timedelta(days=365), "1 year, 0 days", "1 year"),
+            (dt.timedelta(seconds=30), "30 seconds", "30 seconds"),
+            (dt.timedelta(0), "a moment", "a moment"),
+        ],
+    )
+    def test_naturaldelta_omit_zero_strict_cases(td, expected_default, expected_omitted) -> None:
+>       assert humanize.time.naturaldelta(td, omit_zero=False) == expected_default
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturaldelta() got an unexpected keyword argument 'omit_zero'
+
+tests/test_gatekeeper.py:28: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturaldelta_omit_zero_multi_unit_cleanup
+FAILED tests/test_gatekeeper.py::test_naturaldelta_omit_zero_strict_cases[td0-1 year, 0 days-1 year]
+FAILED tests/test_gatekeeper.py::test_naturaldelta_omit_zero_strict_cases[td1-30 seconds-30 seconds]
+FAILED tests/test_gatekeeper.py::test_naturaldelta_omit_zero_strict_cases[td2-a moment-a moment]
+4 failed, 1 passed in 0.04s
+
+--- stderr ---
+

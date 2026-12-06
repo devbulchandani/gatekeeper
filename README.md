@@ -165,6 +165,7 @@ $ curl -s -b jar.txt localhost:8000/api/auth/me
 | `audit --task GK-XXXX [--reaudit] [--owner O]` | run the four gates; `--reaudit` moves an audited bundle back to staging |
 | `evaluate --task GK-XXXX --models a,b [--protocol agent]` | tier1/2/3 model runs |
 | `campaign --repo URL --attempts N --target K` | repeated generate+audit with a per-attempt report |
+| `export --task GK-XXXX --format json\|jsonl` | portable record of a certified bundle |
 | `dashboard [--port 8000]` | serve API + built dashboard |
 | `account list\|create\|set-password\|create-key\|delete` | operator-side account management |
 | `inspect --task GK-XXXX` | print stored artifacts |
@@ -175,22 +176,29 @@ Exit codes: `0` success/accepted, `1` rejected (the run itself succeeded), `2` o
 
 | View | What it shows |
 |---|---|
-| **Task Factory** | certified/rejected/staging counts, gate chips, mutation score, rejection reasons |
+| **Task Factory** | certified/rejected/staging counts, gate chips, mutation score, rejection reasons — and the controls that start work: **New task**, **Audit** on staged bundles, **Evaluate** on certified ones, with live job progress and the real error |
 | **Auditor Inspector** | four gate panels with executions, mutant table (`killed_by`), saboteur checks, logs, privileged artifacts behind a warning |
 | **Specificity Curve** | per-model pass rate per tier, per-test pass rate, diagnostics, single-shot/agent switch |
 | **Portfolio** | mean pass rate per tier across certified tasks, with contributing-task counts |
 | **Campaigns** | every attempt, seed, decision, gate chips and recorded operational errors |
 
-The landing page and the account screen are public; all five views require a key (or the anonymous
-demo mode). Development: `cd frontend && pnpm dev` (proxies `/api` to 8000).
+The landing page and the docs page are public; the app views require a signed-in account (or the
+anonymous demo mode when `GATEKEEPER_ALLOW_ANONYMOUS=1`). Long-running POSTs return `202 {job_id}`
+and the UI polls `GET /api/jobs/{id}`; `?sync=true` keeps the blocking form. Development:
+`cd frontend && pnpm dev` (proxies `/api` to 8000).
 
 ### API
 
 ```
 GET  /api/health
-POST /api/auth/register                    create account, returns key once
-GET  /api/auth/me                          account + counts for the key
-POST /api/auth/rotate                      new key, old one invalidated
+POST /api/auth/signup                      {email, password, name} → account + HttpOnly session
+POST /api/auth/login                       {email, password}
+POST /api/auth/logout                      delete the server-side session
+GET  /api/auth/me                          account + counts
+POST /api/auth/password                    change password (revokes other sessions)
+GET  /api/auth/keys                        list API keys
+POST /api/auth/keys                        create a key (shown once)
+DELETE /api/auth/keys/{id}                 revoke a key
 GET  /api/admin/accounts                   operator key only
 GET  /api/overview                         counts + task summaries
 GET  /api/tasks                            task summaries
@@ -199,12 +207,14 @@ GET  /api/tasks/{id}/audit                 audit report
 GET  /api/tasks/{id}/tests                 hidden test module
 GET  /api/tasks/{id}/patch                 reference patch
 GET  /api/tasks/{id}/logs[/{name}]         log index / content
+GET  /api/jobs                             recent jobs for the owner
+GET  /api/jobs/{job_id}                    status, stage, log tail, result, real error
 GET  /api/evaluations/{id}?protocol=…      evaluation + diagnostics
-GET  /api/evaluations/aggregate?protocol=… cross-task curve
+GET  /api/evaluations/aggregate?protocol=… cross-task curve (certified tasks only)
 GET  /api/campaigns                        campaign reports
-POST /api/tasks/generate                   {repo, seed}
-POST /api/tasks/{id}/audit                 run the four gates
-POST /api/tasks/{id}/evaluate              {models, tiers}
+POST /api/tasks/generate                   {repo, seed} → 202 {job_id}
+POST /api/tasks/{id}/audit                 run the four gates → 202 {job_id}
+POST /api/tasks/{id}/evaluate              {models, tiers, protocol} → 202 {job_id}
 ```
 
 Task ids are validated against `GK-XXXX` and every file read is constrained to a bundle; no endpoint

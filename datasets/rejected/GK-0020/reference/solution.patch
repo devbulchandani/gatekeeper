@@ -1,0 +1,31 @@
+diff --git a/src/humanize/number.py b/src/humanize/number.py
+index e5a2612..8c5e601 100644
+--- a/src/humanize/number.py
++++ b/src/humanize/number.py
+@@ -221,7 +221,7 @@ human_powers = (
+ )
+ 
+ 
+-def intword(value: NumberOrString, format: str = "%.1f") -> str:
++def intword(value: NumberOrString, format: str = "%.1f", comma: bool = False) -> str:
+     """Converts a large integer to a friendly text representation.
+ 
+     Works best for numbers over 1 million. For example, 1_000_000 becomes "1.0 million",
+@@ -295,7 +295,16 @@ def intword(value: NumberOrString, format: str = "%.1f") -> str:
+     singular, plural = human_powers[ordinal]
+     unit = _ngettext(singular, plural, math.ceil(rounded_value))
+     decimal_sep = decimal_separator()
+-    number = (format % rounded_value).replace(".", decimal_sep)
++    number_str = format % rounded_value
++    if comma:
++        if "." in number_str:
++            int_part, dec_part = number_str.split(".", 1)
++            number_str = f"{intcomma(int_part)}.{dec_part}"
++        else:
++            number_str = intcomma(number_str)
++    number = number_str.replace(".", decimal_sep)
++    if comma and (thousands_sep := thousands_separator()) != ",":
++        number = number.replace(",", thousands_sep)
+     return f"{negative_prefix}{number} {unit}"
+ 
+ 

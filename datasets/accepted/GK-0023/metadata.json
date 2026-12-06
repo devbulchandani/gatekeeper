@@ -1,0 +1,61 @@
+{
+  "task_id": "GK-0023",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "seed": 308,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T08:45:34+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "requirements-mypy.txt",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-python-humanize__humanize-8faaddc5",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 16964,
+        "completion_tokens": 549
+      },
+      "latency_s": 2.337,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 1274,
+        "completion_tokens": 331
+      },
+      "attempts": 1
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 5789,
+        "completion_tokens": 525
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 11.6s",
+    "acceptance criteria: [\"Calling `natural_list(['one', 'two', 'three'])` without arguments returns `'one, two and three'`, preserving existing default behaviour.\", \"Calling `natural_list(['one', 'two', 'three'], and_word='or')` returns `'one, two or three'.\", \"Calling `natural_list(['one', 'two'], and_word='&')` returns `'one & two'.\", \"Calling `natural_list(['one'])` returns `'one'`, regardless of `and_word` argument value.\", \"Calling `natural_list([])` returns `''`, regardless of `and_word` argument value.\"]",
+    "reference notes: src/humanize/lists.py: Add and_word parameter to natural_list and use it for the conjunction. (edit protocol) | src/humanize/lists.py review skipped: attempt 1: edit 1: find text does not occur in the file (first line: '    elif len(item_list) == 2:'); attempt 2: edit 1: find text does not occur in the file (first line: 'def natural_list(items: Iterable[Any], and_word: str = \"and\") -> str:'); attempt 3: edit ",
+    "test notes: Test suite implemented strictly adhering to the tier discipline, public API usage, and concrete behaviors specified."
+  ]
+}

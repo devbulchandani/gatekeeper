@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0024",
+  "seed": 315,
+  "title": "Add an omit_zero optional argument to precisedelta",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add an option to omit units with zero values when formatting precise time deltas.",
+    "tier2": "Add an `omit_zero` boolean keyword argument (defaulting to `False`) to the `precisedelta` function. When `omit_zero=True`, any time units that evaluate to zero (such as 0 days or 0 minutes) should be filtered out from the final formatted string, unless all units are zero in which case the zero representation of the minimum unit should be returned.",
+    "tier3": "Modify the public function `precisedelta` in `src/humanize/time.py` to accept an optional keyword argument `omit_zero: bool = False`. When `omit_zero` is `True`, filter out components whose integer or rounded value is 0 (or explicitly string parts corresponding to zero quantities) before joining the components together with commas and 'and'. If all non-suppressed units evaluate to zero, fall back to returning the zero representation at the minimum unit (e.g., '0 seconds' or '0.00 seconds'). When `omit_zero=False` (the default), maintain the existing behavior of including all intermediate zero units."
+  },
+  "target_files": [
+    "src/humanize/time.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T08:46:02+00:00"
+}

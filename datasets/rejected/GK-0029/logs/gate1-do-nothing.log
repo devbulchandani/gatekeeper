@@ -1,0 +1,188 @@
+$ docker run --rm --name gk-5d1462510cb4 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-rt8y7hur:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.983s
+--- stdout ---
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+___________________ test_naturalday_capitalize_option_basic ____________________
+
+    @pytest.mark.tier1
+    def test_naturalday_capitalize_option_basic() -> None:
+        # Tier 1: Add an option to capitalize the output of naturalday when returning a default formatted date string.
+        # Using a date far enough in the future/past to trigger strftime format.
+        d = dt.date.today() + dt.timedelta(days=60)
+        res_default = humanize.naturalday(d, "%B %d, %Y")
+>       res_capitalized = humanize.naturalday(d, "%B %d, %Y", capitalize=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturalday() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:17: TypeError
+______________ test_naturalday_capitalize_rules[0-True-<lambda>] _______________
+
+days_offset = 0, capitalize = True
+expected_check_func = <function <lambda> at 0xffff8b8dd120>
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "days_offset, capitalize, expected_check_func",
+        [
+            (0, True, lambda res: res == humanize.naturalday(dt.date.today())),  # today remains uncapitalized
+            (1, True, lambda res: res == humanize.naturalday(dt.date.today() + dt.timedelta(days=1))),  # tomorrow remains uncapitalized
+            (-1, True, lambda res: res == humanize.naturalday(dt.date.today() - dt.timedelta(days=1))),  # yesterday remains uncapitalized
+            (60, True, lambda res, orig: res == orig.capitalize()),
+            (60, False, lambda res, orig: res == orig),
+        ],
+    )
+    def test_naturalday_capitalize_rules(days_offset: int, capitalize: bool, expected_check_func) -> None:
+        # Tier 2: Add optional boolean argument capitalize: bool = False to naturalday.
+        # When capitalize=True and date does not match today/tomorrow/yesterday, result is capitalized.
+        # Existing default behavior intact when capitalize=False.
+        base_date = dt.date.today() + dt.timedelta(days=days_offset)
+        if days_offset in (0, 1, -1):
+>           res = humanize.naturalday(base_date, capitalize=capitalize)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: naturalday() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:38: TypeError
+______________ test_naturalday_capitalize_rules[1-True-<lambda>] _______________
+
+days_offset = 1, capitalize = True
+expected_check_func = <function <lambda> at 0xffff8b8df2e0>
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "days_offset, capitalize, expected_check_func",
+        [
+            (0, True, lambda res: res == humanize.naturalday(dt.date.today())),  # today remains uncapitalized
+            (1, True, lambda res: res == humanize.naturalday(dt.date.today() + dt.timedelta(days=1))),  # tomorrow remains uncapitalized
+            (-1, True, lambda res: res == humanize.naturalday(dt.date.today() - dt.timedelta(days=1))),  # yesterday remains uncapitalized
+            (60, True, lambda res, orig: res == orig.capitalize()),
+            (60, False, lambda res, orig: res == orig),
+        ],
+    )
+    def test_naturalday_capitalize_rules(days_offset: int, capitalize: bool, expected_check_func) -> None:
+        # Tier 2: Add optional boolean argument capitalize: bool = False to naturalday.
+        # When capitalize=True and date does not match today/tomorrow/yesterday, result is capitalized.
+        # Existing default behavior intact when capitalize=False.
+        base_date = dt.date.today() + dt.timedelta(days=days_offset)
+        if days_offset in (0, 1, -1):
+>           res = humanize.naturalday(base_date, capitalize=capitalize)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: naturalday() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:38: TypeError
+______________ test_naturalday_capitalize_rules[-1-True-<lambda>] ______________
+
+days_offset = -1, capitalize = True
+expected_check_func = <function <lambda> at 0xffff8b8dd1c0>
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "days_offset, capitalize, expected_check_func",
+        [
+            (0, True, lambda res: res == humanize.naturalday(dt.date.today())),  # today remains uncapitalized
+            (1, True, lambda res: res == humanize.naturalday(dt.date.today() + dt.timedelta(days=1))),  # tomorrow remains uncapitalized
+            (-1, True, lambda res: res == humanize.naturalday(dt.date.today() - dt.timedelta(days=1))),  # yesterday remains uncapitalized
+            (60, True, lambda res, orig: res == orig.capitalize()),
+            (60, False, lambda res, orig: res == orig),
+        ],
+    )
+    def test_naturalday_capitalize_rules(days_offset: int, capitalize: bool, expected_check_func) -> None:
+        # Tier 2: Add optional boolean argument capitalize: bool = False to naturalday.
+        # When capitalize=True and date does not match today/tomorrow/yesterday, result is capitalized.
+        # Existing default behavior intact when capitalize=False.
+        base_date = dt.date.today() + dt.timedelta(days=days_offset)
+        if days_offset in (0, 1, -1):
+>           res = humanize.naturalday(base_date, capitalize=capitalize)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: naturalday() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:38: TypeError
+______________ test_naturalday_capitalize_rules[60-True-<lambda>] ______________
+
+days_offset = 60, capitalize = True
+expected_check_func = <function <lambda> at 0xffff8b8df380>
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "days_offset, capitalize, expected_check_func",
+        [
+            (0, True, lambda res: res == humanize.naturalday(dt.date.today())),  # today remains uncapitalized
+            (1, True, lambda res: res == humanize.naturalday(dt.date.today() + dt.timedelta(days=1))),  # tomorrow remains uncapitalized
+            (-1, True, lambda res: res == humanize.naturalday(dt.date.today() - dt.timedelta(days=1))),  # yesterday remains uncapitalized
+            (60, True, lambda res, orig: res == orig.capitalize()),
+            (60, False, lambda res, orig: res == orig),
+        ],
+    )
+    def test_naturalday_capitalize_rules(days_offset: int, capitalize: bool, expected_check_func) -> None:
+        # Tier 2: Add optional boolean argument capitalize: bool = False to naturalday.
+        # When capitalize=True and date does not match today/tomorrow/yesterday, result is capitalized.
+        # Existing default behavior intact when capitalize=False.
+        base_date = dt.date.today() + dt.timedelta(days=days_offset)
+        if days_offset in (0, 1, -1):
+            res = humanize.naturalday(base_date, capitalize=capitalize)
+            assert expected_check_func(res)
+        else:
+            format_str = "%b %d"
+            orig = base_date.strftime(format_str)
+>           res = humanize.naturalday(base_date, format=format_str, capitalize=capitalize)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: naturalday() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:43: TypeError
+_____________ test_naturalday_capitalize_rules[60-False-<lambda>] ______________
+
+days_offset = 60, capitalize = False
+expected_check_func = <function <lambda> at 0xffff8b8df420>
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "days_offset, capitalize, expected_check_func",
+        [
+            (0, True, lambda res: res == humanize.naturalday(dt.date.today())),  # today remains uncapitalized
+            (1, True, lambda res: res == humanize.naturalday(dt.date.today() + dt.timedelta(days=1))),  # tomorrow remains uncapitalized
+            (-1, True, lambda res: res == humanize.naturalday(dt.date.today() - dt.timedelta(days=1))),  # yesterday remains uncapitalized
+            (60, True, lambda res, orig: res == orig.capitalize()),
+            (60, False, lambda res, orig: res == orig),
+        ],
+    )
+    def test_naturalday_capitalize_rules(days_offset: int, capitalize: bool, expected_check_func) -> None:
+        # Tier 2: Add optional boolean argument capitalize: bool = False to naturalday.
+        # When capitalize=True and date does not match today/tomorrow/yesterday, result is capitalized.
+        # Existing default behavior intact when capitalize=False.
+        base_date = dt.date.today() + dt.timedelta(days=days_offset)
+        if days_offset in (0, 1, -1):
+            res = humanize.naturalday(base_date, capitalize=capitalize)
+            assert expected_check_func(res)
+        else:
+            format_str = "%b %d"
+            orig = base_date.strftime(format_str)
+>           res = humanize.naturalday(base_date, format=format_str, capitalize=capitalize)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: naturalday() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:43: TypeError
+________________ test_naturalday_strict_signature_and_behaviors ________________
+
+    @pytest.mark.tier3
+    def test_naturalday_strict_signature_and_behaviors() -> None:
+        # Tier 3: Strict signature and boundary behavior validation.
+        # 1. Calling naturalday without the capitalize argument preserves existing behavior exactly.
+        future_date = dt.date.today() + dt.timedelta(days=90)
+        default_res = humanize.naturalday(future_date, "%b %d")
+>       assert humanize.naturalday(future_date, "%b %d", capitalize=False) == default_res
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturalday() got an unexpected keyword argument 'capitalize'
+
+tests/test_gatekeeper.py:53: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturalday_capitalize_option_basic - Ty...
+FAILED tests/test_gatekeeper.py::test_naturalday_capitalize_rules[0-True-<lambda>]
+FAILED tests/test_gatekeeper.py::test_naturalday_capitalize_rules[1-True-<lambda>]
+FAILED tests/test_gatekeeper.py::test_naturalday_capitalize_rules[-1-True-<lambda>]
+FAILED tests/test_gatekeeper.py::test_naturalday_capitalize_rules[60-True-<lambda>]
+FAILED tests/test_gatekeeper.py::test_naturalday_capitalize_rules[60-False-<lambda>]
+FAILED tests/test_gatekeeper.py::test_naturalday_strict_signature_and_behaviors
+7 failed in 0.04s
+
+--- stderr ---
+

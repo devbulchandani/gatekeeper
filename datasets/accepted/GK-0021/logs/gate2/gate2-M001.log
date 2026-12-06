@@ -1,0 +1,23 @@
+$ docker run --rm --name gk-c727345b1789 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0021-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-gnfx0exf:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.838s
+--- stdout ---
+F.......                                                                 [100%]
+=================================== FAILURES ===================================
+___________________________ test_natural_list_basic ____________________________
+
+    @pytest.mark.tier1
+    def test_natural_list_basic():
+>       assert humanize.natural_list(['one', 'two', 'three']) == 'one, two and three'
+E       AssertionError: assert 'one, two  three' == 'one, two and three'
+E         
+E         - one, two and three
+E         ?          ---
+E         + one, two  three
+
+tests/test_gatekeeper.py:6: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_natural_list_basic - AssertionError: as...
+1 failed, 7 passed in 0.03s
+
+--- stderr ---
+

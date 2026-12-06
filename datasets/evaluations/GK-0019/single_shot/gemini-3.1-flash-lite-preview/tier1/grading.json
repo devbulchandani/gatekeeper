@@ -1,0 +1,12 @@
+{
+  "passed": false,
+  "exit_code": 1,
+  "totals": {
+    "failed": 1,
+    "collected": 5
+  },
+  "failed_tests": [
+    "tests/test_gatekeeper.py::test_naturaltime_strip_basic"
+  ],
+  "patch_applied": true
+}

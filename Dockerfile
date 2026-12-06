@@ -6,6 +6,12 @@ RUN corepack enable && pnpm install --frozen-lockfile
 COPY frontend/ ./
 RUN pnpm run build
 
+# --- docker CLI ------------------------------------------------------------
+# The factory runs repository code in sibling containers, so the app needs a Docker *client* that
+# talks to the mounted host socket. Debian's docker.io package no longer ships the client
+# (/usr/bin/docker is absent in trixie), so the static CLI from the official image is copied in.
+FROM docker:cli AS dockercli
+
 # --- application -----------------------------------------------------------
 FROM python:3.11-slim
 
@@ -16,8 +22,9 @@ ENV PYTHONUNBUFFERED=1 \
     GATEKEEPER_WEB_DIST=/app/frontend/dist
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git ca-certificates docker.io \
+    && apt-get install -y --no-install-recommends git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
+COPY --from=dockercli /usr/local/bin/docker /usr/local/bin/docker
 
 WORKDIR /app
 COPY . /app

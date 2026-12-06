@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test module correctly aligns with the requirements specified across Tier 1, Tier 2, and Tier 3. Each test uses only the statements and expectations appropriate for its assigned tier or lower, verifying backwards compatibility, decimal abbreviation, and binary abbreviation without assuming undocumented signatures, internal attributes, or strict error messages."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1493,
+    "completion_tokens": 94
+  }
+}

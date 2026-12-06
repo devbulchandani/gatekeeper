@@ -1,0 +1,92 @@
+$ docker run --rm --name gk-16bbc03a1cb0 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0019-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-7bhzsrwq:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.903s
+--- stdout ---
+FFFF.                                                                    [100%]
+=================================== FAILURES ===================================
+_________________________ test_naturaltime_strip_basic _________________________
+
+    @pytest.mark.tier1
+    def test_naturaltime_strip_basic() -> None:
+        delta = dt.timedelta(hours=2)
+        res = humanize.naturaltime(delta, strip=True)
+>       assert "ago" not in res
+               ^^^^^^^^^^^^^^^^
+E       TypeError: argument of type 'NoneType' is not iterable
+
+tests/test_gatekeeper.py:9: TypeError
+____ test_naturaltime_strip_variants[input_val0-30 seconds ago-30 seconds] _____
+
+input_val = datetime.timedelta(seconds=30)
+expected_without_strip = '30 seconds ago', expected_with_strip = '30 seconds'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "input_val, expected_without_strip, expected_with_strip",
+        [
+            (dt.timedelta(seconds=30), "30 seconds ago", "30 seconds"),
+            (dt.timedelta(seconds=-30), "30 seconds from now", "30 seconds"),
+            (dt.timedelta(0), "now", "a moment"),
+        ],
+    )
+    def test_naturaltime_strip_variants(input_val: dt.timedelta, expected_without_strip: str, expected_with_strip: str) -> None:
+        assert humanize.naturaltime(input_val, strip=False) == expected_without_strip
+>       assert humanize.naturaltime(input_val, strip=True) == expected_with_strip
+E       AssertionError: assert None == '30 seconds'
+E        +  where None = <function naturaltime at 0xffffa130ad40>(datetime.timedelta(seconds=30), strip=True)
+E        +    where <function naturaltime at 0xffffa130ad40> = humanize.naturaltime
+
+tests/test_gatekeeper.py:23: AssertionError
+__ test_naturaltime_strip_variants[input_val1-30 seconds from now-30 seconds] __
+
+input_val = datetime.timedelta(days=-1, seconds=86370)
+expected_without_strip = '30 seconds from now'
+expected_with_strip = '30 seconds'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "input_val, expected_without_strip, expected_with_strip",
+        [
+            (dt.timedelta(seconds=30), "30 seconds ago", "30 seconds"),
+            (dt.timedelta(seconds=-30), "30 seconds from now", "30 seconds"),
+            (dt.timedelta(0), "now", "a moment"),
+        ],
+    )
+    def test_naturaltime_strip_variants(input_val: dt.timedelta, expected_without_strip: str, expected_with_strip: str) -> None:
+        assert humanize.naturaltime(input_val, strip=False) == expected_without_strip
+>       assert humanize.naturaltime(input_val, strip=True) == expected_with_strip
+E       AssertionError: assert None == '30 seconds'
+E        +  where None = <function naturaltime at 0xffffa130ad40>(datetime.timedelta(days=-1, seconds=86370), strip=True)
+E        +    where <function naturaltime at 0xffffa130ad40> = humanize.naturaltime
+
+tests/test_gatekeeper.py:23: AssertionError
+___________ test_naturaltime_strip_variants[input_val2-now-a moment] ___________
+
+input_val = datetime.timedelta(0), expected_without_strip = 'now'
+expected_with_strip = 'a moment'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "input_val, expected_without_strip, expected_with_strip",
+        [
+            (dt.timedelta(seconds=30), "30 seconds ago", "30 seconds"),
+            (dt.timedelta(seconds=-30), "30 seconds from now", "30 seconds"),
+            (dt.timedelta(0), "now", "a moment"),
+        ],
+    )
+    def test_naturaltime_strip_variants(input_val: dt.timedelta, expected_without_strip: str, expected_with_strip: str) -> None:
+        assert humanize.naturaltime(input_val, strip=False) == expected_without_strip
+>       assert humanize.naturaltime(input_val, strip=True) == expected_with_strip
+E       AssertionError: assert None == 'a moment'
+E        +  where None = <function naturaltime at 0xffffa130ad40>(datetime.timedelta(0), strip=True)
+E        +    where <function naturaltime at 0xffffa130ad40> = humanize.naturaltime
+
+tests/test_gatekeeper.py:23: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturaltime_strip_basic - TypeError: ar...
+FAILED tests/test_gatekeeper.py::test_naturaltime_strip_variants[input_val0-30 seconds ago-30 seconds]
+FAILED tests/test_gatekeeper.py::test_naturaltime_strip_variants[input_val1-30 seconds from now-30 seconds]
+FAILED tests/test_gatekeeper.py::test_naturaltime_strip_variants[input_val2-now-a moment]
+4 failed, 1 passed in 0.04s
+
+--- stderr ---
+

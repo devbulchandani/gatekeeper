@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16964,
+      "completion_tokens": 515
+    },
+    "latency_s": 2.303,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 14416,
+      "completion_tokens": 2374
+    },
+    "attempts": 2,
+    "notes": "src/humanize/time.py: Add omit_zero optional argument to precisedelta supporting suppression of zero components and falling back to minimum unit when all are zero. (edit protocol) | src/humanize/time.py review: Ensure omit_zero correctly filters out zero intermediate or higher units, falling back to the minimum unit zero representation if all units are zero."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10523,
+      "completion_tokens": 665
+    },
+    "attempts": 1,
+    "notes": "Independent test suite covering Tiers 1, 2, and 3 for the omit_zero feature in precisedelta."
+  },
+  "acceptance_criteria": [
+    "Calling precisedelta with omit_zero=False (default) preserves the existing behavior of including zero units.",
+    "Calling precisedelta with a timedelta having zero days and omit_zero=True omits the day component from the resulting string.",
+    "When multiple intermediate units are zero and omit_zero=True, all of them are omitted from the formatted string.",
+    "If all units evaluate to zero and omit_zero=True, the function returns the zero representation corresponding to the minimum unit.",
+    "The signature of precisedelta accepts `omit_zero: bool = False` as a keyword argument."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

@@ -1,0 +1,44 @@
+diff --git a/src/humanize/filesize.py b/src/humanize/filesize.py
+index 386752b..5e35899 100644
+--- a/src/humanize/filesize.py
++++ b/src/humanize/filesize.py
+@@ -41,6 +41,7 @@ def naturalsize(
+     binary: bool = False,
+     gnu: bool = False,
+     format: str = "%.1f",
++    uppercase: bool = False,
+ ) -> str:
+     """Format a number of bytes like a human-readable filesize (e.g. 10 kB).
+ 
+@@ -88,14 +89,19 @@ def naturalsize(
+         suffix = suffixes["decimal"]
+ 
+     base = 1024 if (gnu or binary) else 1000
+-    bytes_ = float(value)
++    try:
++        bytes_ = float(value)
++    except (TypeError, ValueError):
++        return str(value)
+     abs_bytes = abs(bytes_)
+ 
+     if abs_bytes == 1 and not gnu:
+-        return _("%d Byte") % int(bytes_)
++        res = _("%d Byte") % int(bytes_)
++        return res.upper() if uppercase else res
+ 
+     if abs_bytes < base:
+-        return f"{int(bytes_)}B" if gnu else _("%d Bytes") % int(bytes_)
++        res = f"{int(bytes_)}B" if gnu else _("%d Bytes") % int(bytes_)
++        return res.upper() if uppercase else res
+ 
+     from math import log
+ 
+@@ -108,4 +114,7 @@ def naturalsize(
+         exp += 1
+     space = "" if gnu else " "
+     ret: str = format % (bytes_ / (base**exp)) + space + _(suffix[exp - 1])
+-    return ret
++    if uppercase:
++        # Ensure 'i' in KiB becomes 'I' as per specification (e.g. '2.9 KIB')
++        ret = ret.replace('i', 'I')
++    return ret.upper() if uppercase else ret

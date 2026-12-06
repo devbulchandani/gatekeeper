@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite is fully aligned with the task specifications across all tiers. The tier 1 test validates backwards compatibility without specifying `omit_zero`, the tier 2 test verifies basic zero omission behaviour on multi-unit deltas, and the tier 3 test comprehensively checks parameterized cases for both default and omitted behaviors matching the exact function signature and requirements outlined in the prompt."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1372,
+    "completion_tokens": 106
+  }
+}

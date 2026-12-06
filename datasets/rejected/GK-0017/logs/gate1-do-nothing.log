@@ -1,0 +1,32 @@
+$ docker run --rm --name gk-61d89e58a5c9 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-h75f1vlw:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.192s
+--- stdout ---
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+__________________ test_naturalsize_tier2_abbreviated_decimal __________________
+
+    @pytest.mark.tier2
+    def test_naturalsize_tier2_abbreviated_decimal() -> None:
+        """Calling naturalsize with abbreviated=True returns abbreviated decimal suffix (Tier 2)."""
+>       assert humanize.naturalsize(3000000, abbreviated=True) == "3.0 M"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturalsize() got an unexpected keyword argument 'abbreviated'
+
+tests/test_gatekeeper.py:19: TypeError
+__________________ test_naturalsize_tier3_binary_abbreviated ___________________
+
+    @pytest.mark.tier3
+    def test_naturalsize_tier3_binary_abbreviated() -> None:
+        """Calling naturalsize with binary=True and abbreviated=True returns binary abbreviated suffix (Tier 3)."""
+>       result = humanize.naturalsize(3000, binary=True, abbreviated=True)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: naturalsize() got an unexpected keyword argument 'abbreviated'
+
+tests/test_gatekeeper.py:25: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturalsize_tier2_abbreviated_decimal
+FAILED tests/test_gatekeeper.py::test_naturalsize_tier3_binary_abbreviated - ...
+2 failed, 1 passed in 0.03s
+
+--- stderr ---
+

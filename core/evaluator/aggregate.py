@@ -59,6 +59,11 @@ def load_reports(
     store = TaskStore(settings, owner)
     found: list[tuple[str, EvaluationReport]] = []
     for bundle in store.all_bundles():
+        # Only certified tasks contribute to the portfolio. A rejected bundle keeps its evaluation
+        # as evidence, but averaging it into the curve would present a task the auditor refused as
+        # benchmark data.
+        if bundle.path.parent != store.accepted_dir:
+            continue
         path = store.evaluations_dir / report_filename(bundle.task.task_id, protocol)
         if not path.exists():
             continue
@@ -81,6 +86,9 @@ def aggregate_evaluations(
         )
         return curve
 
+    curve.notes.append(
+        "only certified (accepted) tasks contribute; rejected evaluations stay stored as evidence"
+    )
     per_model: dict[str, dict[str, list[float]]] = {}
     per_model_tasks: dict[str, list[TaskContribution]] = {}
     for task_id, report in reports:

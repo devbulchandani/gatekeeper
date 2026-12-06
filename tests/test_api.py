@@ -3,27 +3,32 @@
 from __future__ import annotations
 
 import json
+import time
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.main import app, auth_store_dep, settings_dep, store_dep
+from backend.main import _status_of, app, auth_store_dep, settings_dep, store_dep
 from core.auth import AuthStore
 from core.campaign import CampaignReport
 from core.config import Settings
+from core.jobs import registry as job_registry
 from core.models import (
     AuditReport,
+    EvaluationReport,
     Gate1Result,
     Gate2Result,
     Gate3Result,
     Gate4Result,
     Gates,
+    ModelEvaluation,
     RepositoryRef,
     Specifications,
     TaskSpec,
     utcnow,
 )
-from core.store import TaskStore
+from core.store import TaskBundle, TaskStore
 
 
 def _settings(tmp_path, *, allow_anonymous: bool = True) -> Settings:
@@ -344,3 +349,136 @@ def test_admin_key_lists_accounts(strict_client) -> None:
     assert [entry["email"] for entry in response.json()] == ["ada@example.com"]
     denied = operator.get("/api/admin/accounts", headers={"Authorization": "Bearer gk_invalid"})
     assert denied.status_code == 401
+
+
+# ---------------------------------------------------------------------------
+# Jobs: the POST endpoints submit work and return 202 {job_id}
+# ---------------------------------------------------------------------------
+def _task_spec(task_id: str = "GK-0002") -> TaskSpec:
+    return TaskSpec(
+        task_id=task_id,
+        seed=42,
+        title="Add a custom conjunction option to natural_list",
+        category="feature",
+        difficulty="easy",
+        repository=RepositoryRef(url="https://github.com/python-humanize/humanize", commit="8faaddc54607"),
+        specifications=Specifications(tier1="a", tier2="bb", tier3="ccc"),
+        target_files=["src/humanize/lists.py"],
+    )
+
+
+class _Generated:
+    def __init__(self, task_id: str = "GK-0002") -> None:
+        self.task = _task_spec(task_id)
+        self.path = Path("/tmp") / task_id
+
+
+def _wait_job(client: TestClient, job_id: str, timeout: float = 5.0) -> dict:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        response = client.get(f"/api/jobs/{job_id}")
+        assert response.status_code == 200, response.text
+        payload = response.json()
+        if payload["status"] in {"succeeded", "failed"}:
+            return payload
+        time.sleep(0.02)
+    raise AssertionError(f"job {job_id} did not finish within {timeout}s")
+
+
+def test_generate_returns_202_and_completes_as_a_job(client, monkeypatch) -> None:
+    monkeypatch.setattr("backend.main.generate_task", lambda *a, **k: _Generated())
+    response = client.post("/api/tasks/generate", json={"repo": "https://github.com/x/y", "seed": 7})
+    assert response.status_code == 202
+    body = response.json()
+    assert body["kind"] == "generate"
+    assert body["job_id"]
+    snapshot = _wait_job(client, body["job_id"])
+    assert snapshot["status"] == "succeeded"
+    assert snapshot["result"]["task_id"] == "GK-0002"
+    assert "generating" in snapshot["log_tail"]
+    # The job is owner-scoped: the anonymous demo caller can read it back.
+    listed = [entry["job_id"] for entry in client.get("/api/jobs").json()]
+    assert body["job_id"] in listed
+
+
+def test_job_failure_exposes_the_real_error(client, monkeypatch) -> None:
+    def boom(*args, **kwargs):
+        raise RuntimeError("all models in the fallback chain failed: 503")
+
+    monkeypatch.setattr("backend.main.generate_task", boom)
+    response = client.post("/api/tasks/generate", json={"repo": "https://github.com/x/y"})
+    assert response.status_code == 202
+    snapshot = _wait_job(client, response.json()["job_id"])
+    assert snapshot["status"] == "failed"
+    assert snapshot["error"] == "RuntimeError: all models in the fallback chain failed: 503"
+    assert "Traceback (most recent call last)" in snapshot["log_tail"]
+
+
+def test_sync_mode_keeps_the_blocking_behaviour(client, monkeypatch) -> None:
+    monkeypatch.setattr("backend.main.generate_task", lambda *a, **k: _Generated())
+    response = client.post(
+        "/api/tasks/generate?sync=true", json={"repo": "https://github.com/x/y"}
+    )
+    assert response.status_code == 200
+    assert response.json()["task_id"] == "GK-0002"
+
+
+def test_audit_and_evaluate_submit_jobs(client, monkeypatch) -> None:
+    report = AuditReport(
+        task_id="GK-0001",
+        decision="accepted",
+        gates=Gates(
+            gate1_reference=Gate1Result(status="passed"),
+            gate2_mutation=Gate2Result(status="passed", mutation_score=100.0),
+            gate3_saboteur=Gate3Result(status="passed"),
+            gate4_alignment=Gate4Result(status="passed"),
+        ),
+    )
+    monkeypatch.setattr("backend.main.audit_task", lambda *a, **k: report)
+    response = client.post("/api/tasks/GK-0001/audit")
+    assert response.status_code == 202
+    snapshot = _wait_job(client, response.json()["job_id"])
+    assert snapshot["status"] == "succeeded"
+    assert snapshot["result"]["decision"] == "accepted"
+    assert snapshot["result"]["task_id"] == "GK-0001"
+
+    def fake_evaluate(settings, task_id, *, models, tiers, protocol, owner):
+        # Echo the arguments the endpoint forwarded: the job result must reflect the request,
+        # not a default, or the UI would evaluate the wrong protocol without saying so.
+        return EvaluationReport(
+            task_id=task_id,
+            protocol=protocol,
+            executed_tiers=tiers,
+            models=[ModelEvaluation(model=model) for model in models],
+        )
+
+    monkeypatch.setattr("backend.main.evaluate_task", fake_evaluate)
+    response = client.post(
+        "/api/tasks/GK-0001/evaluate",
+        json={"models": ["m"], "tiers": ["tier1"], "protocol": "agent"},
+    )
+    assert response.status_code == 202
+    snapshot = _wait_job(client, response.json()["job_id"])
+    assert snapshot["status"] == "succeeded"
+    assert snapshot["result"]["task_id"] == "GK-0001"
+    assert snapshot["result"]["protocol"] == "agent"
+    assert snapshot["result"]["executed_tiers"] == ["tier1"]
+    assert "agent" in snapshot["log_tail"]
+
+
+def test_unknown_or_foreign_job_is_404(client) -> None:
+    assert client.get("/api/jobs/does-not-exist").status_code == 404
+    foreign = job_registry.submit(lambda job: "done", kind="demo", owner="someone-else")
+    job_registry.wait(foreign.id, timeout=5)
+    # Existence is not disclosed across owners.
+    assert client.get(f"/api/jobs/{foreign.id}").status_code == 404
+
+
+def test_owner_status_uses_the_owner_store(tmp_path) -> None:
+    settings = _settings(tmp_path)
+    store = TaskStore(settings, "ada")
+    store.ensure_dirs()
+    accepted = TaskBundle(task=_task_spec("GK-0002"), path=store.accepted_dir / "GK-0002")
+    rejected = TaskBundle(task=_task_spec("GK-0003"), path=store.rejected_dir / "GK-0003")
+    assert _status_of(store, accepted) == "accepted"
+    assert _status_of(store, rejected) == "rejected"

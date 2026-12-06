@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16965,
+      "completion_tokens": 528
+    },
+    "latency_s": 2.962,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 14220,
+      "completion_tokens": 995
+    },
+    "attempts": 3,
+    "notes": "src/humanize/time.py: Add omit_zero keyword argument to naturaldelta and handle omitting zero sub-components when True. (edit protocol) | src/humanize/time.py review: Add omit_zero support to naturaltime as well and pass it through to naturaldelta."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10533,
+      "completion_tokens": 390
+    },
+    "attempts": 1,
+    "notes": "Independent acceptance test suite targeting naturaldelta omit_zero enhancement across tier1, tier2, and tier3 requirements."
+  },
+  "acceptance_criteria": [
+    "Calling naturaldelta without omit_zero preserves exact backwards-compatible output for all inputs.",
+    "Calling naturaldelta with a timedelta of 1 year and 0 days with omit_zero=True returns '1 year' instead of '1 year, 0 days' (or equivalent component formatting).",
+    "Passing omit_zero=True to naturaldelta on non-compound durations (e.g. 30 minutes) yields the standard string '30 minutes'.",
+    "The function signature of naturaldelta accepts the new `omit_zero: bool = False` keyword argument without error."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

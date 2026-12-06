@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16948,
+      "completion_tokens": 486
+    },
+    "latency_s": 2.676,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 7102,
+      "completion_tokens": 383
+    },
+    "attempts": 1,
+    "notes": "src/humanize/time.py: Add strip argument to naturaltime to omit tense suffixes per the specification. (edit protocol) | src/humanize/time.py review skipped: attempt 1: edit 1: find text does not occur in the file (first line: 'def naturaltime('); attempt 2: edit 1: find text does not occur in the file (first line: 'def naturaltime('); attempt 3: edit 1: find text does not occur in the file (first line: 'def naturalti"
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 10515,
+      "completion_tokens": 496
+    },
+    "attempts": 1,
+    "notes": "Independent pytest module asserting naturaltime strip option behavior across tiers 1, 2, and 3."
+  },
+  "acceptance_criteria": [
+    "Calling naturaltime with strip=True on a timedelta returns the natural delta string without 'ago' or 'from now'.",
+    "Calling naturaltime with strip=False (default) preserves the existing tense suffix behavior exactly.",
+    "Calling naturaltime with strip=True on zero duration returns 'a moment' (or equivalent untensed representation) rather than 'now'.",
+    "Passing an invalid or non-date value to naturaltime with strip=True still returns str(value) unchanged."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

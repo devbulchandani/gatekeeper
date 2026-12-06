@@ -1,0 +1,61 @@
+$ docker run --rm --name gk-2f6358e0b084 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0028-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-ub9zy1n3:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.892s
+--- stdout ---
+...F.....F...                                                            [100%]
+=================================== FAILURES ===================================
+_____________ test_tier2_naturalsize_variations[300-kwargs2-300B] ______________
+
+value = 300, kwargs = {'gnu': True, 'uppercase': True}, expected = '300B'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "value, kwargs, expected",
+        [
+            (3000000, {"uppercase": True}, "3.0 MB"),
+            (3000, {"binary": True, "uppercase": True}, "2.9 KIB"),
+            (300, {"gnu": True, "uppercase": True}, "300B"),
+            (3000, {"gnu": True, "uppercase": True}, "2.9K"),
+            (3000000, {}, "3.0 MB"),
+        ],
+    )
+    def test_tier2_naturalsize_variations(value, kwargs, expected):
+>       assert humanize.naturalsize(value, **kwargs) == expected
+E       AssertionError: assert '300 BYTES' == '300B'
+E         
+E         - 300B
+E         + 300 BYTES
+
+tests/test_gatekeeper.py:22: AssertionError
+____ test_tier3_naturalsize_strict_behavior[300-False-True-%.1f-True-300B] _____
+
+value = 300, binary = False, gnu = True, fmt = '%.1f', uppercase = True
+expected = '300B'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "value, binary, gnu, fmt, uppercase, expected",
+        [
+            (3000000, False, False, "%.1f", False, "3.0 MB"),
+            (3000000, False, False, "%.1f", True, "3.0 MB"),
+            (3000, True, False, "%.1f", True, "2.9 KIB"),
+            (300, False, True, "%.1f", True, "300B"),
+            (3000, False, True, "%.1f", True, "2.9K"),
+            (1, False, False, "%.1f", True, "1 BYTE"),
+            ("invalid", False, False, "%.1f", True, "invalid"),
+        ],
+    )
+    def test_tier3_naturalsize_strict_behavior(value, binary, gnu, fmt, uppercase, expected):
+>       assert humanize.naturalsize(value, binary=binary, gnu=gnu, format=fmt, uppercase=uppercase) == expected
+E       AssertionError: assert '300 BYTES' == '300B'
+E         
+E         - 300B
+E         + 300 BYTES
+
+tests/test_gatekeeper.py:39: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_tier2_naturalsize_variations[300-kwargs2-300B]
+FAILED tests/test_gatekeeper.py::test_tier3_naturalsize_strict_behavior[300-False-True-%.1f-True-300B]
+2 failed, 11 passed in 0.04s
+
+--- stderr ---
+

@@ -1,0 +1,29 @@
+diff --git a/src/humanize/time.py b/src/humanize/time.py
+index ea91b88..cd5eac7 100644
+--- a/src/humanize/time.py
++++ b/src/humanize/time.py
+@@ -260,6 +260,7 @@ def naturaldelta(
+ def naturaltime(
+     value: dt.datetime | dt.timedelta | float,
+     future: bool = False,
++    strip: bool = False,
+     months: bool = True,
+     minimum_unit: str = "seconds",
+     when: dt.datetime | None = None,
+@@ -299,12 +300,15 @@ def naturaltime(
+     if isinstance(value, (dt.datetime, dt.timedelta)):
+         future = date > now
+ 
+-    ago = _("%s from now") if future else _("%s ago")
+     delta = naturaldelta(delta, months, minimum_unit)
+ 
++    if strip:
++        return delta
++
+     if delta == _("a moment"):
+         return _("now")
+ 
++    ago = _("%s from now") if future else _("%s ago")
+     return str(ago % delta)
+ 
+ 

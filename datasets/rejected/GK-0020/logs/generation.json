@@ -1,0 +1,41 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16961,
+      "completion_tokens": 587
+    },
+    "latency_s": 2.866,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 6619,
+      "completion_tokens": 455
+    },
+    "attempts": 1,
+    "notes": "src/humanize/number.py: Add optional comma keyword argument to intword to format the numeric portion with intcomma style formatting. (edit protocol) | src/humanize/number.py review skipped: attempt 1: edits produced no change; attempt 2: edits produced no change; attempt 3: edit 1: find text does not occur in the file (first line: 'def intword(value: NumberOrString, format: str = \"%.1f\") -> str:')"
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 12020,
+      "completion_tokens": 830
+    },
+    "attempts": 3,
+    "notes": "Acceptance suite covering Tiers 1, 2, and 3 for the intword comma argument feature with valid JSON escapes."
+  },
+  "acceptance_criteria": [
+    "Calling intword(1_234_567, comma=True) produces a string with thousands separators in the numeric part, such as '1.2 million' or formatted accordingly.",
+    "Calling intword(1_234_567) without the comma argument returns '1.2 million', preserving exact backwards compatibility.",
+    "Calling intword(1_234_567_890, comma=True) correctly incorporates thousands separators in large numbers.",
+    "When comma=False is explicitly passed, the output matches default behavior.",
+    "Non-finite inputs and invalid string inputs to intword continue to return appropriate fallback strings like 'NaN' or the string value itself when comma=True is passed."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

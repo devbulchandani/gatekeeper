@@ -19,7 +19,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from core.alignment import detect_contradictions
+from core.alignment import detect_contradictions, detect_tier_interface_leaks
 from core.config import Settings
 from core.llm import LLMRouter, LLMError, build_client
 from core.models import Gate4Result, TaskSpec, TierAlignmentIssue
@@ -94,6 +94,7 @@ def run_gate4(
     log_dir: Path,
     *,
     client: LLMRouter | None = None,
+    starter_text: str = "",
 ) -> Gate4Result:
     log_dir = Path(log_dir) / "gate4"
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -129,6 +130,51 @@ def run_gate4(
                         "locations": list(c.locations),
                     }
                     for c in contradictions
+                ],
+                indent=2,
+            )
+        )
+        return result
+
+    # Deterministic tier-interface check: a lower-tier test may not require a keyword argument
+    # that only a higher tier declares. The judge passed exactly this defect in GK-0019, which
+    # made its tier-1 evaluation score a false negative rather than a measurement.
+    leaks = detect_tier_interface_leaks(
+        tests_text,
+        {
+            "tier1": task.specifications.tier1,
+            "tier2": task.specifications.tier2,
+            "tier3": task.specifications.tier3,
+        },
+        starter_text=starter_text,
+    )
+    if leaks:
+        result.status = "failed"
+        result.reasons = [f"tier interface leak: {leak.describe()}" for leak in leaks]
+        result.issues = [
+            TierAlignmentIssue(
+                test_name=leak.test_name,
+                tier=leak.tier,
+                assertion=leak.keyword,
+                issue=leak.describe(),
+            )
+            for leak in leaks
+        ]
+        result.summary = (
+            "A lower-tier test requires an interface that only a higher tier documents, so a correct "
+            "implementation of that tier cannot pass it; the tier assignment is wrong and the task is "
+            "rejected on test quality."
+        )
+        (log_dir / "tier_leaks.json").write_text(
+            json.dumps(
+                [
+                    {
+                        "test_name": leak.test_name,
+                        "tier": leak.tier,
+                        "keyword": leak.keyword,
+                        "location": leak.location,
+                    }
+                    for leak in leaks
                 ],
                 indent=2,
             )

@@ -1,0 +1,35 @@
+diff --git a/src/humanize/number.py b/src/humanize/number.py
+index e5a2612..eb025a3 100644
+--- a/src/humanize/number.py
++++ b/src/humanize/number.py
+@@ -91,7 +91,8 @@ def _format_not_finite(value: float) -> str:
+     return ""
+ 
+ 
+-def ordinal(value: NumberOrString, gender: str = "male") -> str:
++def ordinal(value: NumberOrString, gender: str | tuple = "male") -> str:
++    from collections.abc import Iterable
+     """Converts an integer to its ordinal as a string.
+ 
+     For example, 1 is "1st", 2 is "2nd", 3 is "3rd", etc. Works for any integer or
+@@ -136,9 +137,18 @@ def ordinal(value: NumberOrString, gender: str = "male") -> str:
+         value = int(value)
+     except (TypeError, ValueError):
+         return str(value)
+-    gender = "male" if gender == "male" else "female"
++    if isinstance(gender, str):
++        gender_key = "male" if gender == "male" else "female"
++        suffixes = _ORDINAL_SUFFIXES[gender_key]
++    elif isinstance(gender, Iterable) and not isinstance(gender, (str, bytes)):
++        suffixes = list(gender)
++        if len(suffixes) != 10:
++            suffixes = _ORDINAL_SUFFIXES["male"]
++    else:
++        suffixes = _ORDINAL_SUFFIXES["male"]
+     digit = 0 if value % 100 in (11, 12, 13) else value % 10
+-    return f"{value}{P_(*_ORDINAL_SUFFIXES[gender][digit])}"
++    suffix = suffixes[digit]
++    return f"{value}{P_(*suffix) if isinstance(suffix, tuple) else suffix}"
+ 
+ 
+ def intcomma(value: NumberOrString, ndigits: int | None = None) -> str:

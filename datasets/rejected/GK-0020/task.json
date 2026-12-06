@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0020",
+  "seed": 208,
+  "title": "Add a per-thousand delimiter or custom separator argument to intword",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add an option to intword to format the numeric portion using thousands separators.",
+    "tier2": "Enhance the intword function with an optional boolean or string argument (or similar formatting control) that inserts thousands separators (such as commas) into the numeric part of the large number representation. When disabled or omitted, existing output formats remain completely unchanged.",
+    "tier3": "Add an optional keyword argument `comma: bool = False` to the `intword` function in `src/humanize/number.py`. When `comma=True`, the numeric portion before the word suffix (e.g. '1.2' or '1234') should have its integer part formatted with `intcomma` style formatting using the current locale's thousands separator. For example, `intword(1_234_567_890, comma=True)` should return `'1.23 billion'` or equivalent depending on format, or more precisely, if the chopped/formatted number has an integer part, it gets thousands comma-separated. Specifically, if `comma=True`, format the rounded value or number portion using `intcomma` or apply thousands grouping to the integer part of the numeric component before appending the unit. If `comma=False`, the output must be identical to the default behavior. Invalid or non-finite inputs must still be handled as before."
+  },
+  "target_files": [
+    "src/humanize/number.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T08:32:16+00:00"
+}

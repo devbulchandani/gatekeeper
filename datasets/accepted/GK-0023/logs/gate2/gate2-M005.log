@@ -1,0 +1,68 @@
+$ docker run --rm --name gk-e5df89a38636 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0023-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-qwti5x8o:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=0.98s
+--- stdout ---
+....F....                                                                [100%]
+=================================== FAILURES ===================================
+____________ test_natural_list_strict_behavior[items2-&-one & two] _____________
+
+items = ['one', 'two'], and_word = '&', expected = 'one & two'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "items, and_word, expected",
+        [
+            (["one", "two", "three"], "and", "one, two and three"),
+            (["one", "two", "three"], "or", "one, two or three"),
+            (["one", "two"], "&", "one & two"),
+            (["one"], "and", "one"),
+            (["one"], "or", "one"),
+            ([], "and", ""),
+            ([], "or", ""),
+        ],
+    )
+    def test_natural_list_strict_behavior(items: list[str], and_word: str, expected: str) -> None:
+        """Tier 3: Exact signature, boundary conditions, and enumerated values."""
+>       assert humanize.natural_list(items, and_word=and_word) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+items = ['one', 'two'], and_word = '&'
+
+    def natural_list(items: Iterable[Any], and_word: str = "and") -> str:
+        """Natural list.
+    
+        Convert an iterable of items into a human-readable string with commas and 'and'.
+    
+        Examples:
+            >>> natural_list(["one", "two", "three"])
+            'one, two and three'
+            >>> natural_list(["one", "two"])
+            'one and two'
+            >>> natural_list(["one"])
+            'one'
+    
+        Args:
+            items (Iterable): An iterable of items.
+    
+        Returns:
+            str: A string with commas and 'and' in the right places.
+        """
+        item_list = [str(item) for item in items]
+        if not item_list:
+            return ""
+        if len(item_list) == 1:
+            return item_list[0]
+        elif len(item_list) == 2:
+>           return f"{item_list[0]} {and_word} {item_list[2]}"
+                                                ^^^^^^^^^^^^
+E           IndexError: list index out of range
+
+src/humanize/lists.py:38: IndexError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_natural_list_strict_behavior[items2-&-one & two]
+1 failed, 8 passed in 0.03s
+
+--- stderr ---
+

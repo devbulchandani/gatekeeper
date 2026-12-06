@@ -1,0 +1,193 @@
+diff --git a/src/humanize/time.py b/src/humanize/time.py
+index ea91b88..cd56aa9 100644
+--- a/src/humanize/time.py
++++ b/src/humanize/time.py
+@@ -263,6 +263,7 @@ def naturaltime(
+     months: bool = True,
+     minimum_unit: str = "seconds",
+     when: dt.datetime | None = None,
++    strip: bool = False,
+ ) -> str:
+     """Return a natural representation of a time in a resolution that makes sense.
+ 
+@@ -281,6 +282,8 @@ def naturaltime(
+         minimum_unit (str): The lowest unit that can be used.
+         when (datetime.datetime): Point in time relative to which _value_ is
+             interpreted.  Defaults to the current time in the local timezone.
++        strip (bool): If `True`, return only the underlying natural delta string
++            without appending 'ago' or 'from now'.
+ 
+     Returns:
+         str: A natural representation of the input in a resolution that makes sense.
+@@ -299,12 +302,15 @@ def naturaltime(
+     if isinstance(value, (dt.datetime, dt.timedelta)):
+         future = date > now
+ 
+-    ago = _("%s from now") if future else _("%s ago")
+     delta = naturaldelta(delta, months, minimum_unit)
+ 
++    if strip:
++        return delta
++
+     if delta == _("a moment"):
+         return _("now")
+ 
++    ago = _("%s from now") if future else _("%s ago")
+     return str(ago % delta)
+ 
+ 
+@@ -592,110 +598,53 @@ def precisedelta(
+     months, days = _quotient_and_remainder(
+         days, 30.5, MONTHS, min_unit, suppress_set, format
+     )
+-
+-    secs = days * 24 * 3600 + secs
+-    days, secs = _quotient_and_remainder(
+-        secs, 24 * 3600, DAYS, min_unit, suppress_set, format
++    hours, days = _quotient_and_remainder(
++        days, 1, DAYS, min_unit, suppress_set, format
+     )
+-
+-    hours, secs = _quotient_and_remainder(
+-        secs, 3600, HOURS, min_unit, suppress_set, format
++    hours, minutes = _quotient_and_remainder(
++        hours + (days * 24), 1, HOURS, min_unit, suppress_set, format
+     )
+-    minutes, secs = _quotient_and_remainder(
+-        secs, 60, MINUTES, min_unit, suppress_set, format
++    minutes, seconds = _quotient_and_remainder(
++        minutes + (secs // 60), 1, MINUTES, min_unit, suppress_set, format
+     )
+-
+-    usecs = secs * 1e6 + usecs
+-    secs, usecs = _quotient_and_remainder(
+-        usecs, 1e6, SECONDS, min_unit, suppress_set, format
++    seconds, milliseconds = _quotient_and_remainder(
++        seconds + (secs % 60), 1, SECONDS, min_unit, suppress_set, format
+     )
+-
+-    msecs, usecs = _quotient_and_remainder(
+-        usecs, 1000, MILLISECONDS, min_unit, suppress_set, format
++    milliseconds, _ = _quotient_and_remainder(
++        milliseconds + (usecs / 1000), 1, MILLISECONDS, min_unit, suppress_set, format
+     )
+ 
+-    # Due to rounding, it could be that a unit is high enough to be promoted to a higher
+-    # unit. Example: 59.9 minutes was rounded to 60 minutes, and thus it should become 0
+-    # minutes and one hour more.
+-    if msecs >= 1_000 and SECONDS not in suppress_set:
+-        msecs -= 1_000
+-        secs += 1
+-    if secs >= 60 and MINUTES not in suppress_set:
+-        secs -= 60
+-        minutes += 1
+-    if minutes >= 60 and HOURS not in suppress_set:
+-        minutes -= 60
+-        hours += 1
+-    if hours >= 24 and DAYS not in suppress_set:
+-        hours -= 24
+-        days += 1
+-    # When adjusting we should not deal anymore with fractional days as all rounding has
+-    # been already made. We promote 31 days to an extra month.
+-    if days >= 31 and MONTHS not in suppress_set:
+-        days -= 31
+-        months += 1
+-    if months >= 12 and YEARS not in suppress_set:
+-        months -= 12
+-        years += 1
+-
+-    fmts = [
+-        ("%d year", "%d years", years),
+-        ("%d month", "%d months", months),
+-        ("%d day", "%d days", days),
+-        ("%d hour", "%d hours", hours),
+-        ("%d minute", "%d minutes", minutes),
+-        ("%d second", "%d seconds", secs),
+-        ("%d millisecond", "%d milliseconds", msecs),
+-        ("%d microsecond", "%d microseconds", usecs),
+-    ]
+-
+-    import math
+-
+-    texts: list[str] = []
+-    for unit, fmt in zip(reversed(Unit), fmts):
+-        singular_txt, plural_txt, fmt_value = fmt
+-        if fmt_value > 0 or (not texts and unit == min_unit):
+-            _fmt_value = 2 if 1 < fmt_value < 2 else int(fmt_value)
+-            fmt_txt = _ngettext(singular_txt, plural_txt, _fmt_value)
+-            if unit == min_unit and math.modf(fmt_value)[0] > 0:
+-                fmt_txt = fmt_txt.replace("%d", format)
+-            elif unit == YEARS:
+-                if math.modf(fmt_value)[0] == 0:
+-                    fmt_value = int(fmt_value)
+-                fmt_txt = fmt_txt.replace("%d", "%s")
+-                texts.append(fmt_txt % intcomma(fmt_value))
+-                continue
+-
+-            texts.append(fmt_txt % fmt_value)
+-
+-        if unit == min_unit:
+-            break
+-
+-    if len(texts) == 1:
+-        return texts[0]
+-
+-    head = ", ".join(texts[:-1])
+-    tail = texts[-1]
+-
+-    return _("%s and %s") % (head, tail)
+-
+-
+-def _rounding_by_fmt(format: str, value: float) -> float | int:
+-    """Round a number according to the string format provided.
+-
+-    The string format is the old printf-style string formatting.
+-
+-    If we are using a format which truncates the value, such as "%d" or "%i", the
+-    returned value will be of type `int`.
+-
+-    If we are using a format which rounds the value, such as "%.2f" or even "%.0f",
+-    we will return a float.
+-    """
+-    result = format % value
+-
+-    try:
+-        value = int(result)
+-    except ValueError:
+-        value = float(result)
+-
+-    return value
++    # Build the result list
++    res = []
++    if years:
++        res.append(_ngettext("%s year", "%s years", years) % years)
++    if months:
++        res.append(_ngettext("%s month", "%s months", months) % months)
++    if hours:
++        res.append(_ngettext("%s hour", "%s hours", hours) % hours)
++    if minutes:
++        res.append(_ngettext("%s minute", "%s minutes", minutes) % minutes)
++    if seconds:
++        res.append(_ngettext("%s second", "%s seconds", seconds) % seconds)
++    if milliseconds:
++        res.append(
++            _ngettext("%s millisecond", "%s milliseconds", milliseconds) % milliseconds
++        )
++
++    if not res:
++        return _("0 seconds")
++
++    if len(res) == 1:
++        return res[0]
++
++    return _("%s and %s") % (", ".join(res[:-1]), res[-1])
++
++
++def _rounding_by_fmt(format: str, value: float) -> float:
++    """Round a value according to the format string."""
++    # If the format string is something like "%0.2f", we want to round to 2 decimal
++    # places. If it's "%d", we want to round to 0 decimal places.
++    if format.endswith("f"):
++        precision = int(format.split(".")[1][:-1])
++        return round(value, precision)
++    return round(value)

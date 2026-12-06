@@ -1,0 +1,93 @@
+$ docker run --rm --name gk-eff903b8df17 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0019-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-581c8c6z:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.091s
+--- stdout ---
+..F..                                                                    [100%]
+=================================== FAILURES ===================================
+__ test_naturaltime_strip_variants[input_val1-30 seconds from now-30 seconds] __
+
+input_val = datetime.timedelta(days=-1, seconds=86370)
+expected_without_strip = '30 seconds from now'
+expected_with_strip = '30 seconds'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "input_val, expected_without_strip, expected_with_strip",
+        [
+            (dt.timedelta(seconds=30), "30 seconds ago", "30 seconds"),
+            (dt.timedelta(seconds=-30), "30 seconds from now", "30 seconds"),
+            (dt.timedelta(0), "now", "a moment"),
+        ],
+    )
+    def test_naturaltime_strip_variants(input_val: dt.timedelta, expected_without_strip: str, expected_with_strip: str) -> None:
+>       assert humanize.naturaltime(input_val, strip=False) == expected_without_strip
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_gatekeeper.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = datetime.timedelta(days=-1, seconds=86370), future = True, strip = False
+months = True, minimum_unit = 'seconds', when = None
+
+    def naturaltime(
+        value: dt.datetime | dt.timedelta | float,
+        future: bool = False,
+        strip: bool = False,
+        months: bool = True,
+        minimum_unit: str = "seconds",
+        when: dt.datetime | None = None,
+    ) -> str:
+        """Return a natural representation of a time in a resolution that makes sense.
+    
+        This is more or less compatible with Django's `naturaltime` filter.
+    
+        The time will be rounded to the nearest unit that makes sense.
+    
+        Args:
+            value (datetime.datetime, datetime.timedelta, int or float): A `datetime`, a
+                `timedelta`, or a number of seconds.
+            future (bool): Ignored for `datetime`s and `timedelta`s, where the tense is
+                always figured out based on the current time. For integers and floats, the
+                return value will be past tense by default, unless future is `True`.
+            months (bool): If `True`, then a number of months (based on 30.5 days) will be
+                used for fuzziness between years.
+            minimum_unit (str): The lowest unit that can be used.
+            when (datetime.datetime): Point in time relative to which _value_ is
+                interpreted.  Defaults to the current time in the local timezone.
+    
+        Returns:
+            str: A natural representation of the input in a resolution that makes sense.
+        """
+        import datetime as dt
+    
+        value = _convert_aware_datetime(value)
+        when = _convert_aware_datetime(when)
+    
+        now = when or _now()
+    
+        date, delta = _date_and_delta(value, now=now)
+        if date is None:
+            return str(value)
+        # determine tense by value only if datetime/timedelta were passed
+        if isinstance(value, (dt.datetime, dt.timedelta)):
+            future = date > now
+    
+        delta = naturaldelta(delta, months, minimum_unit)
+    
+        if strip:
+            return delta
+    
+        if delta == _("a moment"):
+            return _("now")
+    
+        ago = _("") if future else _("%s ago")
+>       return str(ago % delta)
+                   ^^^^^^^^^^^
+E       TypeError: not all arguments converted during string formatting
+
+src/humanize/time.py:312: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturaltime_strip_variants[input_val1-30 seconds from now-30 seconds]
+1 failed, 4 passed in 0.05s
+
+--- stderr ---
+

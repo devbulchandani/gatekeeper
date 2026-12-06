@@ -150,7 +150,14 @@ def audit_task(
         # Alignment evidence is cheap and explains why a rejected task failed: a contradictory
         # hidden test is a specification/test defect, not an implementation defect.
         events.append("running gate4 (prompt/test alignment)")
-        gates.gate4_alignment = run_gate4(settings, task, tests_text, log_dir)
+        starter_text = ""
+        for relative in task.target_files:
+            candidate = ws.prepared_dir / relative
+            if candidate.exists():
+                starter_text += candidate.read_text(errors="replace") + "\n"
+        gates.gate4_alignment = run_gate4(
+            settings, task, tests_text, log_dir, starter_text=starter_text
+        )
         events.append(f"gate4 {gates.gate4_alignment.status}")
     else:
         gates.gate4_alignment.status = "inconclusive"

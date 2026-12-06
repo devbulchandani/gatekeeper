@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite correctly aligns with all specified tiers. The tier1 test checks default ordinal behaviour, the tier2 test validates passing custom suffix sets via the gender parameter, and the tier3 test properly exercises edge cases like 11, 12, 13 indexing and non-integer/non-finite inputs as stated in the strict specification."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1623,
+    "completion_tokens": 103
+  }
+}

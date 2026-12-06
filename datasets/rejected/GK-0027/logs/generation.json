@@ -1,0 +1,40 @@
+{
+  "task_generation": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 16967,
+      "completion_tokens": 388
+    },
+    "latency_s": 2.222,
+    "attempts": 1,
+    "cached": false
+  },
+  "reference": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 3760,
+      "completion_tokens": 1263
+    },
+    "attempts": 2,
+    "notes": "src/humanize/filesize.py: Add width keyword-only argument to naturalsize and right-align the returned string when width is specified. (edit protocol) | src/humanize/filesize.py review: Consolidated return statement with rjust padding logic at the end of naturalsize."
+  },
+  "tests": {
+    "model": "gemini-2.5-flash",
+    "provider": "gemini",
+    "usage": {
+      "prompt_tokens": 6423,
+      "completion_tokens": 372
+    },
+    "attempts": 1,
+    "notes": "Acceptance test suite for naturalsize width parameter across tiers 1, 2, and 3."
+  },
+  "acceptance_criteria": [
+    "Calling naturalsize without the width argument behaves exactly as before.",
+    "Passing width=10 to naturalsize(100) returns a string of length at least 10.",
+    "Passing a width smaller than the natural string length leaves the string unmodified.",
+    "Negative values with width correctly include the negative sign in the padding width calculation."
+  ],
+  "clean_room_note": "tests.md was produced by core.generator.test_gen.generate_tests, which only receives the starter workspace, the task specification and its acceptance criteria. solution.patch and reference source never enter that call."
+}

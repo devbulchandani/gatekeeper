@@ -1,0 +1,38 @@
+$ docker run --rm --name gk-2186fe8bf704 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/GK-0017-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-0l2bm3_h:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.089s
+--- stdout ---
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+____________ test_naturalsize_tier1_default_backwards_compatibility ____________
+
+    @pytest.mark.tier1
+    def test_naturalsize_tier1_default_backwards_compatibility() -> None:
+        """Calling naturalsize without arguments returns standard output (Tier 1)."""
+>       assert humanize.naturalsize(3000000) == "3.0 MB"
+E       AssertionError: assert '3.0 M' == '3.0 MB'
+E         
+E         - 3.0 MB
+E         ?      -
+E         + 3.0 M
+
+tests/test_gatekeeper.py:13: AssertionError
+__________________ test_naturalsize_tier2_abbreviated_decimal __________________
+
+    @pytest.mark.tier2
+    def test_naturalsize_tier2_abbreviated_decimal() -> None:
+        """Calling naturalsize with abbreviated=True returns abbreviated decimal suffix (Tier 2)."""
+>       assert humanize.naturalsize(3000000, abbreviated=True) == "3.0 M"
+E       AssertionError: assert '3.0 MB' == '3.0 M'
+E         
+E         - 3.0 M
+E         + 3.0 MB
+E         ?      +
+
+tests/test_gatekeeper.py:19: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturalsize_tier1_default_backwards_compatibility
+FAILED tests/test_gatekeeper.py::test_naturalsize_tier2_abbreviated_decimal
+2 failed, 1 passed in 0.03s
+
+--- stderr ---
+

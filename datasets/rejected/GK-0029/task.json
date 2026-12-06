@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0029",
+  "seed": 350,
+  "title": "Add a capitalize parameter to naturalday",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Add an option to capitalize the output of naturalday when returning a default formatted date string.",
+    "tier2": "Add an optional boolean argument `capitalize: bool = False` to the `naturalday` function in `src/humanize/time.py`. When `capitalize=True` and the date does not match today, tomorrow, or yesterday (meaning it falls back to `value.strftime(format)`), the resulting formatted string should have its first letter capitalized using `.capitalize()` (or equivalent string capitalization), while keeping existing default behavior intact when `capitalize=False`.",
+    "tier3": "Modify the `naturalday` function signature in `src/humanize/time.py` to `def naturalday(value: dt.date | dt.datetime, format: str = '%b %d', capitalize: bool = False) -> str:`. When `capitalize` is `True`, if the return value of `naturalday` is produced via `value.strftime(format)` (i.e. not 'today', 'tomorrow', 'yesterday', nor the fallback `str(value)` on failure/non-date-ish input), the resulting string must be transformed by calling `.capitalize()` on it. If `capitalize=False` (the default), `naturalday` must behave identically to the existing implementation."
+  },
+  "target_files": [
+    "src/humanize/time.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T08:48:25+00:00"
+}

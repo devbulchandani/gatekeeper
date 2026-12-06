@@ -70,3 +70,81 @@ def test_syntax_error_returns_empty() -> None:
 def test_consistent_assertions_pass() -> None:
     consistent = CONTRADICTORY.replace("== 1", "== 3")
     assert detect_contradictions(consistent, SPEC) == []
+
+
+# ---------------------------------------------------------------------------
+# Tier-interface leaks: a low-tier test may not require a high-tier keyword
+# ---------------------------------------------------------------------------
+from core.alignment import detect_tier_interface_leaks
+
+TIERS = {
+    "tier1": "Add an option to naturaltime to return the delta without a tense suffix.",
+    "tier2": "Add a boolean keyword argument `strip` (default False) to naturaltime.",
+    "tier3": "Add `strip: bool = False` to `naturaltime`; when True omit 'ago'/'from now'.",
+}
+
+LEAKY_TIER1 = '''\
+import pytest
+import humanize
+
+@pytest.mark.tier1
+def test_strip_basic():
+    assert "ago" not in humanize.naturaltime(delta, strip=True)
+'''
+
+CLEAN_TIER1 = '''\
+import pytest
+import humanize
+
+@pytest.mark.tier1
+def test_strip_basic():
+    assert isinstance(humanize.naturaltime(delta), str)
+'''
+
+
+def test_tier1_keyword_only_documented_later_is_a_leak() -> None:
+    leaks = detect_tier_interface_leaks(LEAKY_TIER1, TIERS)
+    assert [leak.keyword for leak in leaks] == ["strip"]
+    leak = leaks[0]
+    assert leak.tier == "tier1"
+    assert leak.test_name == "test_strip_basic"
+    assert "only a higher tier documents" in leak.describe()
+
+
+def test_keyword_stated_in_the_same_tier_is_not_a_leak() -> None:
+    source = LEAKY_TIER1.replace("@pytest.mark.tier1", "@pytest.mark.tier2")
+    assert detect_tier_interface_leaks(source, TIERS) == []
+
+
+def test_existing_starter_keyword_is_not_a_leak() -> None:
+    # `minimum_unit` is an existing public parameter of the starter repository, not a new
+    # requirement, so a low-tier test may keep using it.
+    tiers = {
+        "tier1": "Add a fine-tuning option to precisedelta.",
+        "tier2": "Add a `minimum_unit: str` argument to precisedelta.",
+        "tier3": "Add `minimum_unit: str = 'seconds'` and `fallback` to precisedelta.",
+    }
+    source = '''\
+import pytest
+from humanize import precisedelta
+
+@pytest.mark.tier1
+def test_existing():
+    assert precisedelta(3, minimum_unit="hours")
+'''
+    assert detect_tier_interface_leaks(source, tiers, starter_text="def precisedelta(value, minimum_unit='seconds'):") == []
+
+
+def test_stdlib_and_pytest_keywords_are_ignored() -> None:
+    source = '''\
+import datetime as dt
+import pytest
+import humanize
+
+@pytest.mark.tier1
+@pytest.mark.parametrize("value", [dt.timedelta(seconds=60)])
+def test_plumbing(value):
+    assert isinstance(humanize.naturaltime(value), str)
+'''
+    tiers = {"tier1": "Return a natural string.", "tier2": "Support `seconds: int`.", "tier3": "Support `seconds: int`."}
+    assert detect_tier_interface_leaks(source, tiers) == []

@@ -1,0 +1,34 @@
+$ docker run --rm --name gk-448dee43099d --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src:/workspace/tests -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/python-humanize__humanize/runs/eval-GK-0019-gemini-2.5-flash-tier2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-ti0sc69_:/gkout:rw gatekeeper-repo-python-humanize__humanize-8faaddc5 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header -m tier1 or tier2 tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.08s
+--- stdout ---
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+___________ test_naturaltime_strip_variants[input_val2-now-a moment] ___________
+
+input_val = datetime.timedelta(0), expected_without_strip = 'now'
+expected_with_strip = 'a moment'
+
+    @pytest.mark.tier2
+    @pytest.mark.parametrize(
+        "input_val, expected_without_strip, expected_with_strip",
+        [
+            (dt.timedelta(seconds=30), "30 seconds ago", "30 seconds"),
+            (dt.timedelta(seconds=-30), "30 seconds from now", "30 seconds"),
+            (dt.timedelta(0), "now", "a moment"),
+        ],
+    )
+    def test_naturaltime_strip_variants(input_val: dt.timedelta, expected_without_strip: str, expected_with_strip: str) -> None:
+        assert humanize.naturaltime(input_val, strip=False) == expected_without_strip
+>       assert humanize.naturaltime(input_val, strip=True) == expected_with_strip
+E       AssertionError: assert 'now' == 'a moment'
+E         
+E         - a moment
+E         + now
+
+tests/test_gatekeeper.py:23: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_naturaltime_strip_variants[input_val2-now-a moment]
+1 failed, 3 passed, 1 deselected in 0.03s
+
+--- stderr ---
+

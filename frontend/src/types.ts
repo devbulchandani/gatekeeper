@@ -275,3 +275,27 @@ export interface Me {
   owner: string;
   method: string;
 }
+
+/** A background job (core/jobs.py). The dashboard polls GET /api/jobs/{id}. */
+export type JobStatus = "queued" | "running" | "succeeded" | "failed";
+
+export interface JobSnapshot {
+  job_id: string;
+  kind: string;
+  owner: string;
+  status: JobStatus;
+  stage: string;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  elapsed_s: number;
+  result: Record<string, unknown> | null;
+  error: string | null;
+  log_tail: string;
+}
+
+export interface JobSubmitted {
+  job_id: string;
+  kind: string;
+  status: JobStatus;
+}

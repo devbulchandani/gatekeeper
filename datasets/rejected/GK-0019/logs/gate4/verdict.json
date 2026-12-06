@@ -1,0 +1,13 @@
+{
+  "verdict": {
+    "passed": true,
+    "flagged_assertions": [],
+    "issues": [],
+    "summary": "The hidden test suite fully adheres to the task specifications across all tiers. The tier 1 test verifies the basic requirement of omitting tense suffixes when strip=True. The tier 2 tests correctly check variants including standard behavior and the specific expected output for zero differences ('a moment' when strip=True vs 'now' when strip=False) as mandated by tier 2/3 specifications. The tier 3 tests validate the default argument value, the correct behavior with strip=False, and the fallback handling for invalid inputs matching the specifications."
+  },
+  "model": "gemini:gemini-2.5-flash",
+  "usage": {
+    "prompt_tokens": 1480,
+    "completion_tokens": 139
+  }
+}

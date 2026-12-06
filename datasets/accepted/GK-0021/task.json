@@ -1,0 +1,23 @@
+{
+  "task_id": "GK-0021",
+  "seed": 215,
+  "title": "Add a custom separator argument to natural_list",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "specifications": {
+    "tier1": "Allow natural_list to use a custom separator instead of 'and' for joining the last two items.",
+    "tier2": "Add an optional keyword argument `and_word` (or similar) to `natural_list` in `src/humanize/lists.py` to customize the conjunction word used before the final item. When not provided, it should default to 'and'.",
+    "tier3": "Modify the public function `natural_list` in `src/humanize/lists.py` to accept an optional keyword argument `and_word: str = 'and'`. The signature becomes `natural_list(items: Iterable[Any], and_word: str = 'and') -> str`. When the iterable contains two items, they should be joined as f\"{item_list[0]} {and_word} {item_list[1]}\". When the iterable contains three or more items, the last two items should be joined using f\"{and_word} {item_list[-1]}\" (preceded by commas). If the iterable is empty, return an empty string. If it contains a single item, return that item as a string without using `and_word`."
+  },
+  "target_files": [
+    "src/humanize/lists.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T08:32:47+00:00"
+}

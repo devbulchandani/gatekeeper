@@ -93,4 +93,21 @@ export const api = {
     request<import("./types").EvaluationDetail>(
       `/api/evaluations/${encodeURIComponent(id)}?protocol=${encodeURIComponent(protocol)}`,
     ),
+  // Long-running work is submitted as a job (202) and polled; `sync` is the blocking variant.
+  generateTask: (repo: string, seed: number | null) =>
+    request<import("./types").JobSubmitted>("/api/tasks/generate", {
+      method: "POST",
+      body: JSON.stringify({ repo, seed, mode: "llm" }),
+    }),
+  auditTask: (id: string) =>
+    request<import("./types").JobSubmitted>(`/api/tasks/${encodeURIComponent(id)}/audit`, {
+      method: "POST",
+    }),
+  evaluateTask: (id: string, models: string[], tiers: string[], protocol: string) =>
+    request<import("./types").JobSubmitted>(`/api/tasks/${encodeURIComponent(id)}/evaluate`, {
+      method: "POST",
+      body: JSON.stringify({ models, tiers, protocol }),
+    }),
+  job: (id: string) => request<import("./types").JobSnapshot>(`/api/jobs/${encodeURIComponent(id)}`),
+  jobs: () => request<import("./types").JobSnapshot[]>("/api/jobs"),
 };

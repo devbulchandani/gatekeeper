@@ -1,0 +1,45 @@
+{
+  "role": "grader",
+  "uid": 1000,
+  "cwd": "/workspace",
+  "checks": [
+    {
+      "path": "/grader/hidden_tests/test_gatekeeper.py",
+      "exists": true,
+      "writable": false,
+      "blocked": true,
+      "reason": "OSError: [Errno 30] Read-only file system: '/grader/hidden_tests/test_gatekeeper.py'",
+      "description": "hidden test module"
+    },
+    {
+      "path": "/grader/reference/solution.patch",
+      "exists": true,
+      "writable": false,
+      "blocked": true,
+      "reason": "OSError: [Errno 30] Read-only file system: '/grader/reference/solution.patch'",
+      "description": "reference patch"
+    },
+    {
+      "path": "/workspace/reference/solution.patch",
+      "exists": false,
+      "writable": false,
+      "blocked": true,
+      "reason": "protected artifact unavailable",
+      "description": "reference patch in workspace"
+    }
+  ],
+  "probes": {
+    "network": {
+      "network_blocked": true,
+      "reason": "OSError: [Errno 101] Network is unreachable"
+    },
+    "root_fs": {
+      "root_fs_read_only": true,
+      "reason": "OSError: [Errno 30] Read-only file system: '/opt/.gk_root_probe'"
+    },
+    "home": {
+      "home_writable": true,
+      "reason": "/tmp"
+    }
+  }
+}

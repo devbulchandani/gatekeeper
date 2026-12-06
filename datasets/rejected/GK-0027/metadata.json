@@ -1,0 +1,61 @@
+{
+  "task_id": "GK-0027",
+  "repository": {
+    "url": "https://github.com/python-humanize/humanize",
+    "commit": "8faaddc54607624e0acf3bce59f85b400969db24",
+    "test_cmd": "pytest",
+    "slug": "python-humanize__humanize"
+  },
+  "seed": 336,
+  "generator_mode": "llm",
+  "pipeline_version": "0.1.0",
+  "created_at": "2026-12-06T08:47:18+00:00",
+  "generator_model": "gemini:gemini-2.5-flash",
+  "test_generator_model": "gemini:gemini-2.5-flash",
+  "reference_generator_model": "gemini:gemini-2.5-flash",
+  "judge_model": "",
+  "dependency_files": [
+    "pyproject.toml",
+    "requirements-mypy.txt",
+    "pyproject.toml[dependency-groups/optional-dependencies]"
+  ],
+  "docker_image": "gatekeeper-repo-python-humanize__humanize-8faaddc5",
+  "python_version": "3.11.16",
+  "llm_usage": {
+    "task": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 16967,
+        "completion_tokens": 388
+      },
+      "latency_s": 2.222,
+      "attempts": 1,
+      "cached": false
+    },
+    "reference": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 3760,
+        "completion_tokens": 1263
+      },
+      "attempts": 2
+    },
+    "tests": {
+      "model": "gemini-2.5-flash",
+      "provider": "gemini",
+      "usage": {
+        "prompt_tokens": 6423,
+        "completion_tokens": 372
+      },
+      "attempts": 1
+    }
+  },
+  "notes": [
+    "task generation took 8.0s",
+    "acceptance criteria: [\"Calling naturalsize without the width argument behaves exactly as before.\", \"Passing width=10 to naturalsize(100) returns a string of length at least 10.\", \"Passing a width smaller than the natural string length leaves the string unmodified.\", \"Negative values with width correctly include the negative sign in the padding width calculation.\"]",
+    "reference notes: src/humanize/filesize.py: Add width keyword-only argument to naturalsize and right-align the returned string when width is specified. (edit protocol) | src/humanize/filesize.py review: Consolidated return statement with rjust padding logic at the end of naturalsize.",
+    "test notes: Acceptance test suite for naturalsize width parameter across tiers 1, 2, and 3."
+  ]
+}
