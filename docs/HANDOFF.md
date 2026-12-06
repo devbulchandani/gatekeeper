@@ -11,7 +11,7 @@ _Last updated: 2026-12-06 (second pass). Written for a fresh agent picking up th
 | Local checkout | `/Users/devbulchandani/gatekeeper` |
 | Stack | Python 3.11.16, FastAPI, Pydantic v2, Docker 29.2.1, React 18 + Vite + Tailwind + Recharts, pnpm 9.12.1 |
 | Tests | **171 unit + 2 Docker integration** pass; CI (`.github/workflows/ci.yml`) green |
-| Bundles | **9 certified** (3 humanize: `GK-0009/0021/0023`; 5 shipped click: `GK-0039/0050/0053/0061/0069`; `GK-0068` is a duplicate behaviour kept as evidence), **60 rejected**, 0 staging |
+| Bundles | **9 certified** (3 humanize: `GK-0009/0021/0023`; 5 shipped click: `GK-0039/0050/0053/0061/0069`; `GK-0068` is a duplicate behaviour kept as evidence), **61 rejected**, 0 staging |
 | Harbor | 5 packages in `datasets/harbor/`, each `nop = 0.0` / `oracle = 1.0`; runs in `datasets/harbor-runs/` |
 | Evaluations | `single_shot` for all 3 certified tasks (2 models), plus `GK-0009.agent.json`; `GK-0019` was certified then re-audited and rejected — its report is kept as evidence but excluded from the portfolio |
 | Campaigns | 6 reports in `datasets/campaigns/` (3 from the first pass, 3 from this pass) |
@@ -181,6 +181,44 @@ frontend/src/              router, session, api, hooks (useJob), Shell, Landing,
 datasets/                  committed evidence: accepted/, rejected/, evaluations/, campaigns/, exports/
 tests/                     160 unit tests; docker-marked integration tests
 ```
+
+## Submission artifacts (deck + video)
+
+Both deliverables are generated from repository data — no figure in either is typed by hand.
+
+| Artifact | Built by | What it is |
+|---|---|---|
+| `docs/submission/gatekeeper-deck.pptx` | `build_deck.py` + `deck_content.py` + `deck_facts.py` | 11 slides on the organizer's baseline: chrome, header picture, stripe and layout untouched; the body of slides 2–10 is an HTML infographic rendered at 200 dpi and placed at the body rectangle |
+| `docs/submission/gatekeeper-deck.pdf` | `build_deck.py` (Keynote export) | 11 pages, 720 × 405 pt = 10 × 5.625 in |
+| `docs/submission/gatekeeper-demo.mp4` | `make_narration.py` + `record_demo.py` + `build_video.py` | 3:28, 1920×1080, H.264/AAC, Gnani voiceover over real footage |
+
+```bash
+./.venv/bin/python docs/submission/build_deck.py       # bodies -> pptx -> Keynote pdf -> var/deck/pdf-pages
+./.venv/bin/python docs/submission/make_narration.py    # Gnani TTS (GNANI_API_KEY in .env)
+/tmp/harborvenv312/bin/python docs/submission/record_demo.py --out var/video/screencast --seconds 200
+./.venv/bin/python docs/submission/build_video.py       # cards + segments + concat -> mp4 + srt
+```
+
+Gotchas that cost time, so they are written down:
+
+- **Every number comes from `collect_facts()`** (`deck_facts.py`), which reads `datasets/`. Re-run both
+  builders after a new bundle, otherwise the deck and the narration drift from the store.
+- The deck body canvas is **1864 × 772 px = 9.32 × 3.86 in at 200 dpi**, placed at
+  `(0.34, 1.46)`; the header band ends at 0.60 in, the stripe starts at 5.48 in. Titles stay live text
+  (League Spartan Medium, 18 pt) at their measured positions.
+- `build_deck.py` **measures** every body in Chrome (`--dump-dom` plus a metrics probe) and reports the
+  deepest element; treat any non-zero `clipped` value as a build failure.
+- The PDF is a real Keynote export of the finished PPTX. Apple Events to Keynote are blocked under the
+  DSH file sandbox (`osascript` returns `-10004`); run with full disk access, and `open -a Keynote`
+  first because Keynote quits after a scripted export (`-600` otherwise).
+- `chrome --headless --screenshot` returns a **blank** PNG for windows shorter than ~200 px; the cover
+  badge is rendered at 240 px and cropped to 104 px.
+- `record_demo.py` needs `websockets` — `/tmp/harborvenv312/bin/python` has it. Chrome must be on
+  `127.0.0.1:9223`, and the dashboard session is the operator API key in `localStorage`
+  (`gatekeeper.apiKey`). Clicking "Sign out" clears that key; re-set it and reload.
+- The screencast only emits a frame when the screen changes, so idle waiting is a gap in the
+  timestamps. `build_video.py` clamps gaps to 0.25 s (that is the jump-cut) and then retimes the cut
+  list to the narration length, so audio and picture cannot drift.
 
 ## Do not regress (from `AGENTS.md` §19)
 

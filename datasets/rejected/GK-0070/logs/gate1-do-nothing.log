@@ -1,0 +1,90 @@
+$ docker run --rm --name gk-44f6a71c556e --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/do-nothing:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-xbec1h1w:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.327s
+--- stdout ---
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_____________________ test_remove_control_characters_basic _____________________
+
+    @pytest.mark.tier1
+    def test_remove_control_characters_basic():
+>       assert click.utils.strip_control_codes("hello\x00world") == "helloworld"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'click.utils' has no attribute 'strip_control_codes'
+
+tests/test_gatekeeper.py:6: AttributeError
+_______________ test_strip_control_codes_public_and_preservation _______________
+
+    @pytest.mark.tier2
+    def test_strip_control_codes_public_and_preservation():
+>       assert click.utils.strip_control_codes("hello\tworld\nline2\rcarriage") == "hello\tworld\nline2\rcarriage"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'click.utils' has no attribute 'strip_control_codes'
+
+tests/test_gatekeeper.py:10: AttributeError
+_______________ test_strip_control_codes_edge_cases[click-click] _______________
+
+input_str = 'click', expected = 'click'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "input_str,expected",
+        [
+            ("click", "click"),
+            ("\x01\x1ffoo\x7fbar", "foobar"),
+            ("\t\n\r", "\t\n\r"),
+        ],
+    )
+    def test_strip_control_codes_edge_cases(input_str, expected):
+>       assert click.utils.strip_control_codes(input_str) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'click.utils' has no attribute 'strip_control_codes'
+
+tests/test_gatekeeper.py:22: AttributeError
+________ test_strip_control_codes_edge_cases[\x01\x1ffoo\x7fbar-foobar] ________
+
+input_str = '\x01\x1ffoo\x7fbar', expected = 'foobar'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "input_str,expected",
+        [
+            ("click", "click"),
+            ("\x01\x1ffoo\x7fbar", "foobar"),
+            ("\t\n\r", "\t\n\r"),
+        ],
+    )
+    def test_strip_control_codes_edge_cases(input_str, expected):
+>       assert click.utils.strip_control_codes(input_str) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'click.utils' has no attribute 'strip_control_codes'
+
+tests/test_gatekeeper.py:22: AttributeError
+______________ test_strip_control_codes_edge_cases[\t\n\r-\t\n\r] ______________
+
+input_str = '\t\n\r', expected = '\t\n\r'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "input_str,expected",
+        [
+            ("click", "click"),
+            ("\x01\x1ffoo\x7fbar", "foobar"),
+            ("\t\n\r", "\t\n\r"),
+        ],
+    )
+    def test_strip_control_codes_edge_cases(input_str, expected):
+>       assert click.utils.strip_control_codes(input_str) == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'click.utils' has no attribute 'strip_control_codes'
+
+tests/test_gatekeeper.py:22: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_remove_control_characters_basic - Attri...
+FAILED tests/test_gatekeeper.py::test_strip_control_codes_public_and_preservation
+FAILED tests/test_gatekeeper.py::test_strip_control_codes_edge_cases[click-click]
+FAILED tests/test_gatekeeper.py::test_strip_control_codes_edge_cases[\x01\x1ffoo\x7fbar-foobar]
+FAILED tests/test_gatekeeper.py::test_strip_control_codes_edge_cases[\t\n\r-\t\n\r]
+5 failed in 0.04s
+
+--- stderr ---
+

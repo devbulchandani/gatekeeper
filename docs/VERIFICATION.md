@@ -828,6 +828,61 @@ stdout are committed under `datasets/harbor-runs/<task>/<nop|oracle>/verifier/`.
    baseline did.
 6. **A duplicate behaviour** — `GK-0068` vs `GK-0053`, fixed by covered-module steering (above).
 
+## Submission artifacts — deck and demo video
+
+Both are generated from the store, not typed by hand.
+
+```text
+$ ./.venv/bin/python docs/submission/build_deck.py
+facts: 9 accepted / 61 rejected / 70 bundles · campaign 40->6 · baseline 1661 · mutation 85.7-100%
+  body02: clipped   0 px, content bottom  759 px, deepest FOOTER
+  ... (one line per body; any non-zero `clipped` fails the build)
+wrote docs/submission/gatekeeper-deck.pptx (7425 KiB)
+wrote docs/submission/gatekeeper-deck.pdf (7179 KiB)
+pdfinfo: Pages:           11 | Page size:       720 x 405 pts
+$ pdftoppm -r 96 -png docs/submission/gatekeeper-deck.pdf var/deck/pdf-pages/page
+   page-01.png (960, 540) … page-11.png (960, 540)
+
+$ ./.venv/bin/python docs/submission/make_narration.py
+scene1-hook:  13.5s  210 KiB  (44 words)
+… nine scenes, narration total 204.9s
+
+$ /tmp/harborvenv312/bin/python docs/submission/record_demo.py --out var/video/screencast --seconds 200
+captured 4812 frames over 189.2s (25.4 fps)      # generation + audit, live
+
+$ ./.venv/bin/python docs/submission/build_video.py
+total video length: 208.5s
+  screencast: 36.9s of real footage -> 35.3s (x1.05)
+wrote docs/submission/gatekeeper-demo.mp4 (27271 KiB)
+
+$ ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,sample_rate,channels \
+    -show_entries format=duration docs/submission/gatekeeper-demo.mp4
+h264 1920x1080 30/1 · aac 48000 2ch · duration=208.508
+```
+
+Deck geometry is measured, not assumed: the PPTX keeps the organizer's master, header picture and
+stripe, places each body PNG at `(0.34, 1.46) in` sized `9.32 × 3.86 in`, and keeps the section
+titles as live 18 pt League Spartan text at their original positions. The PDF is a Keynote export of
+that PPTX (11 pages, 10 × 5.625 in) and every page was inspected at 96 dpi.
+
+Footage in the video is real: a CDP screencast of the running dashboard (a generation job and an
+audit, with the waiting jump-cut and labelled as such) plus the stdout of `cli.py ingest`,
+`harbor run -a nop` and `harbor run -a oracle`. Nothing in the frame is typed by hand; the narration
+speaks only numbers that `collect_facts()` reads from `datasets/`.
+
+### What the deck and video show, and where it comes from
+
+| Claim | Source |
+|---|---|
+| click 8.4.2 @ `b2e30a17…`, 1661 passed / 24 skipped / 31000 deselected | `datasets/accepted/GK-0039/logs/gate1-reference-existing.log` |
+| do-nothing control fails | `…/logs/gate1-do-nothing.log` (`7 failed`) |
+| 12/12 mutants killed on GK-0039 | `datasets/accepted/GK-0039/audit.json` → `gate2_mutation` |
+| 40 attempts → 6 certified, 34 rejected, 0 errors | `datasets/campaigns/*click.json` |
+| 9 certified / 61 rejected / 70 bundles | `datasets/accepted`, `datasets/rejected` |
+| 5 packages, nop 0.0 / oracle 1.0 | `datasets/harbor-runs/<task>/<mode>/verifier/reward.txt` |
+| 63 modules / 26 765 LOC / 1 125 functions | `cli.py ingest` output recorded in the video |
+| 14.1 s generation, 20.0 s audit for GK-0039 | `metadata.json` note + `audit.json` `duration_s` |
+
 ## Known limitations
 
 See the "Limitations" section of [README.md](../README.md). The honest summary: generation quality

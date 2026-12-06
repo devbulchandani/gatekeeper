@@ -1,0 +1,47 @@
+$ docker run --rm --name gk-b3a37f6ef643 --init --network none --cpus 1.0 --memory 1g --memory-swap 1g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONUNBUFFERED=1 -e PYTHONPYCACHEPREFIX=/tmp/pycache -e HOME=/tmp -w /workspace --read-only --tmpfs /tmp:rw,noexec,nosuid,size=128m -e PYTHONPATH=/workspace:/workspace/src -e PYTEST_PLUGINS=gk_tier_plugin -v /Users/devbulchandani/gatekeeper/.work/repos/pallets__click/runs/GK-0070-gate2:/workspace:rw -v /Users/devbulchandani/gatekeeper/.work/tmp/gk-out-6d8kci4g:/gkout:rw gatekeeper-repo-pallets__click-b2e30a17 python -m pytest -p no:cacheprovider --json-report --json-report-file=/gkout/report.json -q --no-header tests/test_gatekeeper.py
+exit=1 timed_out=False duration=1.169s
+--- stdout ---
+.F..F                                                                    [100%]
+=================================== FAILURES ===================================
+_______________ test_strip_control_codes_public_and_preservation _______________
+
+    @pytest.mark.tier2
+    def test_strip_control_codes_public_and_preservation():
+>       assert click.utils.strip_control_codes("hello\tworld\nline2\rcarriage") == "hello\tworld\nline2\rcarriage"
+E       AssertionError: assert 'helloworldline2carriage' == 'hello\tworld...ne2\rcarriage'
+E         
+E         + helloworldline2carriage
+E         - hello	world
+E         - line2
+E         - carriage
+
+tests/test_gatekeeper.py:10: AssertionError
+______________ test_strip_control_codes_edge_cases[\t\n\r-\t\n\r] ______________
+
+input_str = '\t\n\r', expected = '\t\n\r'
+
+    @pytest.mark.tier3
+    @pytest.mark.parametrize(
+        "input_str,expected",
+        [
+            ("click", "click"),
+            ("\x01\x1ffoo\x7fbar", "foobar"),
+            ("\t\n\r", "\t\n\r"),
+        ],
+    )
+    def test_strip_control_codes_edge_cases(input_str, expected):
+>       assert click.utils.strip_control_codes(input_str) == expected
+E       AssertionError: assert '' == '\t\n\r'
+E         
+E         Strings contain only whitespace, escaping them using repr()
+E         - '\t\n\r'
+E         + ''
+
+tests/test_gatekeeper.py:22: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_gatekeeper.py::test_strip_control_codes_public_and_preservation
+FAILED tests/test_gatekeeper.py::test_strip_control_codes_edge_cases[\t\n\r-\t\n\r]
+2 failed, 3 passed in 0.04s
+
+--- stderr ---
+

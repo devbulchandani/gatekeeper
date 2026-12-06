@@ -1,0 +1,24 @@
+{
+  "task_id": "GK-0070",
+  "seed": 42,
+  "title": "Add a strip_control_codes helper function to strip ASCII control characters",
+  "category": "feature",
+  "difficulty": "easy",
+  "repository": {
+    "url": "https://github.com/pallets/click",
+    "commit": "b2e30a175449cfda909ee4fbf4a29a6a071cad53",
+    "test_cmd": "pytest",
+    "slug": "pallets__click"
+  },
+  "specifications": {
+    "tier1": "Add a utility function to remove control characters from strings.",
+    "tier2": "Add a public function `strip_control_codes(value: str) -> str` to `click.utils` (and expose via `_compat`) that removes ASCII control characters from strings while preserving regular text, newlines, and tabs.",
+    "tier3": "Add a public function `strip_control_codes(value: str) -> str` in `src/click/utils.py` (and import/expose from `src/click/_compat.py` if appropriate, or define directly in `utils.py`) that filters out ASCII characters with ordinal values below 32 (excluding horizontal tab `\\t` with ordinal 9, line feed `\\n` with ordinal 10, and carriage return `\\r` with ordinal 13), as well as the DEL character (ordinal 127). The function must take a string `value`, perform the removal on the character sequence, and return a new `str`. Non-string inputs are not required to be handled or can assume `str`."
+  },
+  "target_files": [
+    "src/click/_compat.py",
+    "src/click/utils.py"
+  ],
+  "generator_mode": "llm",
+  "created_at": "2026-12-06T12:01:11+00:00"
+}

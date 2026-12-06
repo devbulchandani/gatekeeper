@@ -17,8 +17,9 @@ All notable changes to Gatekeeper are documented here. The format follows
 - **Duplicate-title guard** in the task generator.
 - `sandbox/Dockerfile.base` and the Harbor environment install `less`, which click's pager tests
   require; the pinned pytest 8 toolchain keeps the verifier identical to the audit environment.
-- Submission assets: `docs/TECHNICAL.md`, `docs/submission/deck.html` → PDF, walkthrough video,
-  ready-to-paste form text.
+- Submission assets: `docs/TECHNICAL.md`, the deck (`docs/submission/build_deck.py` → PPTX on the
+  organizer's baseline + PDF export) and the demo video (`make_narration.py` + `record_demo.py` +
+  `build_video.py` → real screencast with Gnani voiceover), plus ready-to-paste form text.
 
 ### Added
 

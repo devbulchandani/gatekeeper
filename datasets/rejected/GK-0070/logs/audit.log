@@ -1,0 +1,11 @@
+audit GK-0070 started 2026-12-06T12:02:06+00:00
+running gate1 (baseline / do-nothing / reference)
+gate1 passed
+running gate2 (diff-scoped mutation testing)
+gate2 failed (score=55.6% 5/9)
+running gate3 (deterministic sandbox saboteur)
+gate3 passed
+running gate4 (prompt/test alignment)
+gate4 passed
+decision: rejected (26.3s)
+ - gate2_mutation failed: mutation score 55.6% is below the required 85.0% (5/9 valid mutants killed)

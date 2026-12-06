@@ -1680,5 +1680,11 @@ already exists and do not re-implement or regress it.
     requested commit before analysis, so `base_commit` is reproducible (click 8.4.2).
 29. **Duplicate-title guard** — the task generator rejects a draft whose normalised title repeats an
     existing task for the repository and forces a re-generation.
+30. **Submission artifacts** (`docs/submission/build_deck.py`, `deck_content.py`, `deck_facts.py`,
+    `make_narration.py`, `record_demo.py`, `build_video.py`) — the deck is rebuilt from the organizer's
+    PPTX with infographic bodies rendered from HTML at 200 dpi (chrome, header picture and stripe
+    untouched, titles still live text), and the demo video is assembled from a real CDP screencast plus
+    the stdout of real commands. Every figure in both comes from `collect_facts()`, which reads
+    `datasets/`, so the artefacts cannot drift from the evidence.
 
 When changing any of the above, update this section and the corresponding tests.

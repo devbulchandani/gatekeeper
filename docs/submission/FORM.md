@@ -27,9 +27,19 @@ used during development under the author's direction, and is not part of the run
 ## Links
 
 - GitHub public repository: https://github.com/devbulchandani/gatekeeper
-- Demo video: https://github.com/devbulchandani/gatekeeper/releases/download/v0.3.0-hackathon/gatekeeper-demo.mp4
-- Solution deck: https://github.com/devbulchandani/gatekeeper/releases/download/v0.3.0-hackathon/gatekeeper-deck.pdf
+- Demo video (3:28): https://github.com/devbulchandani/gatekeeper/releases/download/v0.3.0-hackathon/gatekeeper-demo.mp4
+- Solution deck (PDF): https://github.com/devbulchandani/gatekeeper/releases/download/v0.3.0-hackathon/gatekeeper-deck.pdf
+- Solution deck (PPTX, organizer template): https://github.com/devbulchandani/gatekeeper/releases/download/v0.3.0-hackathon/gatekeeper-deck.pptx
 
-## Deck
+## Deck and video
 
-`docs/submission/gatekeeper-deck.pdf` (11 slides, follows the organizer template sections).
+- `docs/submission/gatekeeper-deck.pptx` — 11 slides on the organizer's baseline (same master,
+  header picture and blue→orange stripe; section titles stay live text in League Spartan). Each body
+  is an HTML infographic rendered at 200 dpi and placed at the template's body rectangle.
+- `docs/submission/gatekeeper-deck.pdf` — Keynote export of that PPTX, 11 pages at 10 × 5.625 in.
+- `docs/submission/gatekeeper-demo.mp4` — 3:28, 1920×1080, Gnani `Devika` voiceover over a real CDP
+  screencast of the dashboard and the stdout of real commands (`cli.py ingest`, `harbor run -a nop`,
+  `-a oracle`). Subtitles: `gatekeeper-demo.srt`.
+
+Every number in both artefacts is read from `datasets/` at build time (`deck_facts.collect_facts`),
+so they cannot drift from the stored evidence.

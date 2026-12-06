@@ -1,0 +1,42 @@
+diff --git a/src/click/_compat.py b/src/click/_compat.py
+index 134c4f3..03b4dd5 100644
+--- a/src/click/_compat.py
++++ b/src/click/_compat.py
+@@ -485,10 +485,16 @@ class _AtomicFile:
+         return repr(self._f)
+ 
+ 
++_control_code_re = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
++
++
+ def strip_ansi(value: str) -> str:
+     return _ansi_re.sub("", value)
+ 
+ 
++# strip_control_codes defined in click.utils
++
++
+ def _is_jupyter_kernel_output(stream: t.IO[t.Any]) -> bool:
+     while isinstance(stream, (_FixupStream, _NonClosingTextIOWrapper)):
+         stream = stream._stream
+diff --git a/src/click/utils.py b/src/click/utils.py
+index c0cb22d..1e8ce45 100644
+--- a/src/click/utils.py
++++ b/src/click/utils.py
+@@ -30,6 +30,16 @@ if t.TYPE_CHECKING:
+ R = t.TypeVar("R")
+ 
+ 
++def strip_control_codes(value: str) -> str:
++    """Filter out ASCII control characters except for horizontal tab,
++    line feed, and carriage return, as well as the DEL character.
++    """
++    return "".join(
++        c for c in value
++        if c in "\t\n\r" or not (ord(c) < 32 or ord(c) == 127)
++    )
++
++
+ def _posixify(name: str) -> str:
+     return "-".join(name.split()).lower()
+ 
