@@ -20,7 +20,7 @@ from deck_facts import collect_facts
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "var" / "video" / "audio"
 URL = "https://api.vachana.ai/api/v1/tts/inference"
-VOICE = "Devika"
+VOICE = "Pranav"  # male, professional English (en-IN); "Shlok" and "Girish" also work on timbre-v2.5
 MODEL = "timbre-v2.5"
 
 # Scene texts. Every number is a stored fact (see deck_facts.collect_facts); the store counts are

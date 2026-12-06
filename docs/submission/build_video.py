@@ -203,12 +203,16 @@ def ffmpeg(args: list[str], **kwargs) -> None:
 
 
 def still_segment(image: Path, duration: float, out: Path) -> None:
-    frames = max(2, int(round(duration * FPS)))
+    """A card holds perfectly still.
+
+    No zoom/pan: ``zoompan`` rounds its crop rectangle to whole pixels, which made the text
+    shimmer from frame to frame. The frame is duplicated instead, so every pixel is identical
+    for the whole scene (only the 0.3 s fade at the head changes anything).
+    """
     ffmpeg([
         "-loop", "1", "-framerate", str(FPS), "-i", str(image),
         "-t", f"{duration:.3f}",
-        "-vf", f"zoompan=z='1+0.035*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-               f":d=1:s={W}x{H}:fps={FPS},fade=t=in:st=0:d=0.35,format=yuv420p",
+        "-vf", "fade=t=in:st=0:d=0.3,format=yuv420p",
         "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
         str(out),
     ])

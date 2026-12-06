@@ -844,20 +844,20 @@ $ pdftoppm -r 96 -png docs/submission/gatekeeper-deck.pdf var/deck/pdf-pages/pag
    page-01.png (960, 540) … page-11.png (960, 540)
 
 $ ./.venv/bin/python docs/submission/make_narration.py
-scene1-hook:  13.5s  210 KiB  (44 words)
+scene1-hook:  14.0s  218 KiB  (44 words)
 … nine scenes, narration total 204.9s
 
 $ /tmp/harborvenv312/bin/python docs/submission/record_demo.py --out var/video/screencast --seconds 200
 captured 4812 frames over 189.2s (25.4 fps)      # generation + audit, live
 
 $ ./.venv/bin/python docs/submission/build_video.py
-total video length: 208.5s
+total video length: 211.3s
   screencast: 36.9s of real footage -> 35.3s (x1.05)
 wrote docs/submission/gatekeeper-demo.mp4 (27271 KiB)
 
 $ ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,sample_rate,channels \
     -show_entries format=duration docs/submission/gatekeeper-demo.mp4
-h264 1920x1080 30/1 · aac 48000 2ch · duration=208.508
+h264 1920x1080 30/1 · aac 48000 2ch · duration=211.335
 ```
 
 Deck geometry is measured, not assumed: the PPTX keeps the organizer's master, header picture and

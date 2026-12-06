@@ -190,7 +190,7 @@ Both deliverables are generated from repository data — no figure in either is 
 |---|---|---|
 | `docs/submission/gatekeeper-deck.pptx` | `build_deck.py` + `deck_content.py` + `deck_facts.py` | 11 slides on the organizer's baseline: chrome, header picture, stripe and layout untouched; the body of slides 2–10 is an HTML infographic rendered at 200 dpi and placed at the body rectangle |
 | `docs/submission/gatekeeper-deck.pdf` | `build_deck.py` (Keynote export) | 11 pages, 720 × 405 pt = 10 × 5.625 in |
-| `docs/submission/gatekeeper-demo.mp4` | `make_narration.py` + `record_demo.py` + `build_video.py` | 3:28, 1920×1080, H.264/AAC, Gnani voiceover over real footage |
+| `docs/submission/gatekeeper-demo.mp4` | `make_narration.py` + `record_demo.py` + `build_video.py` | 3:31, 1920×1080, H.264/AAC, Gnani voiceover over real footage |
 
 ```bash
 ./.venv/bin/python docs/submission/build_deck.py       # bodies -> pptx -> Keynote pdf -> var/deck/pdf-pages
