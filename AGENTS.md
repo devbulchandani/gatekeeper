@@ -1694,5 +1694,15 @@ already exists and do not re-implement or regress it.
     ~20 features behind the tree (`/api/jobs` missing, so the dashboard's pipeline buttons 404'd
     while local dev looked fine). `build/` is now untracked, git-ignored and excluded from the
     Docker context — never commit it again.
+    The public name is `gatekeeper.<eip-dashed>.sslip.io` (sslip.io derives DNS from the Elastic IP,
+    so TLS needs no domain purchase); nginx terminates a Let's Encrypt certificate, redirects 80 → 443
+    and proxies to the container on `127.0.0.1:8000`, and `GATEKEEPER_COOKIE_SECURE=1` keeps the
+    session cookie on HTTPS. A published reviewer account (`reviewer@gatekeeper.demo`, credentials in
+    `frontend/src/demo.ts` and on the sign-in screen) is a plain tenancy whose namespace was seeded
+    with a copy of the demo bundles, so reviewers can sign in without operator rights.
+32. **Hash-router-safe anchors** (`frontend/src/scroll.ts`) — the app routes on `location.hash`, so
+    `href="#evidence"` was parsed as a route, matched nothing and bounced the reader to the landing
+    page. Every in-page anchor (docs table of contents, landing nav, install button) now prevents the
+    default navigation and scrolls with `scrollIntoView`.
 
 When changing any of the above, update this section and the corresponding tests.

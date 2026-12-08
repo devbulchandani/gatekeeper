@@ -1,6 +1,6 @@
 # DEPLOYED — see DEPLOYED.md
 
-> **Status: done.** The prototype is live at <http://3.109.48.21/#/factory>; what was run,
+> **Status: done.** The prototype is live at <https://gatekeeper.16-4-153-142.sslip.io/#/factory> (TLS, reviewer login on the sign-in screen); what was run,
 > what was verified and the bug the deploy exposed are recorded in
 > [DEPLOYED.md](DEPLOYED.md). This file is kept as the recipe that produced it.
 
