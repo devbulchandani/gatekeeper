@@ -1,4 +1,5 @@
 import { hrefFor } from "../router";
+import { DEMO } from "../demo";
 import { scrollToSection } from "../scroll";
 
 const GATES = [
@@ -110,6 +111,18 @@ export function Landing({ authenticated, onOpenApp }: { authenticated: boolean; 
             <a href="#install" onClick={(event) => scrollToSection(event, "install")} className="btn-ghost px-5 py-3">
               Install in one command
             </a>
+          </div>
+          <div className="mt-5 max-w-lg rounded-2xl border border-brand-gold/40 bg-white/60 px-4 py-3">
+            <div className="micro-label text-[#9a7420]">Reviewing the prototype?</div>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted">
+              The deployed instance holds 9 certified and 61 rejected bundles. Sign in with{" "}
+              <span className="font-mono text-brand-sage">{DEMO.email}</span> /{" "}
+              <span className="font-mono text-brand-sage">{DEMO.password}</span> —{" "}
+              <a className="underline hover:text-paper" href={hrefFor({ name: "docs" })}>
+                the docs start with a three-minute tour
+              </a>
+              .
+            </p>
           </div>
           <div className="mt-8 flex flex-wrap gap-6 text-xs text-muted">
             <div>
