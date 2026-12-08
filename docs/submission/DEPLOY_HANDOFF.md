@@ -1,3 +1,9 @@
+# DEPLOYED — see DEPLOYED.md
+
+> **Status: done.** The prototype is live at <http://3.109.48.21/#/factory>; what was run,
+> what was verified and the bug the deploy exposed are recorded in
+> [DEPLOYED.md](DEPLOYED.md). This file is kept as the recipe that produced it.
+
 # Next session — deploy the prototype and submit the deploy link
 
 **Deadline: today, 8 December 2026** (the mail says 3–4 hours, and the Google Form must be

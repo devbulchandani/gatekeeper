@@ -1686,5 +1686,13 @@ already exists and do not re-implement or regress it.
     untouched, titles still live text), and the demo video is assembled from a real CDP screencast plus
     the stdout of real commands. Every figure in both comes from `collect_facts()`, which reads
     `datasets/`, so the artefacts cannot drift from the evidence.
+31. **Public deployment** (`docs/submission/DEPLOYED.md`) — the prototype runs on one EC2
+    `m7i-flex.large` in `ap-south-1` (the account's free plan rejects `t3.medium`) as the
+    `gatekeeper-app` image on host port 80, with `/opt/gatekeeper/data` bind-mounted at `/data` and
+    the Docker socket mounted for the sandbox stage; anonymous visitors map to owner `demo`.
+    Deploying exposed a packaging bug: a committed `build/lib/` made `bdist_wheel` ship a backend
+    ~20 features behind the tree (`/api/jobs` missing, so the dashboard's pipeline buttons 404'd
+    while local dev looked fine). `build/` is now untracked, git-ignored and excluded from the
+    Docker context — never commit it again.
 
 When changing any of the above, update this section and the corresponding tests.
