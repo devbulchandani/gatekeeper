@@ -161,8 +161,8 @@ https://${DEMO.url.replace(/^https:\/\//, "")}/#/login`}</Code>
                   "The bundle this page uses as its worked example: four gates passed, baseline 1661 passed / 0 failed, 12 of 12 mutants killed (100 %), audit 20.0 s.",
                 ],
                 [
-                  <Inline>#/tasks/GK-0014</Inline>,
-                  "A rejection with its evidence: the hidden suite asserted the same call returns two different values, caught deterministically before the judge.",
+                  <Inline>#/tasks/GK-0019</Inline>,
+                  "A rejection with its evidence: a tier-1 test required the keyword 'strip', which only tier 2 documents. The deterministic tier-interface leak check caught it before the judge — the judge had passed the same defect once.",
                 ],
                 [
                   <Inline>#/campaigns</Inline>,
@@ -456,13 +456,13 @@ GET  /api/jobs            ->  recent jobs for the owner
               <li>
                 <strong>Contradictions</strong> — normalise <Inline>assert call(...) == constant</Inline>,
                 fill declared defaults from the strict spec, group assertions by state epoch, and reject
-                when the same effective call is asserted to return different values. This is what
-                rejected <Inline>GK-0014</Inline>.
+                when the same effective call is asserted to return different values. It was added after
+                an LLM judge missed exactly that defect; the store has no bundle it rejects today.
               </li>
               <li>
                 <strong>Tier-interface leaks</strong> — reject a lower-tier test that requires a keyword
                 argument only a higher tier declares (keywords already present in the starter source are
-                exempt). This is what rejected <Inline>GK-0019</Inline>.
+                exempt). This is what rejected <Inline>GK-0019</Inline>, live in the store.
               </li>
             </ul>
             <p>

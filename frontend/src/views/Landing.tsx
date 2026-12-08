@@ -177,7 +177,8 @@ export function Landing({ authenticated, onOpenApp }: { authenticated: boolean; 
           <div className="absolute bottom-0 left-4 hidden w-64 rounded-2xl border border-ink-600 bg-ink-800 p-4 shadow-float md:block">
             <div className="micro-label">Rejected, with evidence</div>
             <div className="mt-1 text-[11px] leading-relaxed text-muted">
-              GK-0014: the hidden suite asserted the same call returns 1 and 3. Rejected deterministically.
+              GK-0019: a tier-1 test required a keyword only tier 2 documented.
+              Rejected by the deterministic leak check.
             </div>
           </div>
         </div>
