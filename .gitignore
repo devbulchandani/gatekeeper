@@ -36,3 +36,6 @@ frontend/.vite/
 
 # generated submission frames
 docs/submission/video-frames/
+
+# setuptools build tree (re-generated; a committed copy shadows newer sources in the wheel)
+build/
