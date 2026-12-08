@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DEMO } from "../demo";
 import { hrefFor } from "../router";
 import type { useSession } from "../session";
 
@@ -205,6 +206,37 @@ export function Login({
                     ? "Create account"
                     : "Continue with key"}
             </button>
+
+            {mode === "login" ? (
+              <div className="rounded-2xl border border-brand-gold/40 bg-brand-gold/10 px-4 py-3">
+                <div className="micro-label text-[#9a7420]">Reviewing this prototype?</div>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                  A reviewer account on the public demo opens the certified bundles — 9 accepted, 61
+                  rejected, 9 campaigns. It has no operator rights.
+                </p>
+                <div className="mt-2 space-y-0.5 font-mono text-[11px] text-brand-sage">
+                  <div>{DEMO.email}</div>
+                  <div>{DEMO.password}</div>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px]">
+                  <button
+                    type="button"
+                    className="rounded-pill bg-brand-sage px-3 py-1.5 font-semibold text-white transition hover:bg-brand-sage/90"
+                    onClick={() => {
+                      setMode("login");
+                      setError("");
+                      setEmail(DEMO.email);
+                      setPassword(DEMO.password);
+                    }}
+                  >
+                    Fill these in
+                  </button>
+                  <a className="underline hover:text-paper" href={hrefFor({ name: "docs" })}>
+                    What to look at first
+                  </a>
+                </div>
+              </div>
+            ) : null}
 
             <p className="text-center text-[11px] text-muted">
               {mode === "login" ? (

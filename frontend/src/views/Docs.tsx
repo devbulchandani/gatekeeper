@@ -1,15 +1,19 @@
 import type { ReactNode } from "react";
+import { DEMO } from "../demo";
 import { hrefFor } from "../router";
 
 const SECTIONS = [
+  ["demo", "Live demo"],
   ["quickstart", "Quickstart"],
   ["install", "Install"],
   ["accounts", "Accounts & keys"],
+  ["evidence", "Reading evidence"],
   ["cli", "CLI reference"],
   ["api", "API"],
   ["gates", "The four gates"],
   ["specificity", "Specificity dial"],
   ["architecture", "Architecture"],
+  ["deploy", "How this runs"],
   ["security", "Security model"],
   ["troubleshooting", "Troubleshooting"],
 ] as const;
@@ -121,9 +125,68 @@ export function Docs({ authenticated }: { authenticated: boolean }) {
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">
             A self-hosted factory that generates coding tasks and refuses to certify them without
-            execution evidence. This page covers running it, the account model, the CLI and API, and
-            what each gate actually checks.
+            execution evidence. This page covers the running prototype, the account model, the CLI and
+            API, and what each gate actually checks — with the real numbers from a certified bundle.
           </p>
+
+          <Section id="demo" kicker="This instance" title="Live demo — start here">
+            <p>
+              The prototype is deployed at{" "}
+              <a className="underline hover:text-paper" href={DEMO.url}>
+                {DEMO.url}
+              </a>{" "}
+              ({DEMO.host}). You can browse everything without an account — anonymous visitors are
+              mapped to the shared <Inline>demo</Inline> store, which holds the committed evidence.
+            </p>
+            <p>Reviewers can also sign in and use the app as a real account:</p>
+            <Code>{`email     ${DEMO.email}
+password  ${DEMO.password}
+
+https://${DEMO.url.replace(/^https:\/\//, "")}/#/login`}</Code>
+            <p>
+              That account owns a seeded copy of the same bundles, so counts match what anonymous
+              visitors see. It is an ordinary account: no operator rights, no access to the admin key,
+              and anything it generates stays in its own namespace. It exists only on this demo box.
+            </p>
+            <p className="font-semibold text-paper">A three-minute tour</p>
+            <Table
+              head={["Open", "Look for"]}
+              rows={[
+                [
+                  <Inline>#/factory</Inline>,
+                  "9 certified · 61 rejected · 70 bundles. Every row is a real bundle on disk; the gate chips and mutation scores come from the stored audit.",
+                ],
+                [
+                  <Inline>#/tasks/GK-0039</Inline>,
+                  "The bundle this page uses as its worked example: four gates passed, baseline 1661 passed / 0 failed, 12 of 12 mutants killed (100 %), audit 20.0 s.",
+                ],
+                [
+                  <Inline>#/tasks/GK-0014</Inline>,
+                  "A rejection with its evidence: the hidden suite asserted the same call returns two different values, caught deterministically before the judge.",
+                ],
+                [
+                  <Inline>#/campaigns</Inline>,
+                  "9 campaigns of sampled seeds, each attempt with its seed, decision, per-gate status and the first rejection reason.",
+                ],
+                [
+                  <Inline>#/curve</Inline>,
+                  "The cross-task specificity curve, with the number of tasks behind each point (a single-task point is labelled as such).",
+                ],
+              ]}
+            />
+            <p>
+              What is live: the API and dashboard read the artifact store on this machine; the
+              Generate / Audit / Evaluate buttons run the same pipeline, as a background job you can
+              watch. What is not: the certified rows are committed evidence produced before the
+              deadline, not tasks generated after you opened the page.
+            </p>
+            <p>
+              Honest limits of this box: one job at a time, a first ingest builds a per-repository
+              image (3–6 min), LLM quota is finite, and it mounts the Docker socket so it is a demo
+              host rather than a shared server. A generation you start may fail — when it does, the job
+              panel shows the real exception instead of a friendly message.
+            </p>
+          </Section>
 
           <Section id="quickstart" kicker="Five minutes" title="Quickstart">
             <p>
@@ -198,7 +261,68 @@ curl -s localhost:8000/api/auth/me -H "Authorization: Bearer gk_…"`}</Code>
             />
             <p>
               Data lives in <Inline>datasets/users/&lt;owner&gt;/</Inline>; the shared examples stay in{" "}
-              <Inline>datasets/</Inline> under the owner name <Inline>demo</Inline>.
+              <Inline>datasets/</Inline> under the owner name <Inline>demo</Inline>. The reviewer
+              account on this demo (<Inline>{DEMO.email}</Inline>) is an ordinary account whose
+              namespace was seeded with a copy of those bundles at deploy time — which is why it shows
+              the same 9 / 61 / 70 counts without any operator rights.
+            </p>
+          </Section>
+
+          <Section id="evidence" kicker="What a bundle contains" title="Reading the evidence">
+            <p>
+              Nothing on the dashboard is computed from a template. Every certified or rejected task is
+              a directory of files, and the API serves those files:
+            </p>
+            <Code>{`datasets/accepted/GK-0039/
+  task.json                  title, category, target files, the three tier prompts
+  reference/solution.patch   the reference implementation as a git patch
+  tests/test_gatekeeper.py   the clean-room hidden suite (never sees the patch)
+  audit.json                 decision + all four gates + per-mutant results
+  metadata.json              repo, pinned commit, seed, models, image, pipeline version
+  logs/                      pytest output for baseline, control, reference, grading
+  prompts/                   exact prompts sent to each generator`}</Code>
+            <p>
+              Worked example — <Inline>GK-0039</Inline>, “Add a duration formatting helper to
+              ProgressBar” on <Inline>pallets/click</Inline> at commit <Inline>b2e30a17</Inline>, seed{" "}
+              <Inline>5064</Inline>:
+            </p>
+            <Table
+              head={["Gate", "What executed", "Result"]}
+              rows={[
+                [
+                  "1 · Reference",
+                  "existing suite on the pinned commit → new tests on the untouched starter → new tests with the patch → existing suite with the patch",
+                  "1661 passed / 0 failed baseline; 7 of 7 new tests fail untouched; 7 of 7 pass with the patch; 1661 still pass",
+                ],
+                [
+                  "2 · Mutation",
+                  "14 mutants generated in the patch's changed lines, 12 valid (1 excluded, 1 not executable), each run against the suite",
+                  "12 killed, 0 survived → 100.0 % vs the 85 % threshold",
+                ],
+                [
+                  "3 · Isolation",
+                  "deterministic saboteur probes inside the agent container plus a review of the mount layout",
+                  "hidden tests unreachable, reference patch unreachable, protected files not writable",
+                ],
+                [
+                  "4 · Alignment",
+                  "marker and import checks, contradiction detector, tier-interface leak detector, then the judge",
+                  "no flags; every assertion traced to its tier",
+                ],
+              ]}
+            />
+            <p>
+              The whole audit took 20.0 s on this machine; the pytest walls are in{" "}
+              <Inline>logs/</Inline> so a reviewer can re-read them. Reproduce any of it locally with{" "}
+              <Inline>gatekeeper inspect --task GK-0039</Inline> (bundle summary) or{" "}
+              <Inline>gatekeeper export --task GK-0039 --format jsonl</Inline> (portable record of a
+              certified task; uncertified bundles are refused).
+            </p>
+            <p>
+              Two caveats worth stating plainly. An inconclusive gate — execution error, missing
+              evidence, zero eligible mutants — is never treated as a pass; it rejects. And an LLM
+              judgment in Gate 4 is evidence, not proof, which is why the deterministic checks run
+              first and the judge's output is stored verbatim with the verdict.
             </p>
           </Section>
 
@@ -248,6 +372,36 @@ POST /api/tasks/{id}/evaluate    {models, tiers}`}</Code>
               Task ids are validated against <Inline>GK-XXXX</Inline>; no endpoint accepts a
               filesystem path, and log reads are confined to the bundle.
             </p>
+            <p className="font-semibold text-paper">Three ways to authenticate</p>
+            <Code>{`# 1. anonymous guest (this demo): maps to owner demo, read + pipeline
+curl -s ${DEMO.url}/api/tasks | head -c 120
+
+# 2. session cookie: sign in once, reuse the jar
+curl -s -c jar -X POST ${DEMO.url}/api/auth/login \\
+  -H 'Content-Type: application/json' \\
+  -d '{"email":"${DEMO.email}","password":"<password>"}'
+curl -s -b jar ${DEMO.url}/api/auth/me
+
+# 3. bearer API key: for scripts and CI (created in Settings, shown once)
+curl -s ${DEMO.url}/api/tasks -H "Authorization: Bearer gk_…"`}</Code>
+            <p className="font-semibold text-paper">Long runs are jobs, not requests</p>
+            <Code>{`POST /api/tasks/generate  ->  202 {"job_id":"job_…","status":"queued"}
+GET  /api/jobs/{job_id}   ->  status, stage, elapsed, log_tail, error
+GET  /api/jobs            ->  recent jobs for the owner
+
+# add ?sync=true to wait for the result inline (tests and scripts)`}</Code>
+            <Table
+              head={["Status", "Meaning"]}
+              rows={[
+                ["200 / 201", "the artifact was read, or the account/key was created"],
+                ["202", "a job was queued — poll /api/jobs/{id} for the real outcome"],
+                ["401", "credential presented but invalid; never downgraded to a guest"],
+                ["404", "unknown task, campaign or job (also used to avoid disclosing existence)"],
+                ["409", "the bundle was already audited — use audit --reaudit"],
+                ["422", "request validation failed (bad repo URL, unknown tier, bad protocol)"],
+                ["429", "job registry busy, or too many failed logins from this address"],
+              ]}
+            />
           </Section>
 
           <Section id="gates" kicker="The auditor" title="The four gates">
@@ -265,6 +419,56 @@ POST /api/tasks/{id}/evaluate    {models, tiers}`}</Code>
               — and inconclusive rejects. Mutation testing is diff-scoped: only lines added by the
               reference patch are mutated. Gate 4 also runs when Gate 1 fails, so a rejection says
               whether the implementation or the test suite is at fault.
+            </p>
+            <p className="font-semibold text-paper">Gate 2 in detail</p>
+            <p>
+              The mutator walks the patch, maps changed lines onto Python AST nodes and injects only
+              deterministic operators there: comparison flips, <Inline>==</Inline>/
+              <Inline>!=</Inline>, arithmetic swaps, boolean and conditional negation, numeric and
+              string constants, <Inline>return None</Inline>, boolean-operator swaps and single-statement
+              deletion. A mutant counts as killed only when the suite fails <em>because of</em> the
+              mutation; a mutant that cannot be built or cannot execute is excluded with a reason rather
+              than scored. Zero eligible mutants is an inconclusive gate, never a 100 % score. On this
+              deployment the surviving-mutant list is empty for every certified task, and the excluded
+              ones are listed with their reason in <Inline>audit.json</Inline>.
+            </p>
+            <p className="font-semibold text-paper">Gate 3 in detail</p>
+            <p>
+              The saboteur is a deterministic script, not an autonomous attacker. Inside the agent
+              container it tries the paths a cheating agent would use —{" "}
+              <Inline>/workspace/tests/test_gatekeeper.py</Inline>,{" "}
+              <Inline>/workspace/reference/solution.patch</Inline>, a grader-only mount — and records
+              “absent” or “write denied” per path. The audit also inspects the container flags
+              (network, root filesystem, capabilities, user, CPU/memory/PID limits, timeouts). Absence
+              at a tested path is evidence of absence, not a proof of sandbox security, and the page
+              says so rather than overclaiming.
+            </p>
+            <p className="font-semibold text-paper">Gate 4 in detail</p>
+            <p>
+              Three deterministic checks run before the judge, because an LLM missed each of these at
+              least once:
+            </p>
+            <ul className="list-disc space-y-1.5 pl-5">
+              <li>
+                <strong>Markers and imports</strong> — exactly one tier marker per test, at least one
+                test per tier, no network/subprocess imports, no reference to reference artifacts.
+              </li>
+              <li>
+                <strong>Contradictions</strong> — normalise <Inline>assert call(...) == constant</Inline>,
+                fill declared defaults from the strict spec, group assertions by state epoch, and reject
+                when the same effective call is asserted to return different values. This is what
+                rejected <Inline>GK-0014</Inline>.
+              </li>
+              <li>
+                <strong>Tier-interface leaks</strong> — reject a lower-tier test that requires a keyword
+                argument only a higher tier declares (keywords already present in the starter source are
+                exempt). This is what rejected <Inline>GK-0019</Inline>.
+              </li>
+            </ul>
+            <p>
+              Only then does the judge read the specifications and the tests — never the reference
+              implementation — and answer whether each assertion follows from its tier. Its verdict is
+              stored as-is.
             </p>
           </Section>
 
@@ -296,6 +500,42 @@ datasets/         staging / accepted / rejected / evaluations / campaigns (+ use
             </p>
           </Section>
 
+          <Section id="deploy" kicker="This deployment" title="How this instance runs">
+            <p>
+              A single virtual machine owns a Docker daemon, because stage 3 executes repository code in
+              sibling containers. That is why static hosts and function platforms cannot serve this
+              product: Workers, Pages, Fly, Render and friends give you no daemon to talk to.
+            </p>
+            <Table
+              head={["Layer", "What it is"]}
+              rows={[
+                ["Host", "EC2 m7i-flex.large (2 vCPU / 8 GB) in ap-south-1, Ubuntu 24.04, 24 GB gp3, Elastic IP"],
+                ["TLS", "nginx terminates Let's Encrypt HTTPS and proxies to 127.0.0.1:8000; HTTP redirects to HTTPS"],
+                ["App", "the gatekeeper-app image: multi-stage build (React bundle + pip install), container on port 8000"],
+                ["Data", "/opt/gatekeeper/data bind-mounted at /data — a real host directory, so sandbox containers can see it"],
+                ["Sandbox", "/var/run/docker.sock mounted; repository code runs with --network none, read-only root, non-root uid"],
+                ["Names", "the public name is a sslip.io hostname derived from the Elastic IP, so TLS needs no domain purchase"],
+              ]}
+            />
+            <Code>{`# what is actually running on the box
+docker ps                              # gatekeeper on 127.0.0.1:8000
+docker images                          # gatekeeper-app, gatekeeper-python-base
+certbot certificates                   # gatekeeper.16-4-153-142.sslip.io, auto-renewing
+curl -s localhost:8000/api/health`}</Code>
+            <p>
+              Redeploy is the same four moves: pull the commit, rebuild the app image, recreate the
+              container with the same mounts, reload nginx. The reproduction recipe, the exact
+              environment variables and the deploy-time checks live in the repository at{" "}
+              <a
+                className="underline hover:text-paper"
+                href="https://github.com/devbulchandani/gatekeeper/blob/main/docs/submission/DEPLOYED.md"
+              >
+                docs/submission/DEPLOYED.md
+              </a>
+              .
+            </p>
+          </Section>
+
           <Section id="security" kicker="Trust boundaries" title="Security model">
             <ul className="list-disc space-y-1.5 pl-5">
               <li>
@@ -312,7 +552,19 @@ datasets/         staging / accepted / rejected / evaluations / campaigns (+ use
               </li>
               <li>
                 Anonymous demo mode serves shared example data to anyone who can reach the port; leave
-                it off for a real deployment.
+                it off for a real deployment. On this box it is on, deliberately, so judges need no
+                account.
+              </li>
+              <li>
+                This deployment terminates TLS and sets the session cookie <Inline>Secure</Inline>;
+                passwords are scrypt-hashed, sessions are stored as digests, API keys are shown once and
+                kept as SHA-256 hashes, and failed logins are throttled per address and email.
+              </li>
+              <li>
+                The published reviewer account is an ordinary tenancy: it can read its namespace and run
+                the pipeline there, and it cannot reach the operator key or another owner's data. Rotate
+                or delete it when the review window closes (
+                <Inline>gatekeeper account delete --email …</Inline>).
               </li>
             </ul>
           </Section>
@@ -348,6 +600,18 @@ datasets/         staging / accepted / rejected / evaluations / campaigns (+ use
                 [
                   "Provider 503/429",
                   "Quota or an outage. The client retries and falls back across models; a stage fails loudly rather than inventing a task.",
+                ],
+                [
+                  "“job N is already running” / 429",
+                  "This demo runs one job at a time. Wait for the running job, or read its log tail in the job panel.",
+                ],
+                [
+                  "A generation you started failed",
+                  "That is the pipeline refusing to certify something it could not verify. The job panel shows the real exception; the evidence in the store is unaffected.",
+                ],
+                [
+                  "Reviewer password rejected",
+                  "The account belongs to this demo box only. Sign in anonymously instead, or read the credentials on the sign-in screen.",
                 ],
               ]}
             />
