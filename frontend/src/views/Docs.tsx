@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { DEMO } from "../demo";
 import { hrefFor } from "../router";
+import { scrollToSection } from "../scroll";
 
 const SECTIONS = [
   ["demo", "Live demo"],
@@ -109,6 +110,7 @@ export function Docs({ authenticated }: { authenticated: boolean }) {
                 <a
                   key={id}
                   href={`#${id}`}
+                  onClick={(event) => scrollToSection(event, id)}
                   className="block rounded-pill px-3 py-1.5 text-xs text-muted transition hover:bg-ink-800 hover:text-paper"
                 >
                   {label}

@@ -1,4 +1,5 @@
 import { hrefFor } from "../router";
+import { scrollToSection } from "../scroll";
 
 const GATES = [
   {
@@ -56,13 +57,13 @@ export function Landing({ authenticated, onOpenApp }: { authenticated: boolean; 
       <header className="mx-auto flex max-w-[1240px] items-center justify-between px-6 py-6">
         <Logo />
         <nav className="hidden items-center gap-8 text-xs text-muted md:flex">
-          <a className="hover:text-paper" href="#gates">
+          <a className="hover:text-paper" href="#gates" onClick={(event) => scrollToSection(event, "gates")}>
             Four gates
           </a>
-          <a className="hover:text-paper" href="#how">
+          <a className="hover:text-paper" href="#how" onClick={(event) => scrollToSection(event, "how")}>
             How it works
           </a>
-          <a className="hover:text-paper" href="#install">
+          <a className="hover:text-paper" href="#install" onClick={(event) => scrollToSection(event, "install")}>
             Install
           </a>
           <a className="hover:text-paper" href={hrefFor({ name: "docs" })}>
@@ -106,7 +107,7 @@ export function Landing({ authenticated, onOpenApp }: { authenticated: boolean; 
             <a href={hrefFor({ name: "login" })} className="btn-gold px-6 py-3">
               Create your workspace
             </a>
-            <a href="#install" className="btn-ghost px-5 py-3">
+            <a href="#install" onClick={(event) => scrollToSection(event, "install")} className="btn-ghost px-5 py-3">
               Install in one command
             </a>
           </div>
