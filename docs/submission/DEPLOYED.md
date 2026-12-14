@@ -1,3 +1,20 @@
+# DEPLOYED — **DECOMMISSIONED 2026-12-15**
+
+> The hackathon ended and the prototype was not selected, so every AWS resource was released.
+> `https://gatekeeper.16-4-153-142.sslip.io` no longer resolves to anything and the public demo
+> is offline. Nothing is billing. Teardown log:
+>
+> - `i-0d3fcd2277566a626` (instance + 24 GB root volume) — terminated
+> - `eipalloc-00f4a2ebe9c48871b` (`16.4.153.142`) — released
+> - `sg-0d1ecb7b4422a677f` (`gatekeeper-web`) — deleted
+> - `gatekeeper-deploy` key pair — deleted; local `var/deploy/gatekeeper-deploy.pem` removed
+> - verified after: only the unrelated `buildspace-app` instance (`i-079366ee9e7c7532d`) remains;
+>   no gatekeeper volumes, snapshots, security groups or Elastic IPs
+>
+> The rest of this file is the record of what ran while it was live. To bring it back, re-run the
+> recipe in [DEPLOY_HANDOFF.md](DEPLOY_HANDOFF.md) and re-create the reviewer account; the cert,
+> nginx config and container lived only on the now-destroyed box.
+
 # Deployed prototype — live link for the submission form
 
 **Live URL:** <https://gatekeeper.16-4-153-142.sslip.io/> — dashboard:

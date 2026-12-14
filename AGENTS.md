@@ -1700,6 +1700,8 @@ already exists and do not re-implement or regress it.
     session cookie on HTTPS. A published reviewer account (`reviewer@gatekeeper.demo`, credentials in
     `frontend/src/demo.ts` and on the sign-in screen) is a plain tenancy whose namespace was seeded
     with a copy of the demo bundles, so reviewers can sign in without operator rights.
+    **Decommissioned 2026-12-15** after the hackathon: instance terminated, Elastic IP released,
+    security group and key pair deleted; nothing in AWS remains for this project.
 32. **Hash-router-safe anchors** (`frontend/src/scroll.ts`) — the app routes on `location.hash`, so
     `href="#evidence"` was parsed as a route, matched nothing and bounced the reader to the landing
     page. Every in-page anchor (docs table of contents, landing nav, install button) now prevents the

@@ -1,6 +1,10 @@
-# DEPLOYED — see DEPLOYED.md
+# DECOMMISSIONED 2026-12-15 — see [DEPLOYED.md](DEPLOYED.md)
 
-> **Status: done.** The prototype is live at <https://gatekeeper.16-4-153-142.sslip.io/#/factory> (TLS, reviewer login on the sign-in screen); what was run,
+> **Status: was live, now torn down.** The hackathon ended and the project was not selected;
+> all AWS resources were released (instance terminated, Elastic IP released, security group and
+> key pair deleted). The URL below is dead.
+
+> Historical pointer — the prototype was live at <https://gatekeeper.16-4-153-142.sslip.io/#/factory> (TLS, reviewer login on the sign-in screen); what was run,
 > what was verified and the bug the deploy exposed are recorded in
 > [DEPLOYED.md](DEPLOYED.md). This file is kept as the recipe that produced it.
 
